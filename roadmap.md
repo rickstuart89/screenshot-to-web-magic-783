@@ -1,7 +1,7 @@
 # MAN AND CAM Driver
-- [ ] Phase 1: secure sign-in, dashboard, manual/GPS trips, classification, hours, projects, history and vehicle management.
+- [x] Phase 1: secure sign-in, dashboard, manual/GPS trips, classification, hours, projects, history, vehicles and reports.
 - [ ] Verify signed-in registration, saved records, permissions and mobile layout.
-- [ ] Document platform boundaries and the next phases.
+- [x] Document platform boundaries and the next phases.
 
 ## Later phases (explicitly deferred by brief)
 - Phase 2: automatic detection, recognition rules and advanced reports.

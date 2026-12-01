@@ -10,33 +10,156 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as WachtwoordRouteImport } from './routes/wachtwoord'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedInstellingenRouteImport } from './routes/_authenticated/instellingen'
+import { Route as AuthenticatedProjectenRouteImport } from './routes/_authenticated/projecten'
+import { Route as AuthenticatedRapportenRouteImport } from './routes/_authenticated/rapporten'
+import { Route as AuthenticatedRittenRouteImport } from './routes/_authenticated/ritten'
+import { Route as AuthenticatedUrenRouteImport } from './routes/_authenticated/uren'
+import { Route as AuthenticatedVoertuigenRouteImport } from './routes/_authenticated/voertuigen'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WachtwoordRoute = WachtwoordRouteImport.update({
+  id: '/wachtwoord',
+  path: '/wachtwoord',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInstellingenRoute =
+  AuthenticatedInstellingenRouteImport.update({
+    id: '/instellingen',
+    path: '/instellingen',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProjectenRoute = AuthenticatedProjectenRouteImport.update({
+  id: '/projecten',
+  path: '/projecten',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRapportenRoute = AuthenticatedRapportenRouteImport.update({
+  id: '/rapporten',
+  path: '/rapporten',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRittenRoute = AuthenticatedRittenRouteImport.update({
+  id: '/ritten',
+  path: '/ritten',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUrenRoute = AuthenticatedUrenRouteImport.update({
+  id: '/uren',
+  path: '/uren',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVoertuigenRoute = AuthenticatedVoertuigenRouteImport.update({
+  id: '/voertuigen',
+  path: '/voertuigen',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/wachtwoord': typeof WachtwoordRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/instellingen': typeof AuthenticatedInstellingenRoute
+  '/projecten': typeof AuthenticatedProjectenRoute
+  '/rapporten': typeof AuthenticatedRapportenRoute
+  '/ritten': typeof AuthenticatedRittenRoute
+  '/uren': typeof AuthenticatedUrenRoute
+  '/voertuigen': typeof AuthenticatedVoertuigenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/wachtwoord': typeof WachtwoordRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/instellingen': typeof AuthenticatedInstellingenRoute
+  '/projecten': typeof AuthenticatedProjectenRoute
+  '/rapporten': typeof AuthenticatedRapportenRoute
+  '/ritten': typeof AuthenticatedRittenRoute
+  '/uren': typeof AuthenticatedUrenRoute
+  '/voertuigen': typeof AuthenticatedVoertuigenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/wachtwoord': typeof WachtwoordRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/instellingen': typeof AuthenticatedInstellingenRoute
+  '/_authenticated/projecten': typeof AuthenticatedProjectenRoute
+  '/_authenticated/rapporten': typeof AuthenticatedRapportenRoute
+  '/_authenticated/ritten': typeof AuthenticatedRittenRoute
+  '/_authenticated/uren': typeof AuthenticatedUrenRoute
+  '/_authenticated/voertuigen': typeof AuthenticatedVoertuigenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/wachtwoord'
+    | '/dashboard'
+    | '/instellingen'
+    | '/projecten'
+    | '/rapporten'
+    | '/ritten'
+    | '/uren'
+    | '/voertuigen'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/wachtwoord'
+    | '/dashboard'
+    | '/instellingen'
+    | '/projecten'
+    | '/rapporten'
+    | '/ritten'
+    | '/uren'
+    | '/voertuigen'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/wachtwoord'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/instellingen'
+    | '/_authenticated/projecten'
+    | '/_authenticated/rapporten'
+    | '/_authenticated/ritten'
+    | '/_authenticated/uren'
+    | '/_authenticated/voertuigen'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  WachtwoordRoute: typeof WachtwoordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +171,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wachtwoord': {
+      id: '/wachtwoord'
+      path: '/wachtwoord'
+      fullPath: '/wachtwoord'
+      preLoaderRoute: typeof WachtwoordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/instellingen': {
+      id: '/_authenticated/instellingen'
+      path: '/instellingen'
+      fullPath: '/instellingen'
+      preLoaderRoute: typeof AuthenticatedInstellingenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/projecten': {
+      id: '/_authenticated/projecten'
+      path: '/projecten'
+      fullPath: '/projecten'
+      preLoaderRoute: typeof AuthenticatedProjectenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rapporten': {
+      id: '/_authenticated/rapporten'
+      path: '/rapporten'
+      fullPath: '/rapporten'
+      preLoaderRoute: typeof AuthenticatedRapportenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ritten': {
+      id: '/_authenticated/ritten'
+      path: '/ritten'
+      fullPath: '/ritten'
+      preLoaderRoute: typeof AuthenticatedRittenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/uren': {
+      id: '/_authenticated/uren'
+      path: '/uren'
+      fullPath: '/uren'
+      preLoaderRoute: typeof AuthenticatedUrenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/voertuigen': {
+      id: '/_authenticated/voertuigen'
+      path: '/voertuigen'
+      fullPath: '/voertuigen'
+      preLoaderRoute: typeof AuthenticatedVoertuigenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedInstellingenRoute: typeof AuthenticatedInstellingenRoute
+  AuthenticatedProjectenRoute: typeof AuthenticatedProjectenRoute
+  AuthenticatedRapportenRoute: typeof AuthenticatedRapportenRoute
+  AuthenticatedRittenRoute: typeof AuthenticatedRittenRoute
+  AuthenticatedUrenRoute: typeof AuthenticatedUrenRoute
+  AuthenticatedVoertuigenRoute: typeof AuthenticatedVoertuigenRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedInstellingenRoute: AuthenticatedInstellingenRoute,
+  AuthenticatedProjectenRoute: AuthenticatedProjectenRoute,
+  AuthenticatedRapportenRoute: AuthenticatedRapportenRoute,
+  AuthenticatedRittenRoute: AuthenticatedRittenRoute,
+  AuthenticatedUrenRoute: AuthenticatedUrenRoute,
+  AuthenticatedVoertuigenRoute: AuthenticatedVoertuigenRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  WachtwoordRoute: WachtwoordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
