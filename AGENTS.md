@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Build the core web MVP first; native mobile, native Pleos, automation and NAS deployment remain separate phases because browser foreground GPS cannot guarantee background detection.
+- Keep domain validation and GPS distance logic in browser-safe modules, data access in authenticated server functions, and presentation in shared feature components so later clients can reuse the core.
+- Store private records with owner-scoped RLS and database audit triggers; never seed fabricated private trips or vehicle signals.
+- Public home shows an empty dashboard with sign-in actions; named private pages use the authenticated layout and loader-backed query data.

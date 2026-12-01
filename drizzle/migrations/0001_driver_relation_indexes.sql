@@ -1,0 +1,1 @@
+CREATE INDEX trips_project_owner_idx ON public.trips(project_id,user_id); CREATE INDEX trips_vehicle_owner_idx ON public.trips(vehicle_id,user_id); CREATE INDEX work_project_owner_idx ON public.work_entries(project_id,user_id);

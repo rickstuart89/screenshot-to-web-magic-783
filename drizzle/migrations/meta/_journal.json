@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796138423869,
+      "tag": "0000_driver_core_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796138444647,
+      "tag": "0001_driver_relation_indexes",
+      "breakpoints": true
+    }
+  ]
+}
