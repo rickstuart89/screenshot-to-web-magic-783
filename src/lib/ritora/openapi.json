@@ -1945,7 +1945,8 @@
       ]
      },
      "email_status": {
-      "type": "string"
+      "type": "string",
+      "description": "sending, sent, suppressed (recipient unsubscribed or bounced earlier) or failed"
      },
      "format": {
       "type": "string"

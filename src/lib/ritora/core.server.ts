@@ -226,12 +226,30 @@ export async function requestExport(caller: Caller, input: ExportInput) {
     const path = `${caller.tenantId}/${job.id}.${input.format}`;
     const up = await db.storage.from('exports').upload(path, body, { contentType: type, upsert: false });
     if (up.error) throw new Error(up.error.message);
-    const done = await db.from('export_jobs').update({ status: 'ready', file_path: path, summary: summary as unknown as Json, completed_at: new Date().toISOString(), email_status: 'pending_email_setup' }).eq('id', job.id).select('*').single();
-    return publicJob(done.data ?? job);
+    const done = await db.from('export_jobs').update({ status: 'ready', file_path: path, summary: summary as unknown as Json, completed_at: new Date().toISOString(), email_status: 'sending' }).eq('id', job.id).select('*').single();
+    const emailStatus = await sendExportEmail(job.id, input, path, summary);
+    const final = await db.from('export_jobs').update({ email_status: emailStatus }).eq('id', job.id).select('*').single();
+    return publicJob(final.data ?? done.data ?? job);
   } catch (e) {
     console.error('export failed', e);
     await db.from('export_jobs').update({ status: 'failed', error: 'Genereren mislukt.' }).eq('id', job.id);
     throw new ApiError(500, 'export_failed', 'Export kon niet worden gegenereerd.');
+  }
+}
+async function sendExportEmail(jobId: string, input: ExportInput, path: string, summary: { trips: number; km_total: number }): Promise<string> {
+  try {
+    const db = await admin();
+    const url = (await db.storage.from('exports').createSignedUrl(path, 86400)).data?.signedUrl;
+    if (!url) return 'failed';
+    const { sendTemplateEmail } = await import('@/lib/email-templates/send-email');
+    const result = await sendTemplateEmail('export-ready', input.recipient_email, {
+      templateData: { period: `${input.period_from} t/m ${input.period_to}`, format: input.format, trips: summary.trips, km: new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 }).format(summary.km_total), url },
+      idempotencyKey: `export-ready-${jobId}`,
+    });
+    return result.sent ? 'sent' : (result as { reason?: string }).reason === 'recipient_suppressed' ? 'suppressed' : 'failed';
+  } catch (e) {
+    console.error('export email failed', e);
+    return 'failed';
   }
 }
 type JobRow = Database['public']['Tables']['export_jobs']['Row'];

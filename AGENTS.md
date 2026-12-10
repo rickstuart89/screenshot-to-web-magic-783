@@ -42,3 +42,6 @@ use the editor.
 - The public REST API is one catch-all route at src/routes/api/public/v1/$.ts; each branch authenticates (user token or rtd_ device credential) except pairing endpoints guarded by challenge + poll secret.
 - Device credentials and pairing codes are stored only as SHA-256 hashes and returned once.
 - The OpenAPI spec in src/lib/ritora/openapi.json must be updated with every API change.
+
+## Email
+- Export emails go through the scaffolded sendTemplateEmail helper from requestExport in core.server.ts (template export-ready); email failures never fail the export itself, they only set email_status.
