@@ -20,6 +20,7 @@ import { Route as AuthenticatedRapportenRouteImport } from './routes/_authentica
 import { Route as AuthenticatedRittenRouteImport } from './routes/_authenticated/ritten'
 import { Route as AuthenticatedUrenRouteImport } from './routes/_authenticated/uren'
 import { Route as AuthenticatedVoertuigenRouteImport } from './routes/_authenticated/voertuigen'
+import { Route as ApiPublicV1SplatRouteImport } from './routes/api/public/v1/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const AuthenticatedVoertuigenRoute = AuthenticatedVoertuigenRouteImport.update({
   path: '/voertuigen',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicV1SplatRoute = ApiPublicV1SplatRouteImport.update({
+  id: '/api/public/v1/$',
+  path: '/api/public/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/ritten': typeof AuthenticatedRittenRoute
   '/uren': typeof AuthenticatedUrenRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
+  '/api/public/v1/$': typeof ApiPublicV1SplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/ritten': typeof AuthenticatedRittenRoute
   '/uren': typeof AuthenticatedUrenRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
+  '/api/public/v1/$': typeof ApiPublicV1SplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/_authenticated/ritten': typeof AuthenticatedRittenRoute
   '/_authenticated/uren': typeof AuthenticatedUrenRoute
   '/_authenticated/voertuigen': typeof AuthenticatedVoertuigenRoute
+  '/api/public/v1/$': typeof ApiPublicV1SplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/ritten'
     | '/uren'
     | '/voertuigen'
+    | '/api/public/v1/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/ritten'
     | '/uren'
     | '/voertuigen'
+    | '/api/public/v1/$'
   id:
     | '__root__'
     | '/'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ritten'
     | '/_authenticated/uren'
     | '/_authenticated/voertuigen'
+    | '/api/public/v1/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -160,6 +172,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   WachtwoordRoute: typeof WachtwoordRoute
+  ApiPublicV1SplatRoute: typeof ApiPublicV1SplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVoertuigenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/v1/$': {
+      id: '/api/public/v1/$'
+      path: '/api/public/v1/$'
+      fullPath: '/api/public/v1/$'
+      preLoaderRoute: typeof ApiPublicV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -272,6 +292,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   WachtwoordRoute: WachtwoordRoute,
+  ApiPublicV1SplatRoute: ApiPublicV1SplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

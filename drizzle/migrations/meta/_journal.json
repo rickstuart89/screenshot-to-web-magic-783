@@ -15,6 +15,27 @@
       "when": 1796138444647,
       "tag": "0001_driver_relation_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796928604433,
+      "tag": "0002_ritora_tenants_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796928623600,
+      "tag": "0003_trip_duration_in_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796928647868,
+      "tag": "0004_trip_distance_from_odometer",
+      "breakpoints": true
     }
   ]
 }

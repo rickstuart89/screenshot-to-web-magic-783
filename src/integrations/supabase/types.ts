@@ -48,6 +48,232 @@ export type Database = {
         }
         Relationships: []
       }
+      devices: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          credential_hash: string
+          credential_prefix: string
+          id: string
+          install_id: string
+          last_seen_at: string | null
+          name: string
+          platform: string
+          revoked_at: string | null
+          revoked_by: string | null
+          rotated_at: string | null
+          status: string
+          tenant_id: string
+          vehicle_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          credential_hash: string
+          credential_prefix: string
+          id?: string
+          install_id: string
+          last_seen_at?: string | null
+          name: string
+          platform?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          rotated_at?: string | null
+          status?: string
+          tenant_id: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          credential_hash?: string
+          credential_prefix?: string
+          id?: string
+          install_id?: string
+          last_seen_at?: string | null
+          name?: string
+          platform?: string
+          revoked_at?: string | null
+          revoked_by?: string | null
+          rotated_at?: string | null
+          status?: string
+          tenant_id?: string
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devices_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      export_jobs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          email_status: string
+          error: string | null
+          file_path: string | null
+          format: string
+          id: string
+          period_from: string
+          period_to: string
+          recipient_email: string
+          requested_by: string | null
+          requested_by_device: string | null
+          status: string
+          summary: Json | null
+          tenant_id: string
+          vehicle_ids: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          email_status?: string
+          error?: string | null
+          file_path?: string | null
+          format: string
+          id?: string
+          period_from: string
+          period_to: string
+          recipient_email: string
+          requested_by?: string | null
+          requested_by_device?: string | null
+          status?: string
+          summary?: Json | null
+          tenant_id: string
+          vehicle_ids: string[]
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          email_status?: string
+          error?: string | null
+          file_path?: string | null
+          format?: string
+          id?: string
+          period_from?: string
+          period_to?: string
+          recipient_email?: string
+          requested_by?: string | null
+          requested_by_device?: string | null
+          status?: string
+          summary?: Json | null
+          tenant_id?: string
+          vehicle_ids?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "export_jobs_requested_by_device_fkey"
+            columns: ["requested_by_device"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "export_jobs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pairing_challenges: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          challenge_hash: string
+          confirmed_at: string | null
+          created_at: string
+          device_id: string | null
+          device_name: string
+          expires_at: string
+          failed_attempts: number
+          id: string
+          install_id: string
+          manual_code_hash: string
+          platform: string
+          poll_secret_hash: string
+          status: string
+          tenant_id: string | null
+          vehicle_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          challenge_hash: string
+          confirmed_at?: string | null
+          created_at?: string
+          device_id?: string | null
+          device_name: string
+          expires_at: string
+          failed_attempts?: number
+          id?: string
+          install_id: string
+          manual_code_hash: string
+          platform: string
+          poll_secret_hash: string
+          status?: string
+          tenant_id?: string | null
+          vehicle_id?: string | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          challenge_hash?: string
+          confirmed_at?: string | null
+          created_at?: string
+          device_id?: string | null
+          device_name?: string
+          expires_at?: string
+          failed_attempts?: number
+          id?: string
+          install_id?: string
+          manual_code_hash?: string
+          platform?: string
+          poll_secret_hash?: string
+          status?: string
+          tenant_id?: string | null
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pairing_challenges_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pairing_challenges_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pairing_challenges_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           created_at: string
@@ -88,11 +314,177 @@ export type Database = {
         }
         Relationships: []
       }
+      sync_mutations: {
+        Row: {
+          actor_user_id: string | null
+          base_revision: number | null
+          created_at: string
+          device_id: string | null
+          entity: string
+          entity_id: string | null
+          id: string
+          idempotency_key: string
+          op: string
+          outcome: string
+          result: NonNullable<Json>
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          base_revision?: number | null
+          created_at?: string
+          device_id?: string | null
+          entity: string
+          entity_id?: string | null
+          id: string
+          idempotency_key: string
+          op: string
+          outcome: string
+          result: NonNullable<Json>
+          tenant_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          base_revision?: number | null
+          created_at?: string
+          device_id?: string | null
+          entity?: string
+          entity_id?: string | null
+          id?: string
+          idempotency_key?: string
+          op?: string
+          outcome?: string
+          result?: NonNullable<Json>
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sync_mutations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenant_members: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["tenant_role"]
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["tenant_role"]
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["tenant_role"]
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_members_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tenants: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      trip_audit_events: {
+        Row: {
+          action: string
+          actor_device_id: string | null
+          actor_user_id: string | null
+          after_data: Json | null
+          before_data: Json | null
+          created_at: string
+          id: string
+          mutation_id: string | null
+          reason: string | null
+          tenant_id: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_device_id?: string | null
+          actor_user_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          mutation_id?: string | null
+          reason?: string | null
+          tenant_id: string
+          trip_id: string
+        }
+        Update: {
+          action?: string
+          actor_device_id?: string | null
+          actor_user_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          mutation_id?: string | null
+          reason?: string | null
+          tenant_id?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_audit_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trips: {
         Row: {
+          business_purpose: string
           category: string
+          change_seq: number
+          classification: string
           created_at: string
+          deleted_at: string | null
+          device_id: string | null
           distance: number
+          distance_source: string
           duration_seconds: number
           end_at: string | null
           end_lat: number | null
@@ -103,7 +495,9 @@ export type Database = {
           notes: string
           paused_at: string | null
           paused_seconds: number
+          private_detour_km: number
           project_id: string | null
+          revision: number
           source: string
           start_at: string
           start_lat: number | null
@@ -111,14 +505,22 @@ export type Database = {
           start_location: string
           start_odometer: number | null
           status: string
+          tenant_id: string
+          updated_at: string
           user_id: string
           vehicle_id: string
         }
         ComputedFields: never
         Insert: {
+          business_purpose?: string
           category?: string
+          change_seq?: number
+          classification?: string
           created_at?: string
+          deleted_at?: string | null
+          device_id?: string | null
           distance?: number
+          distance_source?: string
           duration_seconds?: number
           end_at?: string | null
           end_lat?: number | null
@@ -129,7 +531,9 @@ export type Database = {
           notes?: string
           paused_at?: string | null
           paused_seconds?: number
+          private_detour_km?: number
           project_id?: string | null
+          revision?: number
           source?: string
           start_at: string
           start_lat?: number | null
@@ -137,13 +541,21 @@ export type Database = {
           start_location?: string
           start_odometer?: number | null
           status?: string
+          tenant_id?: string
+          updated_at?: string
           user_id?: string
           vehicle_id: string
         }
         Update: {
+          business_purpose?: string
           category?: string
+          change_seq?: number
+          classification?: string
           created_at?: string
+          deleted_at?: string | null
+          device_id?: string | null
           distance?: number
+          distance_source?: string
           duration_seconds?: number
           end_at?: string | null
           end_lat?: number | null
@@ -154,7 +566,9 @@ export type Database = {
           notes?: string
           paused_at?: string | null
           paused_seconds?: number
+          private_detour_km?: number
           project_id?: string | null
+          revision?: number
           source?: string
           start_at?: string
           start_lat?: number | null
@@ -162,6 +576,8 @@ export type Database = {
           start_location?: string
           start_odometer?: number | null
           status?: string
+          tenant_id?: string
+          updated_at?: string
           user_id?: string
           vehicle_id?: string
         }
@@ -174,47 +590,92 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
           {
-            foreignKeyName: "trips_vehicle_id_user_id_fkey"
-            columns: ["vehicle_id", "user_id"]
+            foreignKeyName: "trips_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trips_vehicle_fk"
+            columns: ["vehicle_id"]
             isOneToOne: false
             referencedRelation: "vehicles"
-            referencedColumns: ["id", "user_id"]
+            referencedColumns: ["id"]
           },
         ]
       }
       vehicles: {
         Row: {
+          archived_at: string | null
+          brand: string
+          change_seq: number
           created_at: string
           fuel: string
           id: string
+          model: string
           name: string
           odometer: number
           registration: string
+          revision: number
+          start_odometer: number
+          tenant_id: string
+          updated_at: string
+          usage_end: string | null
+          usage_start: string | null
           user_id: string
           vin: string
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
+          brand?: string
+          change_seq?: number
           created_at?: string
           fuel?: string
           id?: string
+          model?: string
           name: string
           odometer?: number
           registration?: string
+          revision?: number
+          start_odometer?: number
+          tenant_id?: string
+          updated_at?: string
+          usage_end?: string | null
+          usage_start?: string | null
           user_id?: string
           vin?: string
         }
         Update: {
+          archived_at?: string | null
+          brand?: string
+          change_seq?: number
           created_at?: string
           fuel?: string
           id?: string
+          model?: string
           name?: string
           odometer?: number
           registration?: string
+          revision?: number
+          start_odometer?: number
+          tenant_id?: string
+          updated_at?: string
+          usage_end?: string | null
+          usage_start?: string | null
           user_id?: string
           vin?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       work_entries: {
         Row: {
@@ -263,10 +724,64 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      _apply_mutation: {
+        Args: {
+          p_actor: string
+          p_base_revision: number
+          p_data: Json
+          p_device: string
+          p_entity: string
+          p_id: string
+          p_key: string
+          p_mutation_id: string
+          p_op: string
+          p_reason: string
+          p_tenant: string
+        }
+        Returns: Json
+      }
+      apply_device_mutation: {
+        Args: {
+          p_base_revision: number
+          p_data: Json
+          p_device: string
+          p_entity: string
+          p_id: string
+          p_key: string
+          p_mutation_id: string
+          p_op: string
+          p_reason?: string
+        }
+        Returns: Json
+      }
+      apply_mutation: {
+        Args: {
+          p_base_revision: number
+          p_data: Json
+          p_entity: string
+          p_id: string
+          p_key: string
+          p_mutation_id: string
+          p_op: string
+          p_reason?: string
+          p_tenant: string
+        }
+        Returns: Json
+      }
+      create_tenant: { Args: { p_name: string }; Returns: string }
+      default_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      user_owned_tenant_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      user_tenant_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      user_writable_tenant_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      tenant_role: "OWNER" | "EDITOR" | "VIEWER"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -393,6 +908,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      tenant_role: ["OWNER", "EDITOR", "VIEWER"],
+    },
   },
 } as const
