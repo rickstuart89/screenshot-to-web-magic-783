@@ -1,0 +1,1999 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "RITORA API",
+  "version": "1.0.0",
+  "description": "Gedeelde API voor de RITORA-webomgeving en de Android automotive-app. Alle mutaties zijn idempotent (idempotency_key) en gebruiken revisienummers; een verouderde base_revision levert 409 met de huidige serverrevisie. Exports garanderen geen fiscale compliance."
+ },
+ "servers": [
+  {
+   "url": "/api/public/v1"
+  }
+ ],
+ "security": [
+  {
+   "userSession": []
+  },
+  {
+   "deviceCredential": []
+  }
+ ],
+ "paths": {
+  "/vehicles": {
+   "get": {
+    "summary": "Voertuigen van de administratie",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Lijst",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Vehicle"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Voertuig aanmaken (OWNER/EDITOR of apparaat)",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WriteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Revisieconflict; bevat huidige serverrevisie en record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/vehicles/{id}": {
+   "get": {
+    "summary": "Voertuig",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Voertuig",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Vehicle"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Voertuig wijzigen",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WriteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Revisieconflict; bevat huidige serverrevisie en record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Voertuig archiveren (reason verplicht)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WriteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Revisieconflict; bevat huidige serverrevisie en record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/trips": {
+   "get": {
+    "summary": "Ritten",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     },
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "date-time"
+      }
+     },
+     {
+      "name": "vehicle_id",
+      "in": "query",
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Lijst",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Trip"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Rit aanmaken",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WriteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Revisieconflict; bevat huidige serverrevisie en record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/trips/{id}": {
+   "get": {
+    "summary": "Rit",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Rit",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "data": {
+           "$ref": "#/components/schemas/Trip"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Rit corrigeren (reason verplicht bij afgeronde rit)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WriteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Revisieconflict; bevat huidige serverrevisie en record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Rit als verwijderd markeren (reason verplicht, nooit definitief)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WriteRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Toegepast (201), herhaald (200)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Revisieconflict; bevat huidige serverrevisie en record",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutationResult"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sync/push": {
+   "post": {
+    "summary": "Batch lokale wijzigingen pushen",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "mutations"
+        ],
+        "properties": {
+         "mutations": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+           "$ref": "#/components/schemas/Mutation"
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Resultaat per mutatie",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "results": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/MutationResult"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sync/pull": {
+   "get": {
+    "summary": "Serverwijzigingen sinds cursor",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     },
+     {
+      "name": "cursor",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "next_cursor van de vorige pull; 0 voor alles"
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "maximum": 500
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Wijzigingen",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "changes": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "properties": {
+             "entity": {
+              "enum": [
+               "trip",
+               "vehicle"
+              ]
+             },
+             "record": {
+              "type": "object"
+             }
+            }
+           }
+          },
+          "next_cursor": {
+           "type": "string"
+          },
+          "has_more": {
+           "type": "boolean"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/pairing/challenges": {
+   "post": {
+    "security": [],
+    "summary": "Auto vraagt koppelcode aan (QR + handmatige code, 5 minuten geldig)",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "device_name",
+         "platform",
+         "install_id"
+        ],
+        "properties": {
+         "device_name": {
+          "type": "string"
+         },
+         "platform": {
+          "type": "string"
+         },
+         "install_id": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Challenge; qr_payload bevat alleen een eenmalige challenge",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "challenge_id": {
+           "type": "string"
+          },
+          "qr_payload": {
+           "type": "string"
+          },
+          "manual_code": {
+           "type": "string"
+          },
+          "poll_secret": {
+           "type": "string"
+          },
+          "expires_at": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/pairing/challenges/{id}": {
+   "get": {
+    "security": [],
+    "summary": "Status opvragen (header X-Poll-Secret)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Poll-Secret",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "pending | approved | confirmed | rejected | expired | locked; bij approved ook tenant_name en vehicle"
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/pairing/challenges/{id}/confirm": {
+   "post": {
+    "security": [],
+    "summary": "Auto bevestigt koppeling (alleen geparkeerd); levert eenmalig apparaatcredential",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "poll_secret",
+         "parked"
+        ],
+        "properties": {
+         "poll_secret": {
+          "type": "string"
+         },
+         "parked": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "device_id, tenant_id, vehicle_id, credential (rtd_...)"
+     },
+     "409": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "410": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/devices/me": {
+   "delete": {
+    "summary": "Apparaat ontkoppelt zichzelf",
+    "responses": {
+     "200": {
+      "description": "Ontkoppeld"
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/devices/me/rotate": {
+   "post": {
+    "summary": "Nieuwe credential; de oude vervalt direct",
+    "responses": {
+     "200": {
+      "description": "credential",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "credential": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exports": {
+   "post": {
+    "summary": "PDF- of CSV-export aanvragen (alle rollen)",
+    "parameters": [
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExportRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Exportopdracht",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportJob"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/exports/{id}": {
+   "get": {
+    "summary": "Status en kortlevende downloadlink (15 min)",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     {
+      "name": "X-Tenant-Id",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "description": "Alleen voor gebruikers met meerdere administraties; apparaten zijn aan één administratie gekoppeld."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Exportopdracht",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExportJob"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Fout",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "userSession": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Access token van een aangemelde gebruiker"
+   },
+   "deviceCredential": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Apparaatcredential rtd_... na koppeling"
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "object",
+      "properties": {
+       "code": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "TripData": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "vehicle_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "start_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "end_at": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "start_location": {
+      "type": "string"
+     },
+     "end_location": {
+      "type": "string"
+     },
+     "start_odometer": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "end_odometer": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "distance": {
+      "type": "number"
+     },
+     "distance_source": {
+      "enum": [
+       "manual",
+       "odometer",
+       "gps",
+       "vehicle"
+      ]
+     },
+     "classification": {
+      "enum": [
+       "unclassified",
+       "business",
+       "private",
+       "mixed"
+      ]
+     },
+     "business_purpose": {
+      "type": "string"
+     },
+     "private_detour_km": {
+      "type": "number"
+     },
+     "notes": {
+      "type": "string"
+     }
+    }
+   },
+   "VehicleData": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "brand": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "registration": {
+      "type": "string"
+     },
+     "vin": {
+      "type": "string"
+     },
+     "fuel": {
+      "type": "string"
+     },
+     "start_odometer": {
+      "type": "number"
+     },
+     "odometer": {
+      "type": "number"
+     },
+     "usage_start": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "usage_end": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     }
+    }
+   },
+   "WriteRequest": {
+    "type": "object",
+    "required": [
+     "idempotency_key"
+    ],
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "minLength": 8
+     },
+     "mutation_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "base_revision": {
+      "type": "integer",
+      "description": "Verplicht bij PATCH en DELETE"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "data": {
+      "oneOf": [
+       {
+        "$ref": "#/components/schemas/TripData"
+       },
+       {
+        "$ref": "#/components/schemas/VehicleData"
+       }
+      ],
+      "description": "Bij POST mag data.id een door de client gekozen UUID zijn"
+     }
+    }
+   },
+   "Mutation": {
+    "type": "object",
+    "required": [
+     "mutation_id",
+     "idempotency_key",
+     "entity",
+     "op"
+    ],
+    "properties": {
+     "mutation_id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "idempotency_key": {
+      "type": "string"
+     },
+     "entity": {
+      "enum": [
+       "trip",
+       "vehicle"
+      ]
+     },
+     "op": {
+      "enum": [
+       "create",
+       "update",
+       "delete"
+      ]
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "base_revision": {
+      "type": "integer"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "data": {
+      "type": "object"
+     }
+    }
+   },
+   "MutationResult": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "enum": [
+       "applied",
+       "conflict",
+       "not_found",
+       "rejected"
+      ]
+     },
+     "mutation_id": {
+      "type": "string"
+     },
+     "entity": {
+      "type": "string"
+     },
+     "id": {
+      "type": "string"
+     },
+     "revision": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "Bij conflict: huidige serverrevisie"
+     },
+     "record": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "replayed": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string"
+     }
+    }
+   },
+   "Vehicle": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/VehicleData"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "tenant_id": {
+        "type": "string"
+       },
+       "revision": {
+        "type": "integer"
+       },
+       "change_seq": {
+        "type": "integer"
+       },
+       "archived_at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "Trip": {
+    "allOf": [
+     {
+      "$ref": "#/components/schemas/TripData"
+     },
+     {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "tenant_id": {
+        "type": "string"
+       },
+       "status": {
+        "enum": [
+         "active",
+         "paused",
+         "completed"
+        ]
+       },
+       "duration_seconds": {
+        "type": "integer"
+       },
+       "revision": {
+        "type": "integer"
+       },
+       "change_seq": {
+        "type": "integer"
+       },
+       "deleted_at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "ExportRequest": {
+    "type": "object",
+    "required": [
+     "format",
+     "period_from",
+     "period_to",
+     "vehicle_ids",
+     "recipient_email"
+    ],
+    "properties": {
+     "format": {
+      "enum": [
+       "pdf",
+       "csv"
+      ]
+     },
+     "period_from": {
+      "type": "string",
+      "format": "date"
+     },
+     "period_to": {
+      "type": "string",
+      "format": "date"
+     },
+     "vehicle_ids": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      }
+     },
+     "recipient_email": {
+      "type": "string",
+      "format": "email"
+     }
+    }
+   },
+   "ExportJob": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "processing",
+       "ready",
+       "failed"
+      ]
+     },
+     "email_status": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string"
+     },
+     "period_from": {
+      "type": "string"
+     },
+     "period_to": {
+      "type": "string"
+     },
+     "vehicle_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "recipient_email": {
+      "type": "string"
+     },
+     "requested_by": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "requested_by_device": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "summary": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "download_url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "created_at": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ }
+}

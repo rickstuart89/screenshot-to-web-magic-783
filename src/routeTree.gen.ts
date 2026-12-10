@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as WachtwoordRouteImport } from './routes/wachtwoord'
+import { Route as AuthenticatedBedrijfRouteImport } from './routes/_authenticated/bedrijf'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedInstellingenRouteImport } from './routes/_authenticated/instellingen'
+import { Route as AuthenticatedKoppelenRouteImport } from './routes/_authenticated/koppelen'
 import { Route as AuthenticatedProjectenRouteImport } from './routes/_authenticated/projecten'
 import { Route as AuthenticatedRapportenRouteImport } from './routes/_authenticated/rapporten'
 import { Route as AuthenticatedRittenRouteImport } from './routes/_authenticated/ritten'
@@ -41,6 +43,11 @@ const WachtwoordRoute = WachtwoordRouteImport.update({
   path: '/wachtwoord',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBedrijfRoute = AuthenticatedBedrijfRouteImport.update({
+  id: '/bedrijf',
+  path: '/bedrijf',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -52,6 +59,11 @@ const AuthenticatedInstellingenRoute =
     path: '/instellingen',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedKoppelenRoute = AuthenticatedKoppelenRouteImport.update({
+  id: '/koppelen',
+  path: '/koppelen',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedProjectenRoute = AuthenticatedProjectenRouteImport.update({
   id: '/projecten',
   path: '/projecten',
@@ -87,8 +99,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/wachtwoord': typeof WachtwoordRoute
+  '/bedrijf': typeof AuthenticatedBedrijfRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/instellingen': typeof AuthenticatedInstellingenRoute
+  '/koppelen': typeof AuthenticatedKoppelenRoute
   '/projecten': typeof AuthenticatedProjectenRoute
   '/rapporten': typeof AuthenticatedRapportenRoute
   '/ritten': typeof AuthenticatedRittenRoute
@@ -100,8 +114,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/wachtwoord': typeof WachtwoordRoute
+  '/bedrijf': typeof AuthenticatedBedrijfRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/instellingen': typeof AuthenticatedInstellingenRoute
+  '/koppelen': typeof AuthenticatedKoppelenRoute
   '/projecten': typeof AuthenticatedProjectenRoute
   '/rapporten': typeof AuthenticatedRapportenRoute
   '/ritten': typeof AuthenticatedRittenRoute
@@ -115,8 +131,10 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/wachtwoord': typeof WachtwoordRoute
+  '/_authenticated/bedrijf': typeof AuthenticatedBedrijfRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/instellingen': typeof AuthenticatedInstellingenRoute
+  '/_authenticated/koppelen': typeof AuthenticatedKoppelenRoute
   '/_authenticated/projecten': typeof AuthenticatedProjectenRoute
   '/_authenticated/rapporten': typeof AuthenticatedRapportenRoute
   '/_authenticated/ritten': typeof AuthenticatedRittenRoute
@@ -130,8 +148,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/wachtwoord'
+    | '/bedrijf'
     | '/dashboard'
     | '/instellingen'
+    | '/koppelen'
     | '/projecten'
     | '/rapporten'
     | '/ritten'
@@ -143,8 +163,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/wachtwoord'
+    | '/bedrijf'
     | '/dashboard'
     | '/instellingen'
+    | '/koppelen'
     | '/projecten'
     | '/rapporten'
     | '/ritten'
@@ -157,8 +179,10 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/wachtwoord'
+    | '/_authenticated/bedrijf'
     | '/_authenticated/dashboard'
     | '/_authenticated/instellingen'
+    | '/_authenticated/koppelen'
     | '/_authenticated/projecten'
     | '/_authenticated/rapporten'
     | '/_authenticated/ritten'
@@ -205,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WachtwoordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/bedrijf': {
+      id: '/_authenticated/bedrijf'
+      path: '/bedrijf'
+      fullPath: '/bedrijf'
+      preLoaderRoute: typeof AuthenticatedBedrijfRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -217,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/instellingen'
       fullPath: '/instellingen'
       preLoaderRoute: typeof AuthenticatedInstellingenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/koppelen': {
+      id: '/_authenticated/koppelen'
+      path: '/koppelen'
+      fullPath: '/koppelen'
+      preLoaderRoute: typeof AuthenticatedKoppelenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/projecten': {
@@ -265,8 +303,10 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBedrijfRoute: typeof AuthenticatedBedrijfRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedInstellingenRoute: typeof AuthenticatedInstellingenRoute
+  AuthenticatedKoppelenRoute: typeof AuthenticatedKoppelenRoute
   AuthenticatedProjectenRoute: typeof AuthenticatedProjectenRoute
   AuthenticatedRapportenRoute: typeof AuthenticatedRapportenRoute
   AuthenticatedRittenRoute: typeof AuthenticatedRittenRoute
@@ -275,8 +315,10 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBedrijfRoute: AuthenticatedBedrijfRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedInstellingenRoute: AuthenticatedInstellingenRoute,
+  AuthenticatedKoppelenRoute: AuthenticatedKoppelenRoute,
   AuthenticatedProjectenRoute: AuthenticatedProjectenRoute,
   AuthenticatedRapportenRoute: AuthenticatedRapportenRoute,
   AuthenticatedRittenRoute: AuthenticatedRittenRoute,

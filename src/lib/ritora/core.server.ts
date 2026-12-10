@@ -36,11 +36,11 @@ export async function resolveCaller(request: Request): Promise<Caller> {
   return userCaller(db, userId, request.headers.get('x-tenant-id'));
 }
 
-export async function userCaller(db: Db, userId: string, requestedTenant: string | null): Promise<Caller> {
+export async function userCaller(db: Db, userId: string, requestedTenant: string | null, firstIfMany = false): Promise<Caller> {
   const { data, error } = await db.from('tenant_members').select('tenant_id,role,created_at').eq('user_id', userId).order('created_at');
   if (error) throw new ApiError(500, 'db', 'Lidmaatschap kon niet worden gelezen.');
   const rows = data ?? [];
-  const match = requestedTenant ? rows.find(r => r.tenant_id === requestedTenant) : rows.length === 1 ? rows[0] : undefined;
+  const match = requestedTenant ? rows.find(r => r.tenant_id === requestedTenant) : rows.length === 1 || firstIfMany ? rows[0] : undefined;
   if (requestedTenant && !match) throw new ApiError(403, 'forbidden', 'Geen toegang tot deze administratie.');
   if (!match) throw new ApiError(rows.length ? 400 : 403, rows.length ? 'tenant_required' : 'forbidden', rows.length ? 'Kies een administratie met de header X-Tenant-Id.' : 'Je hoort nog bij geen administratie.');
   return { kind: 'user', userId, db, tenantId: match.tenant_id, role: match.role };

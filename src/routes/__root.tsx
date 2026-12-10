@@ -82,10 +82,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MAN AND CAM Driver" },
+      { title: "RITORA" },
       { name: "description", content: "Kilometer- en urenregistratie voor zelfstandigen." },
-      { name: "author", content: "MAN AND CAM" },
-      { property: "og:title", content: "MAN AND CAM Driver" },
+      { name: "author", content: "RITORA" },
+      { property: "og:title", content: "RITORA" },
       { property: "og:description", content: "Kilometer- en urenregistratie voor zelfstandigen." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
