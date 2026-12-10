@@ -27,7 +27,7 @@ Challenges are single-use, expire after 5 minutes, and lock after 5 wrong poll s
 Completed trips can only change with a correction reason; deletes are soft (`deleted_at` / `archived_at`). `trip_audit_events` keeps before/after, user or device, time and reason, and cannot be edited or deleted.
 
 ## Exports
-`POST /exports` (any role) generates PDF/CSV server-side into private storage and records requester, period and vehicles. `GET /exports/{id}` returns a 15-minute download link. Reports list missing data and distance sources and state that they do not guarantee fiscal compliance. Export emails are sent from notify.stu-art.nl with a 24-hour signed link; email_status is sent, suppressed or failed.
+`POST /exports` (any role) generates PDF/CSV server-side into private storage and records requester, period and vehicles. `GET /exports/{id}` returns a 15-minute download link. Reports list missing data and distance sources and state that they do not guarantee fiscal compliance. Export emails are sent from notify.manandcam.nl with a 24-hour signed link; email_status is sent, suppressed or failed.
 
 ## Known gaps
 - No generic rate limiting (platform has no primitive yet); pairing is protected by short expiry, single use and attempt caps.
