@@ -16,7 +16,7 @@ export const roleLabel: Record<TenantRole, string> = { OWNER: 'Eigenaar', EDITOR
 
 export const PAIRING_TTL_SECONDS = 300;
 export const PAIRING_MAX_ATTEMPTS = 5;
-export type PairingState = { status: 'pending' | 'approved' | 'confirmed' | 'rejected'; expires_at: string; failed_attempts: number };
+export type PairingState = { status: string; expires_at: string; failed_attempts: number };
 /** Why a challenge cannot be used right now, or null when it is usable. */
 export function pairingBlock(c: PairingState, now = Date.now()): 'expired' | 'used' | 'locked' | 'rejected' | null {
   if (c.status === 'confirmed') return 'used';

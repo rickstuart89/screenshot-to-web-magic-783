@@ -12,6 +12,6 @@ export async function webMutation(db: SupabaseClient<Database>, userId: string, 
     const r = await applyMutation(caller, parsed.data);
     if (r.status === 'conflict') throw new Error('Deze registratie is intussen elders gewijzigd. Vernieuw de pagina en probeer opnieuw.');
     if (r.status === 'not_found') throw new Error('Registratie niet gevonden.');
-    return r.record;
+    return { ok: true as const, id: r.id, revision: r.revision };
   } catch (e) { throw new Error(e instanceof ApiError || e instanceof Error ? e.message : 'Opslaan mislukt.'); }
 }

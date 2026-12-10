@@ -17,6 +17,7 @@ export const getCompany = createServerFn({ method: 'GET' }).middleware([requireS
     db.from('vehicles').select('id,name,registration').eq('tenant_id', caller.tenantId).is('archived_at', null).order('created_at'),
   ]);
   for (const r of [tenant, members, devices, exports, vehicles]) if (r.error) throw new Error(r.error.message);
+  if (!tenant.data) throw new Error('Administratie niet gevonden.');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const emails = new Map<string, string>();
   for (const m of members.data ?? []) { const u = await supabaseAdmin.auth.admin.getUserById(m.user_id); emails.set(m.user_id, u.data.user?.email ?? 'Onbekend'); }

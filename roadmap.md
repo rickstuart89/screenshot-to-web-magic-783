@@ -1,9 +1,10 @@
-# MAN AND CAM Driver
-- [x] Phase 1: secure sign-in, dashboard, manual/GPS trips, classification, hours, projects, history, vehicles and reports.
-- [ ] Verify signed-in registration, saved records, permissions and mobile layout.
-- [x] Document platform boundaries and the next phases.
+# RITORA
+- [x] Core web app: sign-in, trips, hours, projects, vehicles, reports.
+- [x] Multi-company backend: tenants, roles, RLS, shared mutation engine, audit trail.
+- [x] REST API /v1 + OpenAPI, sync push/pull, QR pairing, device credentials, PDF/CSV exports.
+- [ ] Send export emails with short-lived link (waits on an email sender domain).
+- [ ] Rate limits for login, pairing and export (no platform primitive yet; user to confirm ad-hoc approach).
+- [ ] Android app integration against /v1 (built outside this project).
 
-## Later phases (explicitly deferred by brief)
-- Phase 2: automatic detection, recognition rules and advanced reports.
-- Phase 3: approved Kia SDK integration and native in-car interface.
-- Phase 4: Docker/QNAP deployment, backups and native compatibility testing.
+## Later
+- Automatic detection, approved Kia SDK integration, native in-car interface, self-hosting.
