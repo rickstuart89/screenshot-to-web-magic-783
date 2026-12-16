@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Route as RouteIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, tripDistance } from '@/lib/ritora/contract';
+import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, tripDistance } from '@/lib/ritora/contract';
 import { classifyTripFn } from './api.functions';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
@@ -18,16 +18,20 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+function show(value: number | null): string {
+  return value === null ? '—' : `${formatKm(value)} km`;
+}
+
 export function TripDetailPage({ trip }: { trip: Trip }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function classify(value: 'business' | 'private' | 'mixed') {
+  async function classify(value: 'business' | 'private') {
     setBusy(true);
     setError('');
     const result = await classifyTripFn({
-      data: { id: trip.id, classification: value, business_purpose: trip.business_purpose, expected_version: trip.expected_version },
+      data: { id: trip.id, classification: value, expected_version: trip.version },
     });
     setBusy(false);
     if (!result.ok) {
@@ -65,27 +69,30 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
               <RouteIcon />
               Vastgelegde gegevens
             </div>
-            <span className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'unclassified' ? 'tag-peach' : 'tag-sky'}`}>
+            <span className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'pending' ? 'tag-peach' : 'tag-sky'}`}>
               {classificationLabel(trip.classification)}
             </span>
           </div>
           <div className="trip-body">
             <div className="detail-grid">
-              <Row label="Vertrek" value={formatDateTime(trip.start_at)} />
-              <Row label="Aankomst" value={formatDateTime(trip.end_at)} />
-              <Row label="Vertreklocatie" value={trip.start_location || '—'} />
-              <Row label="Bestemming" value={trip.end_location || '—'} />
-              <Row label="GPS-afstand" value={`${formatKm(trip.gps_distance_km)} km`} />
-              <Row label="Gecorrigeerde afstand" value={trip.corrected_distance_km === null || trip.corrected_distance_km === undefined ? '—' : `${formatKm(trip.corrected_distance_km)} km`} />
-              <Row label="Kilometerstand begin" value={trip.start_odometer === null || trip.start_odometer === undefined ? '—' : `${formatKm(trip.start_odometer)} km`} />
-              <Row label="Kilometerstand eind" value={trip.end_odometer === null || trip.end_odometer === undefined ? '—' : `${formatKm(trip.end_odometer)} km`} />
+              <Row label="Vertrek" value={formatDateTime(trip.started_at)} />
+              <Row label="Aankomst" value={formatDateTime(trip.ended_at)} />
+              <Row label="Vertreklocatie" value={trip.origin_address || '—'} />
+              <Row label="Bestemming" value={trip.destination_address || '—'} />
+              <Row label="GPS-afstand" value={show(trip.gps_distance_kilometers)} />
+              <Row label="Gecorrigeerde afstand" value={show(trip.corrected_distance_kilometers)} />
+              <Row label="Kilometerstand begin" value={show(trip.odometer_start)} />
+              <Row label="Kilometerstand eind" value={show(trip.odometer_end)} />
               <Row label="Telt mee voor de administratie" value={`${formatKm(tripDistance(trip))} km`} />
               <Row label="Zakelijk doel" value={trip.business_purpose || '—'} />
-              <Row label="Notities" value={trip.notes || '—'} />
-              <Row label="Versie" value={String(trip.expected_version)} />
+              <Row label="Zakelijke kilometers" value={show(trip.business_distance_kilometers)} />
+              <Row label="Privékilometers" value={show(trip.private_distance_kilometers)} />
+              <Row label="Reden van de omweg" value={trip.detour_reason || '—'} />
+              <Row label="Manier van vastleggen" value={trip.detection_method || '—'} />
+              <Row label="Versie" value={String(trip.version)} />
             </div>
 
-            {trip.classification === 'unclassified' && (
+            {trip.classification === 'pending' && (
               <div className="trip-actions">
                 <Button disabled={busy} onClick={() => void classify('business')}>
                   Als zakelijk classificeren
@@ -93,9 +100,9 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
                 <Button variant="outline" disabled={busy} onClick={() => void classify('private')}>
                   Privé
                 </Button>
-                <Button variant="outline" disabled={busy} onClick={() => void classify('mixed')}>
-                  Gemengd
-                </Button>
+                <span className="text-xs text-muted-foreground self-center">
+                  Voor een gemengde rit vul je de zakelijke en privékilometers in bij &ldquo;Rit bewerken&rdquo; hieronder.
+                </span>
               </div>
             )}
           </div>
@@ -112,18 +119,11 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
               Geschiedenis
             </div>
           </div>
-          {trip.audit_history && trip.audit_history.length > 0 ? (
+          {trip.audit_entries.length > 0 ? (
             <div className="trip-body">
-              {trip.audit_history.map((entry) => (
-                <div className="vehicle-detail" key={entry.id}>
-                  <span>
-                    {entry.action}
-                    <small className="block text-[10px] text-muted-foreground">
-                      {formatDateTime(entry.created_at)}
-                      {entry.reason ? ` · ${entry.reason}` : ''}
-                    </small>
-                  </span>
-                  <strong>{entry.actor || '—'}</strong>
+              {trip.audit_entries.map((entry, index) => (
+                <div className="vehicle-detail" key={index}>
+                  <span>{auditSummary(entry)}</span>
                 </div>
               ))}
             </div>
@@ -143,7 +143,7 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
             <RouteIcon />
             Rit bewerken
           </div>
-          <span className="tag">versie {trip.expected_version}</span>
+          <span className="tag">versie {trip.version}</span>
         </div>
         <div className="trip-body">
           <TripForm trip={trip} />

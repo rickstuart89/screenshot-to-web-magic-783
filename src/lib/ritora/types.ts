@@ -1,106 +1,107 @@
 /**
  * Browser-safe contract types for the RITORA REST API.
- * Field names follow the briefing; the API is not online yet, so these are
- * documented assumptions that must be checked against the real OpenAPI schema.
+ * Every field name here comes from docs/ritora-openapi.json, the contract the
+ * FastAPI backend and the iPhone app share. Nothing in this file is invented.
  */
 
-export type Classification = 'unclassified' | 'business' | 'private' | 'mixed';
+export type Classification = 'pending' | 'business' | 'private' | 'mixed';
 
-export interface Account {
+export interface User {
   id: string;
   email: string;
+  full_name: string;
 }
 
 export interface Vehicle {
   id: string;
-  name: string;
-  brand: string;
-  model: string;
-  registration: string;
-  fuel: string;
-  odometer: number;
-  expected_version: number;
+  manufacturer: string;
+  model_name: string;
+  registration_number: string;
+  vehicle_type: string;
+  fuel_type: string;
+  initial_odometer: number | null;
+  current_odometer: number | null;
+  bluetooth_identifier: string | null;
+  is_default: boolean;
+  created_at: string;
 }
 
 export interface Customer {
   id: string;
   name: string;
-  email: string;
-  phone: string;
-  expected_version: number;
+  company_name: string;
+  address: string;
+  contact_information: string;
+  notes: string;
+  created_at: string;
 }
 
 export interface Project {
   id: string;
   name: string;
+  project_number: string;
   customer_id: string | null;
-  number: string;
-  location: string;
-  notes: string;
-  expected_version: number;
-}
-
-export interface TripAuditEntry {
-  id: string;
-  action: string;
+  address: string;
   created_at: string;
-  actor: string;
-  reason: string;
 }
 
 export interface Trip {
   id: string;
   vehicle_id: string;
+  started_at: string;
+  ended_at: string | null;
+  origin_address: string;
+  destination_address: string;
+  start_latitude: number | null;
+  start_longitude: number | null;
+  start_accuracy_meters: number | null;
+  end_latitude: number | null;
+  end_longitude: number | null;
+  end_accuracy_meters: number | null;
+  gps_distance_kilometers: number | null;
+  corrected_distance_kilometers: number | null;
+  odometer_start: number | null;
+  odometer_end: number | null;
+  classification: Classification;
   customer_id: string | null;
   project_id: string | null;
-  classification: Classification;
-  business_purpose: string;
-  start_at: string;
-  end_at: string | null;
-  start_location: string;
-  end_location: string;
-  gps_distance_km: number;
-  corrected_distance_km: number | null;
-  start_odometer: number | null;
-  end_odometer: number | null;
-  notes: string;
-  expected_version: number;
+  business_purpose: string | null;
+  business_distance_kilometers: number | null;
+  private_distance_kilometers: number | null;
+  detour_reason: string | null;
+  detection_method: string;
+  route_points: JsonValue[];
+  audit_entries: JsonValue[];
+  /** The revision the server holds. Writes send it back as `expected_version`. */
+  version: number;
+  updated_at: string;
   created_at: string;
-  audit_history?: TripAuditEntry[];
 }
 
+/**
+ * The API returns a bare page with no total. One extra row is requested so the
+ * interface can tell whether a next page exists.
+ */
 export interface TripList {
   items: Trip[];
-  total: number;
+  hasMore: boolean;
   limit: number;
   offset: number;
 }
 
-export interface MonthlyReport {
-  year: number;
-  month: number;
+export interface MileageReport {
+  period: string;
   trip_count: number;
-  total_km: number;
-  business_km: number;
-  private_km: number;
-  mixed_km: number;
-  unclassified_km: number;
-}
-
-export interface YearlyReport {
-  year: number;
-  trip_count: number;
-  total_km: number;
-  business_km: number;
-  private_km: number;
-  mixed_km: number;
-  unclassified_km: number;
-  months: MonthlyReport[];
+  total_kilometers: number;
+  business_kilometers: number;
+  private_kilometers: number;
+  pending_count: number;
+  missing_data_count: number;
 }
 
 export interface TripFilters {
-  from: string;
-  to: string;
+  started_after: string;
+  started_before: string;
   vehicle_id: string;
   classification: string;
   limit: number;

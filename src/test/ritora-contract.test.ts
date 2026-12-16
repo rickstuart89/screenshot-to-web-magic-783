@@ -1,25 +1,67 @@
 import { describe, expect, it } from 'vitest';
-import { asArray, asObject, asTripList, classificationLabel, isVersionConflict, pageWindow, tripDistance, tripQuery } from '@/lib/ritora/contract';
-import type { Trip } from '@/lib/ritora/types';
+import {
+  asArray,
+  asObject,
+  asReport,
+  asTripList,
+  auditSummary,
+  classificationLabel,
+  exclusiveUpperBound,
+  isVersionConflict,
+  tripDistance,
+  tripQuery,
+  vehicleLabel,
+  vehicleOdometer,
+} from '@/lib/ritora/contract';
+import type { Trip, Vehicle } from '@/lib/ritora/types';
 
 function trip(overrides: Partial<Trip>): Trip {
   return {
     id: '11111111-1111-4111-8111-111111111111',
     vehicle_id: '22222222-2222-4222-8222-222222222222',
+    started_at: '2026-12-16T08:00:00Z',
+    ended_at: null,
+    origin_address: '',
+    destination_address: '',
+    start_latitude: null,
+    start_longitude: null,
+    start_accuracy_meters: null,
+    end_latitude: null,
+    end_longitude: null,
+    end_accuracy_meters: null,
+    gps_distance_kilometers: null,
+    corrected_distance_kilometers: null,
+    odometer_start: null,
+    odometer_end: null,
+    classification: 'pending',
     customer_id: null,
     project_id: null,
-    classification: 'unclassified',
-    business_purpose: '',
-    start_at: '2026-12-16T08:00:00Z',
-    end_at: null,
-    start_location: '',
-    end_location: '',
-    gps_distance_km: 0,
-    corrected_distance_km: null,
-    start_odometer: null,
-    end_odometer: null,
-    notes: '',
-    expected_version: 1,
+    business_purpose: null,
+    business_distance_kilometers: null,
+    private_distance_kilometers: null,
+    detour_reason: null,
+    detection_method: 'Handmatig',
+    route_points: [],
+    audit_entries: [],
+    version: 1,
+    updated_at: '2026-12-16T08:00:00Z',
+    created_at: '2026-12-16T08:00:00Z',
+    ...overrides,
+  };
+}
+
+function vehicle(overrides: Partial<Vehicle>): Vehicle {
+  return {
+    id: '33333333-3333-4333-8333-333333333333',
+    manufacturer: '',
+    model_name: '',
+    registration_number: '',
+    vehicle_type: 'Personenauto',
+    fuel_type: 'Elektrisch',
+    initial_odometer: null,
+    current_odometer: null,
+    bluetooth_identifier: null,
+    is_default: false,
     created_at: '2026-12-16T08:00:00Z',
     ...overrides,
   };
@@ -31,18 +73,25 @@ describe('trip query building', () => {
   });
 
   it('keeps empty filters out of the query string', () => {
-    expect(tripQuery({ from: '', to: '', vehicle_id: '', classification: '' })).toEqual({ limit: 25, offset: 0 });
+    expect(tripQuery({ started_after: '', started_before: '', vehicle_id: '', classification: '' })).toEqual({ limit: 25, offset: 0 });
   });
 
-  it('passes the filters the API still needs to support', () => {
-    expect(tripQuery({ from: '2026-12-01', to: '2026-12-31', vehicle_id: 'v1', classification: 'business', limit: 10, offset: 20 })).toEqual({
-      limit: 10,
-      offset: 20,
-      from: '2026-12-01',
-      to: '2026-12-31',
-      vehicle_id: 'v1',
-      classification: 'business',
-    });
+  it('uses the filter names the contract defines', () => {
+    expect(
+      tripQuery({
+        started_after: '2026-12-01',
+        started_before: '2027-01-01',
+        vehicle_id: 'v1',
+        classification: 'business',
+        limit: 10,
+        offset: 20,
+      }),
+    ).toEqual({ limit: 10, offset: 20, started_after: '2026-12-01', started_before: '2027-01-01', vehicle_id: 'v1', classification: 'business' });
+  });
+
+  it('sends the picked last day as the day after it, because the bound is exclusive', () => {
+    expect(exclusiveUpperBound('2026-12-31')).toBe('2027-01-01');
+    expect(exclusiveUpperBound('')).toBe('');
   });
 });
 
@@ -62,10 +111,32 @@ describe('API response shapes', () => {
     expect(asObject([])).toBeNull();
   });
 
-  it('uses the server total when present, otherwise the loaded window', () => {
-    const items = [trip({}), trip({})];
-    expect(asTripList({ data: items, total: 137 }, 25, 0).total).toBe(137);
-    expect(asTripList(items, 25, 50).total).toBe(52);
+  it('reads a report by its period, not by an id', () => {
+    const report = {
+      period: '2026-12',
+      trip_count: 2,
+      total_kilometers: 108.4,
+      business_kilometers: 90,
+      private_kilometers: 0,
+      pending_count: 0,
+      missing_data_count: 0,
+    };
+    expect(asReport(report)).toEqual(report);
+    expect(asReport({ data: report })).toEqual(report);
+    expect(asReport(null)).toBeNull();
+    expect(asReport({ id: 'x' })).toBeNull();
+  });
+
+  it('drops the look-ahead row and says a next page exists', () => {
+    const page = asTripList([trip({}), trip({}), trip({})], 2, 0);
+    expect(page.items).toHaveLength(2);
+    expect(page.hasMore).toBe(true);
+  });
+
+  it('says there is no next page when the look-ahead row is missing', () => {
+    const page = asTripList([trip({}), trip({})], 2, 0);
+    expect(page.items).toHaveLength(2);
+    expect(page.hasMore).toBe(false);
   });
 });
 
@@ -74,27 +145,37 @@ describe('classification and distance', () => {
     expect(classificationLabel('business')).toBe('Zakelijk');
     expect(classificationLabel('private')).toBe('Privé');
     expect(classificationLabel('mixed')).toBe('Gemengd');
-    expect(classificationLabel('unclassified')).toBe('Niet geclassificeerd');
+    expect(classificationLabel('pending')).toBe('Niet geclassificeerd');
   });
 
   it('lets a manual correction win over the GPS measurement', () => {
-    expect(tripDistance(trip({ gps_distance_km: 12.4, corrected_distance_km: 11 }))).toBe(11);
-    expect(tripDistance(trip({ gps_distance_km: 12.4, corrected_distance_km: null }))).toBe(12.4);
+    expect(tripDistance(trip({ gps_distance_kilometers: 12.4, corrected_distance_kilometers: 11 }))).toBe(11);
+    expect(tripDistance(trip({ gps_distance_kilometers: 12.4, corrected_distance_kilometers: null }))).toBe(12.4);
   });
 
-  it('never treats an unclassified trip as business', () => {
-    const tripWithoutClassification = trip({ classification: 'unclassified', gps_distance_km: 30 });
-    expect(tripWithoutClassification.classification).not.toBe('business');
+  it('never treats a pending trip as business', () => {
+    expect(trip({ classification: 'pending' }).classification).not.toBe('business');
   });
 });
 
-describe('pagination and conflicts', () => {
-  it('shows the loaded window out of the total', () => {
-    expect(pageWindow(0, 25, 137)).toEqual({ first: 1, last: 25, pages: 6 });
-    expect(pageWindow(125, 25, 137)).toEqual({ first: 126, last: 137, pages: 6 });
-    expect(pageWindow(0, 25, 0)).toEqual({ first: 0, last: 0, pages: 1 });
+describe('vehicles and audit entries', () => {
+  it('shows a vehicle as manufacturer, model and registration', () => {
+    expect(vehicleLabel(vehicle({ manufacturer: 'Kia', model_name: 'PV5 Cargo', registration_number: '01-ABC-Z' }))).toBe('Kia PV5 Cargo · 01-ABC-Z');
+    expect(vehicleLabel(vehicle({ manufacturer: 'Kia' }))).toBe('Kia');
   });
 
+  it('prefers the latest odometer reading and falls back to the opening one', () => {
+    expect(vehicleOdometer(vehicle({ initial_odometer: 10, current_odometer: 250 }))).toBe(250);
+    expect(vehicleOdometer(vehicle({ initial_odometer: 10, current_odometer: null }))).toBe(10);
+  });
+
+  it('summarises a free-form audit entry without guessing its keys', () => {
+    expect(auditSummary({ action: 'classification', reason: 'klantbezoek' })).toBe('action: classification · reason: klantbezoek');
+    expect(auditSummary({})).toBe('Wijziging');
+  });
+});
+
+describe('conflicts', () => {
   it('recognises a version conflict only on 409', () => {
     expect(isVersionConflict({ ok: false, status: 409 })).toBe(true);
     expect(isVersionConflict({ ok: false, status: 500 })).toBe(false);

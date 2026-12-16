@@ -24,10 +24,12 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
     setError('');
     const fields = new FormData(event.currentTarget);
     const payload = {
-      ...(editing ? { id: editing.id, expected_version: editing.expected_version } : {}),
+      ...(editing ? { id: editing.id } : {}),
       name: text(fields, 'name'),
-      email: text(fields, 'email'),
-      phone: text(fields, 'phone'),
+      company_name: text(fields, 'company_name'),
+      address: text(fields, 'address'),
+      contact_information: text(fields, 'contact_information'),
+      notes: text(fields, 'notes'),
     };
     const result = await saveCustomerFn({ data: payload });
     setBusy(false);
@@ -80,15 +82,23 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
             <div className="form-grid">
               <label className="form-field">
                 Naam
-                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="Naam of bedrijfsnaam" />
+                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="Naam van de klant" />
               </label>
               <label className="form-field">
-                E-mailadres
-                <input name="email" type="email" defaultValue={editing?.email ?? ''} />
+                Bedrijfsnaam
+                <input name="company_name" defaultValue={editing?.company_name ?? ''} />
               </label>
               <label className="form-field">
-                Telefoon
-                <input name="phone" defaultValue={editing?.phone ?? ''} />
+                Adres
+                <input name="address" defaultValue={editing?.address ?? ''} />
+              </label>
+              <label className="form-field">
+                Contactgegevens
+                <input name="contact_information" defaultValue={editing?.contact_information ?? ''} placeholder="Telefoon, e-mail of ambos" />
+              </label>
+              <label className="form-field full">
+                Notities
+                <textarea name="notes" defaultValue={editing?.notes ?? ''} />
               </label>
             </div>
             <div className="form-submit">
@@ -119,8 +129,9 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
               <thead>
                 <tr>
                   <th>Naam</th>
-                  <th>E-mailadres</th>
-                  <th>Telefoon</th>
+                  <th>Bedrijf</th>
+                  <th>Adres</th>
+                  <th>Contact</th>
                   <th />
                 </tr>
               </thead>
@@ -128,8 +139,9 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
                 {customers.map((customer) => (
                   <tr key={customer.id}>
                     <td>{customer.name}</td>
-                    <td>{customer.email || '—'}</td>
-                    <td>{customer.phone || '—'}</td>
+                    <td>{customer.company_name || '—'}</td>
+                    <td>{customer.address || '—'}</td>
+                    <td>{customer.contact_information || '—'}</td>
                     <td>
                       <Button
                         variant="ghost"

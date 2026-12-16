@@ -4,14 +4,24 @@ import { CalendarRange, ChartNoAxesColumn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatKm, monthLabel } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
-import type { MonthlyReport, YearlyReport } from '@/lib/ritora/types';
+import type { MileageReport } from '@/lib/ritora/types';
 
 export interface ReportState {
   year: number;
   month: number;
 }
 
-export function ReportsPage({ monthly, yearly, state }: { monthly: MonthlyReport | null; yearly: YearlyReport | null; state: ReportState }) {
+export function ReportsPage({
+  monthly,
+  yearly,
+  months,
+  state,
+}: {
+  monthly: MileageReport | null;
+  yearly: MileageReport | null;
+  months: MileageReport[];
+  state: ReportState;
+}) {
   const navigate = useNavigate();
 
   function apply(event: FormEvent<HTMLFormElement>) {
@@ -54,7 +64,7 @@ export function ReportsPage({ monthly, yearly, state }: { monthly: MonthlyReport
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.total_km)} <small>km</small>
+            {formatKm(monthly?.total_kilometers)} <small>km</small>
           </div>
           <div className="metric-foot">{monthly ? `${monthly.trip_count} ritten` : 'geen gegevens uit de API'}</div>
         </div>
@@ -64,7 +74,7 @@ export function ReportsPage({ monthly, yearly, state }: { monthly: MonthlyReport
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.business_km)} <small>km</small>
+            {formatKm(monthly?.business_kilometers)} <small>km</small>
           </div>
           <div className="metric-foot">deze maand</div>
         </div>
@@ -74,17 +84,27 @@ export function ReportsPage({ monthly, yearly, state }: { monthly: MonthlyReport
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.private_km)} <small>km</small>
+            {formatKm(monthly?.private_kilometers)} <small>km</small>
           </div>
           <div className="metric-foot">deze maand</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Niet geclassificeerd</span>
+            <span>Nog te classificeren</span>
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.unclassified_km)} <small>km</small>
+            {monthly?.pending_count ?? 0} <small>ritten</small>
+          </div>
+          <div className="metric-foot">deze maand</div>
+        </div>
+        <div className="metric">
+          <div className="metric-top">
+            <span>Gegevens ontbreken</span>
+            <ChartNoAxesColumn />
+          </div>
+          <div className="metric-value">
+            {monthly?.missing_data_count ?? 0} <small>ritten</small>
           </div>
           <div className="metric-foot">deze maand</div>
         </div>
@@ -94,13 +114,13 @@ export function ReportsPage({ monthly, yearly, state }: { monthly: MonthlyReport
         <div className="panel-header">
           <div className="panel-heading">
             <ChartNoAxesColumn />
-            Jaaroverzicht {yearly?.year ?? state.year}
+            Jaaroverzicht {yearly?.period ?? state.year}
           </div>
           <span className="tag">
-            {yearly ? `${formatKm(yearly.total_km)} km · ${yearly.trip_count} ritten` : 'geen gegevens uit de API'}
+            {yearly ? `${formatKm(yearly.total_kilometers)} km · ${yearly.trip_count} ritten` : 'geen gegevens uit de API'}
           </span>
         </div>
-        {!yearly || yearly.months.length === 0 ? (
+        {months.length === 0 ? (
           <div className="empty-state">
             <ChartNoAxesColumn />
             <strong>Nog geen jaargegevens</strong>
@@ -116,20 +136,20 @@ export function ReportsPage({ monthly, yearly, state }: { monthly: MonthlyReport
                   <th>Totaal</th>
                   <th>Zakelijk</th>
                   <th>Privé</th>
-                  <th>Gemengd</th>
-                  <th>Niet geclassificeerd</th>
+                  <th>Nog te classificeren</th>
+                  <th>Gegevens ontbreken</th>
                 </tr>
               </thead>
               <tbody>
-                {yearly.months.map((month) => (
-                  <tr key={`${month.year}-${month.month}`}>
-                    <td>{monthLabel(month.year, month.month)}</td>
+                {months.map((month) => (
+                  <tr key={month.period}>
+                    <td>{month.period}</td>
                     <td>{month.trip_count}</td>
-                    <td>{formatKm(month.total_km)} km</td>
-                    <td>{formatKm(month.business_km)} km</td>
-                    <td>{formatKm(month.private_km)} km</td>
-                    <td>{formatKm(month.mixed_km)} km</td>
-                    <td>{formatKm(month.unclassified_km)} km</td>
+                    <td>{formatKm(month.total_kilometers)} km</td>
+                    <td>{formatKm(month.business_kilometers)} km</td>
+                    <td>{formatKm(month.private_kilometers)} km</td>
+                    <td>{month.pending_count}</td>
+                    <td>{month.missing_data_count}</td>
                   </tr>
                 ))}
               </tbody>

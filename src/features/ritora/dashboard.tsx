@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { CarFront, Gauge, Route as RouteIcon, ShieldAlert, Users } from 'lucide-react';
-import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, tripDistance } from '@/lib/ritora/contract';
+import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, tripDistance, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
-import type { Customer, Project, Trip, Vehicle } from '@/lib/ritora/types';
+import type { Customer, Project, Trip, TripList, Vehicle } from '@/lib/ritora/types';
 
 export interface Overview {
   vehicles: Vehicle[];
-  trips: { items: Trip[]; total: number; limit: number; offset: number };
+  trips: TripList;
   customers: Customer[];
   projects: Project[];
 }
@@ -20,7 +20,7 @@ export function Dashboard({ data }: { data: Overview }) {
   const totalKm = sumBy(trips, () => true);
   const businessKm = sumBy(trips, (trip) => trip.classification === 'business');
   const privateKm = sumBy(trips, (trip) => trip.classification === 'private');
-  const unclassified = trips.filter((trip) => trip.classification === 'unclassified').length;
+  const unclassified = trips.filter((trip) => trip.classification === 'pending').length;
   const loaded = trips.length;
 
   return (
@@ -103,14 +103,16 @@ export function Dashboard({ data }: { data: Overview }) {
                     <tr key={trip.id}>
                       <td>
                         <Link to="/ritten/$tripId" params={{ tripId: trip.id }}>
-                          {formatDateTime(trip.start_at)}
+                          {formatDateTime(trip.started_at)}
                         </Link>
-                        <small>{trip.start_location || 'Geen vertreklocatie'}</small>
+                        <small>{trip.origin_address || 'Geen vertreklocatie'}</small>
                       </td>
-                      <td>{trip.end_location || '—'}</td>
+                      <td>{trip.destination_address || '—'}</td>
                       <td>{formatKm(tripDistance(trip))} km</td>
                       <td>
-                        <span className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'unclassified' ? 'tag-peach' : 'tag-sky'}`}>
+                        <span
+                          className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'pending' ? 'tag-peach' : 'tag-sky'}`}
+                        >
                           {classificationLabel(trip.classification)}
                         </span>
                       </td>
@@ -143,12 +145,12 @@ export function Dashboard({ data }: { data: Overview }) {
               {data.vehicles.map((vehicle) => (
                 <div className="vehicle-detail" key={vehicle.id}>
                   <span>
-                    {vehicle.name}
+                    {vehicleLabel(vehicle)}
                     <small className="block text-[10px] text-muted-foreground">
-                      {vehicle.brand} {vehicle.model} {vehicle.registration ? `· ${vehicle.registration}` : ''}
+                      {vehicle.vehicle_type} {vehicle.fuel_type ? `· ${vehicle.fuel_type}` : ''}
                     </small>
                   </span>
-                  <strong>{formatKm(vehicle.odometer)} km</strong>
+                  <strong>{vehicleOdometer(vehicle) === null ? '—' : `${formatKm(vehicleOdometer(vehicle))} km`}</strong>
                 </div>
               ))}
             </div>

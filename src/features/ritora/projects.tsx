@@ -25,12 +25,11 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
     const fields = new FormData(event.currentTarget);
     const customerId = text(fields, 'customer_id');
     const payload = {
-      ...(editing ? { id: editing.id, expected_version: editing.expected_version } : {}),
+      ...(editing ? { id: editing.id } : {}),
       name: text(fields, 'name'),
-      number: text(fields, 'number'),
-      location: text(fields, 'location'),
-      notes: text(fields, 'notes'),
-      ...(customerId ? { customer_id: customerId } : { customer_id: null }),
+      project_number: text(fields, 'project_number'),
+      address: text(fields, 'address'),
+      customer_id: customerId || null,
     };
     const result = await saveProjectFn({ data: payload });
     setBusy(false);
@@ -100,15 +99,11 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
               </label>
               <label className="form-field">
                 Projectnummer
-                <input name="number" defaultValue={editing?.number ?? ''} />
+                <input name="project_number" defaultValue={editing?.project_number ?? ''} />
               </label>
               <label className="form-field">
-                Locatie
-                <input name="location" defaultValue={editing?.location ?? ''} />
-              </label>
-              <label className="form-field full">
-                Notities
-                <textarea name="notes" defaultValue={editing?.notes ?? ''} />
+                Adres
+                <input name="address" defaultValue={editing?.address ?? ''} />
               </label>
             </div>
             <div className="form-submit">
@@ -140,8 +135,8 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
                 <tr>
                   <th>Naam</th>
                   <th>Klant</th>
-                  <th>Nummer</th>
-                  <th>Locatie</th>
+                  <th>Projectnummer</th>
+                  <th>Adres</th>
                   <th />
                 </tr>
               </thead>
@@ -150,8 +145,8 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
                   <tr key={project.id}>
                     <td>{project.name}</td>
                     <td>{customerName(project.customer_id)}</td>
-                    <td>{project.number || '—'}</td>
-                    <td>{project.location || '—'}</td>
+                    <td>{project.project_number || '—'}</td>
+                    <td>{project.address || '—'}</td>
                     <td>
                       <Button
                         variant="ghost"

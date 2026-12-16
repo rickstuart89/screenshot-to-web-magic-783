@@ -112,17 +112,35 @@ function codeFor(status: number): string {
   return 'error';
 }
 
-function messageFor(status: number, body: unknown): string {
+/**
+ * The API reports every problem in `detail`: a plain string, an object with a
+ * `message`, or a list of field errors from the validation layer.
+ */
+function detailText(body: unknown): string {
   const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
-  const nested = record && record['error'] && typeof record['error'] === 'object' ? (record['error'] as Record<string, unknown>) : record;
-  const raw = nested ? (nested['message'] ?? nested['detail']) : null;
-  const detail = typeof raw === 'string' ? raw : '';
+  const detail = record ? record['detail'] : null;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) => (item && typeof item === 'object' ? (item as Record<string, unknown>)['msg'] : null))
+      .filter((msg): msg is string => typeof msg === 'string')
+      .join(' ');
+  }
+  if (detail && typeof detail === 'object') {
+    const message = (detail as Record<string, unknown>)['message'];
+    return typeof message === 'string' ? message : '';
+  }
+  return '';
+}
+
+function messageFor(status: number, body: unknown): string {
+  const detail = detailText(body);
 
   if (status === 0) return 'De RITORA-API is niet bereikbaar. Controleer of de server online is.';
-  if (status === 401) return 'Je sessie is verlopen. Log opnieuw in.';
-  if (status === 403) return 'Je hebt geen toegang tot deze gegevens.';
-  if (status === 404) return 'Dit item bestaat niet (meer).';
-  if (status === 409) return 'Deze registratie is intussen elders gewijzigd. De nieuwere gegevens staan er nu; er is niets overschreven.';
+  if (status === 401) return detail || 'Je sessie is verlopen. Log opnieuw in.';
+  if (status === 403) return detail || 'Je hebt geen toegang tot deze gegevens.';
+  if (status === 404) return detail || 'Dit item bestaat niet (meer).';
+  if (status === 409) return detail || 'Deze registratie is intussen elders gewijzigd. De nieuwere gegevens staan er nu; er is niets overschreven.';
   if (status === 422) return detail || 'De invoer klopt niet. Controleer de velden.';
   if (status >= 500) return 'De RITORA-API gaf een serverfout. Probeer het later opnieuw.';
   return detail || 'De API gaf een onverwacht antwoord.';

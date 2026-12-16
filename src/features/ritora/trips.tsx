@@ -2,14 +2,14 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, Plus, Route as RouteIcon, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatKm, pageWindow, tripDistance } from '@/lib/ritora/contract';
+import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatKm, tripDistance, vehicleLabel } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
 import type { TripList, Vehicle } from '@/lib/ritora/types';
 
 export interface TripFilterState {
-  from: string;
-  to: string;
+  started_after: string;
+  started_before: string;
   vehicle_id: string;
   classification: string;
   page: number;
@@ -18,7 +18,6 @@ export interface TripFilterState {
 export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicles: Vehicle[]; filters: TripFilterState }) {
   const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
-  const { first, last, pages } = pageWindow(data.offset, data.limit, data.total);
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,8 +25,8 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
     void navigate({
       to: '/ritten',
       search: {
-        from: String(fields.get('from') ?? ''),
-        to: String(fields.get('to') ?? ''),
+        started_after: String(fields.get('started_after') ?? ''),
+        started_before: String(fields.get('started_before') ?? ''),
         vehicle_id: String(fields.get('vehicle_id') ?? ''),
         classification: String(fields.get('classification') ?? ''),
         page: 1,
@@ -72,11 +71,11 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
       <form onSubmit={apply} className="filter-bar panel" style={{ padding: '18px 20px', marginTop: showForm ? 22 : 0 }}>
         <label className="form-field">
           Van
-          <input name="from" type="date" defaultValue={filters.from} />
+          <input name="started_after" type="date" defaultValue={filters.started_after} />
         </label>
         <label className="form-field">
           Tot
-          <input name="to" type="date" defaultValue={filters.to} />
+          <input name="started_before" type="date" defaultValue={filters.started_before} />
         </label>
         <label className="form-field">
           Voertuig
@@ -84,7 +83,7 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
             <option value="">Alle voertuigen</option>
             {vehicles.map((vehicle) => (
               <option key={vehicle.id} value={vehicle.id}>
-                {vehicle.name}
+                {vehicleLabel(vehicle)}
               </option>
             ))}
           </select>
@@ -110,11 +109,9 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
         <div className="panel-header">
           <div className="panel-heading">
             <RouteIcon />
-            {data.total} ritten
+            {data.items.length} ritten op deze pagina
           </div>
-          <span className="tag">
-            {first}–{last} van {data.total}
-          </span>
+          <span className="tag">Pagina {filters.page}</span>
         </div>
         {data.items.length === 0 ? (
           <div className="empty-state">
@@ -139,15 +136,17 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
                   <tr key={trip.id}>
                     <td>
                       <Link to="/ritten/$tripId" params={{ tripId: trip.id }}>
-                        {formatDateTime(trip.start_at)}
+                        {formatDateTime(trip.started_at)}
                       </Link>
-                      <small>{trip.start_location || 'Geen vertreklocatie'}</small>
+                      <small>{trip.origin_address || 'Geen vertreklocatie'}</small>
                     </td>
-                    <td>{trip.end_location || '—'}</td>
-                    <td>{formatKm(trip.gps_distance_km)} km</td>
-                    <td>{trip.corrected_distance_km === null || trip.corrected_distance_km === undefined ? '—' : `${formatKm(trip.corrected_distance_km)} km`}</td>
+                    <td>{trip.destination_address || '—'}</td>
+                    <td>{trip.gps_distance_kilometers === null ? '—' : `${formatKm(trip.gps_distance_kilometers)} km`}</td>
+                    <td>{trip.corrected_distance_kilometers === null ? '—' : `${formatKm(trip.corrected_distance_kilometers)} km`}</td>
                     <td>
-                      <span className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'unclassified' ? 'tag-peach' : 'tag-sky'}`}>
+                      <span
+                        className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'pending' ? 'tag-peach' : 'tag-sky'}`}
+                      >
                         {classificationLabel(trip.classification)}
                       </span>
                     </td>
@@ -159,14 +158,14 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
         )}
         <div className="pagination">
           <span>
-            Pagina {filters.page} van {pages}
+            {data.hasMore ? 'Er zijn meer ritten dan deze pagina.' : 'Meer ritten dan dit zijn er niet.'}
           </span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={filters.page <= 1} onClick={() => go(filters.page - 1)}>
               <ChevronLeft className="mr-1 size-4" />
               Vorige
             </Button>
-            <Button variant="outline" size="sm" disabled={filters.page >= pages} onClick={() => go(filters.page + 1)}>
+            <Button variant="outline" size="sm" disabled={!data.hasMore} onClick={() => go(filters.page + 1)}>
               Volgende
               <ChevronRight className="ml-1 size-4" />
             </Button>

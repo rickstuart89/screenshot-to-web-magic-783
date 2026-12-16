@@ -3,7 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Shell } from '@/features/ritora/shell';
 import { ReportsPage } from '@/features/ritora/reports';
-import { monthlyQuery, yearlyQuery } from '@/features/ritora/queries';
+import { monthlyQuery, yearMonthsQuery, yearlyQuery } from '@/features/ritora/queries';
 
 const now = new Date();
 
@@ -30,6 +30,7 @@ export const Route = createFileRoute('/_authenticated/rapporten')({
     return Promise.all([
       context.queryClient.ensureQueryData(monthlyQuery(search.year, search.month)),
       context.queryClient.ensureQueryData(yearlyQuery(search.year)),
+      context.queryClient.ensureQueryData(yearMonthsQuery(search.year)),
     ]);
   },
   component: Page,
@@ -46,9 +47,10 @@ function Page() {
   const search = Route.useSearch();
   const { data: monthly } = useSuspenseQuery(monthlyQuery(search.year, search.month));
   const { data: yearly } = useSuspenseQuery(yearlyQuery(search.year));
+  const { data: months } = useSuspenseQuery(yearMonthsQuery(search.year));
   return (
     <Shell title="Rapporten">
-      <ReportsPage monthly={monthly} yearly={yearly} state={search} />
+      <ReportsPage monthly={monthly} yearly={yearly} months={months} state={search} />
     </Shell>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Download, LogOut, Trash2, User } from 'lucide-react';
@@ -12,6 +12,7 @@ export function SettingsPage({ email }: { email: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [password, setPassword] = useState('');
 
   async function exportData() {
     setBusy(true);
@@ -33,11 +34,12 @@ export function SettingsPage({ email }: { email: string }) {
     }
   }
 
-  async function deleteAccount() {
-    if (!window.confirm('Weet je zeker dat je je RITORA-account en al je gegevens wilt verwijderen? Dit kan niet terugdraaien.')) return;
+  async function deleteAccount(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setBusy(true);
     setError('');
-    const result = await deleteAccountFn();
+    setNotice('');
+    const result = await deleteAccountFn({ data: { password } });
     setBusy(false);
     if (!result.ok) {
       setError(result.message);
@@ -111,16 +113,28 @@ export function SettingsPage({ email }: { email: string }) {
 
           <div className="settings-section" style={{ borderBottom: 0 }}>
             <h2>Account verwijderen</h2>
-            <div className="settings-row">
+            <form onSubmit={deleteAccount} className="flex flex-col gap-3">
+              <p className="subtitle">
+                De API vraagt om je wachtwoord voordat alles weggaat. Dit kan niet terugdraaien.
+              </p>
+              <label className="form-field">
+                Wachtwoord
+                <input
+                  name="password"
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
               <div>
-                Alles definitief verwijderen
-                <small>Je RITORA-account en alle bijbehorende gegevens. Dit kan niet terugdraaien.</small>
+                <Button variant="destructive" size="sm" disabled={busy || password === ''} type="submit">
+                  <Trash2 className="mr-2 size-4" />
+                  Account definitief verwijderen
+                </Button>
               </div>
-              <Button variant="destructive" size="sm" disabled={busy} onClick={() => void deleteAccount()}>
-                <Trash2 className="mr-2 size-4" />
-                Verwijderen
-              </Button>
-            </div>
+            </form>
           </div>
         </div>
       </section>

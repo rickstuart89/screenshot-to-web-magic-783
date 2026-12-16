@@ -1,6 +1,7 @@
-import type { Trip, TripFilters, TripList } from './types';
+import type { Trip, TripFilters, TripList, Vehicle } from './types';
 
-export const CLASSIFICATIONS = ['unclassified', 'business', 'private', 'mixed'] as const;
+/** The four classifications the API accepts. `pending` is the starting state. */
+export const CLASSIFICATIONS = ['pending', 'business', 'private', 'mixed'] as const;
 
 export function classificationLabel(value: string): string {
   if (value === 'business') return 'Zakelijk';
@@ -10,19 +11,33 @@ export function classificationLabel(value: string): string {
 }
 
 /** Starting point for the ritten filter state, used by links that jump to the list. */
-export const defaultTripSearch = { from: '', to: '', vehicle_id: '', classification: '', page: 1 };
+export const defaultTripSearch = { started_after: '', started_before: '', vehicle_id: '', classification: '', page: 1 };
 
-/** Query string for GET /trips. Filters beyond limit/offset are still missing from the published contract. */
+/**
+ * Query string for GET /trips. `started_before` is an exclusive upper bound,
+ * so the interface sends the day after the one the user picked.
+ */
 export function tripQuery(filters: Partial<TripFilters>): Record<string, string | number> {
   const query: Record<string, string | number> = {
     limit: filters.limit ?? 25,
     offset: filters.offset ?? 0,
   };
-  if (filters.from) query['from'] = filters.from;
-  if (filters.to) query['to'] = filters.to;
+  if (filters.started_after) query['started_after'] = filters.started_after;
+  if (filters.started_before) query['started_before'] = filters.started_before;
   if (filters.vehicle_id) query['vehicle_id'] = filters.vehicle_id;
   if (filters.classification) query['classification'] = filters.classification;
   return query;
+}
+
+/**
+ * The API's upper bound is exclusive, so the day a user picks is sent as the
+ * day after it; otherwise trips started on that day would drop out of the list.
+ */
+export function exclusiveUpperBound(date: string): string {
+  if (!date) return '';
+  const parsed = Date.parse(date);
+  if (Number.isNaN(parsed)) return '';
+  return new Date(parsed + 86_400_000).toISOString().slice(0, 10);
 }
 
 /** The API may return a bare array or an object wrapper; normalise both. */
@@ -48,16 +63,43 @@ export function asObject<T>(body: unknown): T | null {
   return null;
 }
 
+/**
+ * Report endpoints answer with a totals object keyed by `period`, not a record
+ * keyed by `id`, so they cannot go through asObject.
+ */
+export function asReport<T>(body: unknown): T | null {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const record = body as Record<string, unknown>;
+  const nested = record['data'];
+  const source = nested && typeof nested === 'object' && !Array.isArray(nested) ? (nested as Record<string, unknown>) : record;
+  return typeof source['period'] === 'string' ? (source as unknown as T) : null;
+}
+
+/**
+ * The trips endpoint returns a plain list with no total, so the caller asks for
+ * one row more than it shows. If that extra row came back, a next page exists.
+ */
 export function asTripList(body: unknown, limit: number, offset: number): TripList {
   const items = asArray<Trip>(body);
-  const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
-  const total = record && typeof record['total'] === 'number' ? record['total'] : offset + items.length;
-  return { items, total, limit, offset };
+  const hasMore = items.length > limit;
+  return { items: hasMore ? items.slice(0, limit) : items, hasMore, limit, offset };
 }
 
 /** The distance that counts for the administration: a manual correction wins over the GPS measurement. */
 export function tripDistance(trip: Trip): number {
-  return trip.corrected_distance_km ?? trip.gps_distance_km ?? 0;
+  return trip.corrected_distance_kilometers ?? trip.gps_distance_kilometers ?? 0;
+}
+
+/** A vehicle has no name field; lists show "merk model · kenteken". */
+export function vehicleLabel(vehicle: Vehicle): string {
+  const name = [vehicle.manufacturer, vehicle.model_name].filter(Boolean).join(' ');
+  if (name && vehicle.registration_number) return `${name} · ${vehicle.registration_number}`;
+  return name || vehicle.registration_number || 'Voertuig';
+}
+
+/** The odometer to show: the latest reading, falling back to the opening one. */
+export function vehicleOdometer(vehicle: Vehicle): number | null {
+  return vehicle.current_odometer ?? vehicle.initial_odometer;
 }
 
 export function formatKm(value: number | null | undefined): string {
@@ -87,8 +129,15 @@ export function isVersionConflict(result: { ok: boolean; status: number }): bool
   return !result.ok && result.status === 409;
 }
 
-export function pageWindow(offset: number, limit: number, total: number): { first: number; last: number; pages: number } {
-  const first = total === 0 ? 0 : offset + 1;
-  const last = Math.min(total, offset + limit);
-  return { first, last, pages: Math.max(1, Math.ceil(total / limit)) };
+/**
+ * A free-form audit entry from the API. The contract does not fix its shape, so
+ * the interface shows whatever plain values it carries instead of guessing keys.
+ */
+export function auditSummary(entry: unknown): string {
+  if (entry === null || typeof entry !== 'object') return String(entry ?? 'Wijziging');
+  if (Array.isArray(entry)) return entry.map((item) => auditSummary(item)).join(' · ');
+  const parts = Object.entries(entry as Record<string, unknown>)
+    .filter(([, value]) => typeof value === 'string' || typeof value === 'number')
+    .map(([key, value]) => `${key}: ${String(value)}`);
+  return parts.join(' · ') || 'Wijziging';
 }

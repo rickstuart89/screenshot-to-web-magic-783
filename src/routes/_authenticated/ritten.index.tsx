@@ -4,16 +4,30 @@ import { z } from 'zod';
 import { Shell } from '@/features/ritora/shell';
 import { TripsPage } from '@/features/ritora/trips';
 import { tripsQuery, vehiclesQuery } from '@/features/ritora/queries';
+import { exclusiveUpperBound } from '@/lib/ritora/contract';
+import type { TripFilters } from '@/lib/ritora/types';
 
 const searchSchema = z.object({
-  from: z.string().default(''),
-  to: z.string().default(''),
+  started_after: z.string().default(''),
+  started_before: z.string().default(''),
   vehicle_id: z.string().default(''),
   classification: z.string().default(''),
   page: z.coerce.number().int().min(1).default(1),
 });
 
 const PAGE_SIZE = 25;
+
+/** Turns the address bar state into the query the trips endpoint expects. */
+function tripFilters(search: z.infer<typeof searchSchema>, pageSize: number): TripFilters {
+  return {
+    started_after: search.started_after,
+    started_before: exclusiveUpperBound(search.started_before),
+    vehicle_id: search.vehicle_id,
+    classification: search.classification,
+    limit: pageSize,
+    offset: (search.page - 1) * pageSize,
+  };
+}
 
 export const Route = createFileRoute('/_authenticated/ritten/')({
   validateSearch: (search) => searchSchema.parse(search),
@@ -30,8 +44,9 @@ export const Route = createFileRoute('/_authenticated/ritten/')({
   }),
   loader: ({ context, location }) => {
     const search = searchSchema.parse(location.search);
+    const filters = tripFilters(search, PAGE_SIZE);
     return Promise.all([
-      context.queryClient.ensureQueryData(tripsQuery({ ...search, limit: PAGE_SIZE, offset: (search.page - 1) * PAGE_SIZE })),
+      context.queryClient.ensureQueryData(tripsQuery(filters)),
       context.queryClient.ensureQueryData(vehiclesQuery),
     ]);
   },
@@ -47,7 +62,7 @@ export const Route = createFileRoute('/_authenticated/ritten/')({
 
 function Page() {
   const search = Route.useSearch();
-  const filters = { ...search, limit: PAGE_SIZE, offset: (search.page - 1) * PAGE_SIZE };
+  const filters = tripFilters(search, PAGE_SIZE);
   const { data } = useSuspenseQuery(tripsQuery(filters));
   const { data: vehicles = [] } = useSuspenseQuery(vehiclesQuery);
   return (

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CarFront, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatKm } from '@/lib/ritora/contract';
+import { formatKm, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { deleteVehicleFn, saveVehicleFn } from './api.functions';
 import { PageHeading } from './shell';
 import type { Vehicle } from '@/lib/ritora/types';
@@ -10,6 +10,13 @@ import type { Vehicle } from '@/lib/ritora/types';
 function text(fields: FormData, key: string): string {
   const value = fields.get(key);
   return value === null ? '' : String(value).trim();
+}
+
+function numberOrNull(fields: FormData, key: string): number | null {
+  const raw = fields.get(key);
+  if (raw === null || String(raw).trim() === '') return null;
+  const value = Number(String(raw));
+  return Number.isFinite(value) ? value : null;
 }
 
 export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
@@ -24,16 +31,17 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
     setBusy(true);
     setError('');
     const fields = new FormData(event.currentTarget);
-    const odometer = Number(text(fields, 'odometer') || '0');
 
     const payload = {
-      ...(editing ? { id: editing.id, expected_version: editing.expected_version } : {}),
-      name: text(fields, 'name'),
-      brand: text(fields, 'brand'),
-      model: text(fields, 'model'),
-      registration: text(fields, 'registration'),
-      fuel: text(fields, 'fuel') || 'Elektrisch',
-      odometer: Number.isFinite(odometer) ? odometer : 0,
+      ...(editing ? { id: editing.id } : {}),
+      manufacturer: text(fields, 'manufacturer'),
+      model_name: text(fields, 'model_name'),
+      registration_number: text(fields, 'registration_number'),
+      vehicle_type: text(fields, 'vehicle_type') || 'Personenauto',
+      fuel_type: text(fields, 'fuel_type') || 'Elektrisch',
+      initial_odometer: numberOrNull(fields, 'initial_odometer'),
+      current_odometer: numberOrNull(fields, 'current_odometer'),
+      is_default: fields.get('is_default') !== null,
     };
 
     const result = await saveVehicleFn({ data: payload });
@@ -89,7 +97,7 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
           <div className="panel-header">
             <div className="panel-heading">
               <CarFront />
-              {editing ? `Bewerk ${editing.name}` : 'Nieuw voertuig'}
+              {editing ? `Bewerk ${vehicleLabel(editing)}` : 'Nieuw voertuig'}
             </div>
             <Button variant="ghost" size="sm" onClick={() => { setShowForm(false); setEditing(null); }}>
               Sluiten
@@ -98,28 +106,38 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
           <form onSubmit={submit} className="trip-body">
             <div className="form-grid">
               <label className="form-field">
-                Naam
-                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="Bijvoorbeeld PV5 Cargo" />
-              </label>
-              <label className="form-field">
-                Kenteken
-                <input name="registration" defaultValue={editing?.registration ?? ''} placeholder="01-ABC-Z" />
-              </label>
-              <label className="form-field">
                 Merk
-                <input name="brand" defaultValue={editing?.brand ?? ''} placeholder="Kia" />
+                <input name="manufacturer" defaultValue={editing?.manufacturer ?? ''} placeholder="Kia" />
               </label>
               <label className="form-field">
                 Model
-                <input name="model" defaultValue={editing?.model ?? ''} placeholder="PV5 Cargo" />
+                <input name="model_name" defaultValue={editing?.model_name ?? ''} placeholder="PV5 Cargo" />
+              </label>
+              <label className="form-field">
+                Kenteken
+                <input name="registration_number" defaultValue={editing?.registration_number ?? ''} placeholder="01-ABC-Z" />
+              </label>
+              <label className="form-field">
+                Voertuigtype
+                <input name="vehicle_type" defaultValue={editing?.vehicle_type ?? 'Personenauto'} />
               </label>
               <label className="form-field">
                 Brandstof
-                <input name="fuel" defaultValue={editing?.fuel ?? 'Elektrisch'} />
+                <input name="fuel_type" defaultValue={editing?.fuel_type ?? 'Elektrisch'} />
               </label>
               <label className="form-field">
-                Kilometerstand
-                <input name="odometer" type="number" min="0" step="0.1" defaultValue={editing?.odometer ?? 0} />
+                Beginstand (km)
+                <input name="initial_odometer" type="number" min="0" step="0.1" defaultValue={editing?.initial_odometer ?? ''} />
+              </label>
+              <label className="form-field">
+                Huidige stand (km)
+                <input name="current_odometer" type="number" min="0" step="0.1" defaultValue={editing?.current_odometer ?? ''} />
+              </label>
+              <label className="form-field">
+                <span className="flex items-center gap-2">
+                  <input name="is_default" type="checkbox" defaultChecked={editing?.is_default ?? false} />
+                  Standaardvoertuig
+                </span>
               </label>
             </div>
             <div className="form-submit">
@@ -149,9 +167,8 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Naam</th>
-                  <th>Merk en model</th>
-                  <th>Kenteken</th>
+                  <th>Voertuig</th>
+                  <th>Type</th>
                   <th>Brandstof</th>
                   <th>Kilometerstand</th>
                   <th />
@@ -160,17 +177,19 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
               <tbody>
                 {vehicles.map((vehicle) => (
                   <tr key={vehicle.id}>
-                    <td>{vehicle.name}</td>
-                    <td>{[vehicle.brand, vehicle.model].filter(Boolean).join(' ') || '—'}</td>
-                    <td>{vehicle.registration || '—'}</td>
-                    <td>{vehicle.fuel || '—'}</td>
-                    <td>{formatKm(vehicle.odometer)} km</td>
+                    <td>
+                      {vehicleLabel(vehicle)}
+                      {vehicle.is_default ? <small>standaard</small> : null}
+                    </td>
+                    <td>{vehicle.vehicle_type || '—'}</td>
+                    <td>{vehicle.fuel_type || '—'}</td>
+                    <td>{vehicleOdometer(vehicle) === null ? '—' : `${formatKm(vehicleOdometer(vehicle))} km`}</td>
                     <td>
                       <div className="flex gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`${vehicle.name} bewerken`}
+                          aria-label={`${vehicleLabel(vehicle)} bewerken`}
                           onClick={() => {
                             setEditing(vehicle);
                             setShowForm(true);
@@ -178,7 +197,7 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
                         >
                           <Pencil className="size-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" aria-label={`${vehicle.name} verwijderen`} disabled={busy} onClick={() => void remove(vehicle)}>
+                        <Button variant="ghost" size="icon" aria-label={`${vehicleLabel(vehicle)} verwijderen`} disabled={busy} onClick={() => void remove(vehicle)}>
                           <Trash2 className="size-4" />
                         </Button>
                       </div>

@@ -1,90 +1,108 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { apiCall, checkConnection, clearTokens, storeTokens, storedTokens } from '@/lib/ritora/api.server';
-import { asArray, asObject, asTripList, tripQuery } from '@/lib/ritora/contract';
+import { asArray, asObject, asReport, asTripList, tripQuery } from '@/lib/ritora/contract';
 import type {
   ApiCall,
   Connection,
   Customer,
   JsonValue,
-  MonthlyReport,
+  MileageReport,
   Project,
   Session,
   Trip,
   TripList,
   Vehicle,
-  YearlyReport,
 } from '@/lib/ritora/types';
 
-const credentials = z.object({
+export type AuthResult = { ok: true; email: string; signedIn: boolean } | { ok: false; message: string };
+
+const loginCredentials = z.object({
   email: z.string().trim().email('Vul een geldig e-mailadres in.'),
-  password: z.string().min(8, 'Het wachtwoord moet minstens 8 tekens hebben.'),
+  password: z.string().min(1, 'Vul je wachtwoord in.'),
+});
+
+/** The API asks for a name at registration and a password of at least 12 characters. */
+const registerCredentials = z.object({
+  email: z.string().trim().email('Vul een geldig e-mailadres in.'),
+  full_name: z.string().trim().min(1, 'Vul je naam in.').max(200),
+  password: z.string().min(12, 'Het wachtwoord moet minstens 12 tekens hebben.'),
 });
 
 export const tripInputSchema = z
   .object({
     id: z.string().uuid().optional(),
     vehicle_id: z.string().uuid(),
+    started_at: z.string().min(1),
+    ended_at: z.string().min(1).nullable().optional(),
+    origin_address: z.string().trim().max(500).default(''),
+    destination_address: z.string().trim().max(500).default(''),
+    gps_distance_kilometers: z.number().nonnegative().nullable().optional(),
+    corrected_distance_kilometers: z.number().nonnegative().nullable().optional(),
+    odometer_start: z.number().nonnegative().nullable().optional(),
+    odometer_end: z.number().nonnegative().nullable().optional(),
+    classification: z.enum(['pending', 'business', 'private', 'mixed']).default('pending'),
     customer_id: z.string().uuid().nullable().optional(),
     project_id: z.string().uuid().nullable().optional(),
-    classification: z.enum(['unclassified', 'business', 'private', 'mixed']),
-    business_purpose: z.string().trim().max(500).default(''),
-    start_at: z.string().min(1),
-    end_at: z.string().min(1).nullable().optional(),
-    start_location: z.string().trim().max(500).default(''),
-    end_location: z.string().trim().max(500).default(''),
-    gps_distance_km: z.number().nonnegative().default(0),
-    corrected_distance_km: z.number().nonnegative().nullable().optional(),
-    start_odometer: z.number().nonnegative().nullable().optional(),
-    end_odometer: z.number().nonnegative().nullable().optional(),
-    notes: z.string().trim().max(2000).default(''),
+    business_purpose: z.string().trim().max(500).nullable().optional(),
+    business_distance_kilometers: z.number().nonnegative().nullable().optional(),
+    private_distance_kilometers: z.number().nonnegative().nullable().optional(),
+    detour_reason: z.string().trim().max(500).nullable().optional(),
     expected_version: z.number().int().positive().optional(),
   })
-  .refine((value) => !value.end_at || Date.parse(value.end_at) > Date.parse(value.start_at), {
+  .refine((value) => !value.ended_at || Date.parse(value.ended_at) > Date.parse(value.started_at), {
     message: 'De eindtijd moet na de starttijd liggen.',
   })
-  .refine((value) => {
-    const start = value.start_odometer;
-    const end = value.end_odometer;
-    if (start === undefined || start === null || end === undefined || end === null) return true;
-    return end >= start;
-  }, { message: 'De eindstand mag niet lager zijn dan de beginstand.' });
+  .refine(
+    (value) => {
+      const start = value.odometer_start;
+      const end = value.odometer_end;
+      if (start === undefined || start === null || end === undefined || end === null) return true;
+      return end >= start;
+    },
+    { message: 'De eindstand mag niet lager zijn dan de beginstand.' },
+  );
 
-export const vehicleInputSchema = z.object({
-  id: z.string().uuid().optional(),
-  name: z.string().trim().min(1, 'Geef het voertuig een naam.'),
-  brand: z.string().trim().max(100).default(''),
-  model: z.string().trim().max(100).default(''),
-  registration: z.string().trim().max(20).default(''),
-  fuel: z.string().trim().max(40).default('Elektrisch'),
-  odometer: z.number().nonnegative().default(0),
-  expected_version: z.number().int().positive().optional(),
-});
+export const vehicleInputSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    manufacturer: z.string().trim().max(100).default(''),
+    model_name: z.string().trim().max(100).default(''),
+    registration_number: z.string().trim().max(20).default(''),
+    vehicle_type: z.string().trim().max(60).default('Personenauto'),
+    fuel_type: z.string().trim().max(40).default('Elektrisch'),
+    initial_odometer: z.number().nonnegative().nullable().optional(),
+    current_odometer: z.number().nonnegative().nullable().optional(),
+    bluetooth_identifier: z.string().trim().max(100).nullable().optional(),
+    is_default: z.boolean().default(false),
+  })
+  .refine((value) => value.manufacturer !== '' || value.model_name !== '', {
+    message: 'Geef minstens het merk of het model op.',
+  });
 
 export const customerInputSchema = z.object({
   id: z.string().uuid().optional(),
-  name: z.string().trim().min(1, 'Geef de klant een naam.'),
-  email: z.string().trim().max(200).default(''),
-  phone: z.string().trim().max(40).default(''),
-  expected_version: z.number().int().positive().optional(),
+  name: z.string().trim().min(1, 'Geef de klant een naam.').max(200),
+  company_name: z.string().trim().max(200).default(''),
+  address: z.string().trim().max(500).default(''),
+  contact_information: z.string().trim().max(500).default(''),
+  notes: z.string().trim().max(2000).default(''),
 });
 
 export const projectInputSchema = z.object({
   id: z.string().uuid().optional(),
-  name: z.string().trim().min(1, 'Geef het project een naam.'),
+  name: z.string().trim().min(1, 'Geef het project een naam.').max(200),
+  project_number: z.string().trim().max(60).default(''),
   customer_id: z.string().uuid().nullable().optional(),
-  number: z.string().trim().max(60).default(''),
-  location: z.string().trim().max(200).default(''),
-  notes: z.string().trim().max(2000).default(''),
-  expected_version: z.number().int().positive().optional(),
+  address: z.string().trim().max(500).default(''),
 });
 
 const tripFilterSchema = z.object({
-  from: z.string().default(''),
-  to: z.string().default(''),
+  started_after: z.string().default(''),
+  started_before: z.string().default(''),
   vehicle_id: z.string().default(''),
   classification: z.string().default(''),
-  limit: z.number().int().min(1).max(200).default(25),
+  limit: z.number().int().min(1).max(500).default(25),
   offset: z.number().int().min(0).default(0),
 });
 
@@ -102,6 +120,16 @@ function stringField(value: JsonValue, key: string): string | null {
   return null;
 }
 
+/** Registering returns no tokens, so the session comes from a follow-up login. */
+async function openSession(email: string, password: string): Promise<boolean> {
+  const result = await apiCall<JsonValue>('/auth/login', { method: 'POST', body: { email, password }, auth: false });
+  if (!result.ok) return false;
+  const access = stringField(result.data, 'access_token');
+  if (!access) return false;
+  storeTokens({ access, refresh: stringField(result.data, 'refresh_token'), email });
+  return true;
+}
+
 export const sessionFn = createServerFn({ method: 'GET' }).handler(async (): Promise<Session> => {
   const { access, email } = storedTokens();
   return { signedIn: Boolean(access), email: email ?? '' };
@@ -110,25 +138,26 @@ export const sessionFn = createServerFn({ method: 'GET' }).handler(async (): Pro
 export const connectionFn = createServerFn({ method: 'GET' }).handler(async (): Promise<Connection> => checkConnection());
 
 export const loginFn = createServerFn({ method: 'POST' })
-  .inputValidator(credentials)
-  .handler(async ({ data }) => {
+  .inputValidator(loginCredentials)
+  .handler(async ({ data }): Promise<AuthResult> => {
     const result = await apiCall<JsonValue>('/auth/login', { method: 'POST', body: data, auth: false });
-    if (!result.ok) return { ok: false as const, message: result.message };
+    if (!result.ok) {
+      return { ok: false, message: result.status === 401 ? 'E-mailadres of wachtwoord is onjuist.' : result.message };
+    }
     const access = stringField(result.data, 'access_token');
-    if (!access) return { ok: false as const, message: 'De API gaf geen geldige sessie terug.' };
-    storeTokens({ access, refresh: stringField(result.data, 'refresh_token'), email: stringField(result.data, 'email') ?? data.email });
-    return { ok: true as const, email: stringField(result.data, 'email') ?? data.email };
+    if (!access) return { ok: false, message: 'De API gaf geen geldige sessie terug.' };
+    storeTokens({ access, refresh: stringField(result.data, 'refresh_token'), email: data.email });
+    return { ok: true, email: data.email, signedIn: true };
   });
 
 export const registerFn = createServerFn({ method: 'POST' })
-  .inputValidator(credentials)
-  .handler(async ({ data }) => {
-    const result = await apiCall<JsonValue>('/auth/register', { method: 'POST', body: data, auth: false });
-    if (!result.ok) return { ok: false as const, message: result.message };
-    const access = stringField(result.data, 'access_token');
-    if (!access) return { ok: true as const, email: data.email, needsVerification: true };
-    storeTokens({ access, refresh: stringField(result.data, 'refresh_token'), email: stringField(result.data, 'email') ?? data.email });
-    return { ok: true as const, email: stringField(result.data, 'email') ?? data.email, needsVerification: false };
+  .inputValidator(registerCredentials)
+  .handler(async ({ data }): Promise<AuthResult> => {
+    const created = await apiCall<JsonValue>('/auth/register', { method: 'POST', body: data, auth: false });
+    if (!created.ok) {
+      return { ok: false, message: created.status === 409 ? 'Dit e-mailadres is al in gebruik.' : created.message };
+    }
+    return { ok: true, email: data.email, signedIn: await openSession(data.email, data.password) };
   });
 
 export const logoutFn = createServerFn({ method: 'POST' }).handler(async () => {
@@ -163,11 +192,17 @@ export const customersFn = createServerFn({ method: 'GET' }).handler(async () =>
 
 export const projectsFn = createServerFn({ method: 'GET' }).handler(async () => asArray<Project>(await unwrap(await apiCall<JsonValue>('/projects'))));
 
+/**
+ * The trips endpoint has no total, so one row extra is requested. When it comes
+ * back, a next page exists; the extra row is dropped by asTripList.
+ */
 export const tripsFn = createServerFn({ method: 'GET' })
   .inputValidator(tripFilterSchema)
-  .handler(async ({ data }): Promise<TripList> =>
-    asTripList(await unwrap(await apiCall<JsonValue>('/trips', { query: tripQuery(data) })), data.limit, data.offset),
-  );
+  .handler(async ({ data }): Promise<TripList> => {
+    const { limit, ...filters } = data;
+    const query = tripQuery({ ...filters, limit: Math.min(500, limit + 1) });
+    return asTripList(await unwrap(await apiCall<JsonValue>('/trips', { query })), limit, data.offset);
+  });
 
 export const tripFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ id: z.string().uuid() }))
@@ -176,28 +211,39 @@ export const tripFn = createServerFn({ method: 'GET' })
 export const monthlyFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12) }))
   .handler(async ({ data }) =>
-    asObject<MonthlyReport>(await unwrap(await apiCall<JsonValue>('/reports/monthly', { query: { year: data.year, month: data.month } }))),
+    asReport<MileageReport>(await unwrap(await apiCall<JsonValue>('/reports/monthly', { query: { year: data.year, month: data.month } }))),
   );
 
 export const yearlyFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ year: z.number().int().min(2000).max(2100) }))
-  .handler(async ({ data }) => asObject<YearlyReport>(await unwrap(await apiCall<JsonValue>('/reports/yearly', { query: { year: data.year } }))));
+  .handler(async ({ data }) => asReport<MileageReport>(await unwrap(await apiCall<JsonValue>('/reports/yearly', { query: { year: data.year } }))));
 
 export const saveTripFn = createServerFn({ method: 'POST' })
   .inputValidator(tripInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Trip>> => {
     const { id, expected_version, ...values } = data;
-    if (id) return apiCall<Trip>(`/trips/${id}`, { method: 'PUT', body: { ...values, expected_version } });
+    if (id) {
+      if (expected_version === undefined) {
+        return { ok: false, status: 422, code: 'invalid', message: 'De versie van deze rit ontbreekt. Vernieuw de pagina en probeer opnieuw.' };
+      }
+      return apiCall<Trip>(`/trips/${id}`, { method: 'PUT', body: { ...values, expected_version } });
+    }
     return apiCall<Trip>('/trips', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
+/** Classifying needs the revision the server holds; the API rejects the write without it. */
 export const classifyTripFn = createServerFn({ method: 'POST' })
   .inputValidator(
     z.object({
       id: z.string().uuid(),
       classification: z.enum(['business', 'private', 'mixed']),
-      business_purpose: z.string().trim().max(500).default(''),
-      expected_version: z.number().int().positive().optional(),
+      expected_version: z.number().int().positive(),
+      customer_id: z.string().uuid().nullable().optional(),
+      project_id: z.string().uuid().nullable().optional(),
+      business_purpose: z.string().trim().max(500).nullable().optional(),
+      business_distance_kilometers: z.number().nonnegative().nullable().optional(),
+      private_distance_kilometers: z.number().nonnegative().nullable().optional(),
+      detour_reason: z.string().trim().max(500).nullable().optional(),
     }),
   )
   .handler(async ({ data }): Promise<ApiCall<Trip>> => {
@@ -208,9 +254,9 @@ export const classifyTripFn = createServerFn({ method: 'POST' })
 export const saveVehicleFn = createServerFn({ method: 'POST' })
   .inputValidator(vehicleInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Vehicle>> => {
-    const { id, expected_version, ...values } = data;
-    if (id) return apiCall<Vehicle>(`/vehicles/${id}`, { method: 'PUT', body: { ...values, expected_version } });
-    return apiCall<Vehicle>('/vehicles', { method: 'POST', body: values });
+    const { id, ...values } = data;
+    if (id) return apiCall<Vehicle>(`/vehicles/${id}`, { method: 'PUT', body: { ...values, id } });
+    return apiCall<Vehicle>('/vehicles', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
 export const deleteVehicleFn = createServerFn({ method: 'POST' })
@@ -220,17 +266,17 @@ export const deleteVehicleFn = createServerFn({ method: 'POST' })
 export const saveCustomerFn = createServerFn({ method: 'POST' })
   .inputValidator(customerInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Customer>> => {
-    const { id, expected_version, ...values } = data;
-    if (id) return apiCall<Customer>(`/customers/${id}`, { method: 'PUT', body: { ...values, expected_version } });
-    return apiCall<Customer>('/customers', { method: 'POST', body: values });
+    const { id, ...values } = data;
+    if (id) return apiCall<Customer>(`/customers/${id}`, { method: 'PUT', body: { ...values, id } });
+    return apiCall<Customer>('/customers', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
 export const saveProjectFn = createServerFn({ method: 'POST' })
   .inputValidator(projectInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Project>> => {
-    const { id, expected_version, ...values } = data;
-    if (id) return apiCall<Project>(`/projects/${id}`, { method: 'PUT', body: { ...values, expected_version } });
-    return apiCall<Project>('/projects', { method: 'POST', body: values });
+    const { id, ...values } = data;
+    if (id) return apiCall<Project>(`/projects/${id}`, { method: 'PUT', body: { ...values, id } });
+    return apiCall<Project>('/projects', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
 export const exportAccountFn = createServerFn({ method: 'GET' }).handler(async () => {
@@ -239,8 +285,12 @@ export const exportAccountFn = createServerFn({ method: 'GET' }).handler(async (
   return JSON.stringify(result.data, null, 2);
 });
 
-export const deleteAccountFn = createServerFn({ method: 'POST' }).handler(async (): Promise<ApiCall<JsonValue>> => {
-  const result = await apiCall<JsonValue>('/auth/account/delete', { method: 'POST' });
-  if (result.ok) clearTokens();
-  return result;
-});
+/** Deleting the account only works with the account password; a wrong one keeps the session. */
+export const deleteAccountFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ password: z.string().min(1, 'Vul je wachtwoord in.') }))
+  .handler(async ({ data }): Promise<ApiCall<JsonValue>> => {
+    const result = await apiCall<JsonValue>('/auth/account/delete', { method: 'POST', body: { password: data.password } });
+    if (result.ok) clearTokens();
+    if (result.ok) return result;
+    return { ok: false, status: result.status, code: result.code, message: result.status === 401 ? 'Het wachtwoord is niet correct.' : result.message };
+  });

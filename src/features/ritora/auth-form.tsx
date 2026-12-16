@@ -19,9 +19,13 @@ export function AuthForm() {
     setError('');
     setNotice('');
     const fields = new FormData(event.currentTarget);
-    const data = { email: String(fields.get('email') ?? ''), password: String(fields.get('password') ?? '') };
+    const email = String(fields.get('email') ?? '');
+    const password = String(fields.get('password') ?? '');
 
-    const result = mode === 'login' ? await loginFn({ data }) : await registerFn({ data });
+    const result =
+      mode === 'login'
+        ? await loginFn({ data: { email, password } })
+        : await registerFn({ data: { email, password, full_name: String(fields.get('full_name') ?? '') } });
     setBusy(false);
 
     if (!result.ok) {
@@ -31,8 +35,8 @@ export function AuthForm() {
 
     queryClient.clear();
 
-    if ('needsVerification' in result && result.needsVerification) {
-      setNotice('Account aangemaakt. Bevestig je e-mailadres voordat je inlogt.');
+    if (!result.signedIn) {
+      setNotice('Account aangemaakt. Log in om verder te gaan.');
       setMode('login');
       return;
     }
@@ -50,14 +54,27 @@ export function AuthForm() {
         {mode === 'signup' ? 'Eén account voor de website en de iPhone-app.' : 'Je ritten en kilometers, op één plek.'}
       </p>
       <form onSubmit={submit} className="flex flex-col gap-4">
+        {mode === 'signup' && (
+          <label className="form-field">
+            Naam
+            <input name="full_name" required autoComplete="name" placeholder="Voor- en achternaam" />
+          </label>
+        )}
         <label className="form-field">
           E-mailadres
           <input name="email" type="email" required autoComplete="email" placeholder="jij@bedrijf.nl" />
         </label>
         <label className="form-field">
           Wachtwoord
-          <input name="password" type="password" required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} />
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={mode === 'signup' ? 12 : 1}
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          />
         </label>
+        {mode === 'signup' && <p className="text-xs text-muted-foreground">Het wachtwoord moet minstens 12 tekens hebben.</p>}
         {error && (
           <p className="form-error" role="alert">
             {error}
