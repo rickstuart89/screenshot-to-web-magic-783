@@ -1,0 +1,178 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { ChevronLeft, ChevronRight, Plus, Route as RouteIcon, SlidersHorizontal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatKm, pageWindow, tripDistance } from '@/lib/ritora/contract';
+import { PageHeading } from './shell';
+import { TripForm } from './trip-form';
+import type { TripList, Vehicle } from '@/lib/ritora/types';
+
+export interface TripFilterState {
+  from: string;
+  to: string;
+  vehicle_id: string;
+  classification: string;
+  page: number;
+}
+
+export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicles: Vehicle[]; filters: TripFilterState }) {
+  const navigate = useNavigate();
+  const [showForm, setShowForm] = useState(false);
+  const { first, last, pages } = pageWindow(data.offset, data.limit, data.total);
+
+  function apply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    void navigate({
+      to: '/ritten',
+      search: {
+        from: String(fields.get('from') ?? ''),
+        to: String(fields.get('to') ?? ''),
+        vehicle_id: String(fields.get('vehicle_id') ?? ''),
+        classification: String(fields.get('classification') ?? ''),
+        page: 1,
+      },
+    });
+  }
+
+  function go(page: number) {
+    void navigate({ to: '/ritten', search: { ...filters, page } });
+  }
+
+  return (
+    <>
+      <PageHeading
+        title="Ritten"
+        subtitle="Filter op datum, voertuig en classificatie. Klik op een rit voor de volledige gegevens."
+        action={
+          <Button size="sm" onClick={() => setShowForm((value) => !value)}>
+            <Plus className="mr-2 size-4" />
+            Nieuwe rit
+          </Button>
+        }
+      />
+
+      {showForm && (
+        <section className="panel activity-panel">
+          <div className="panel-header">
+            <div className="panel-heading">
+              <RouteIcon />
+              Nieuwe rit
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setShowForm(false)}>
+              Sluiten
+            </Button>
+          </div>
+          <div className="trip-body">
+            <TripForm onDone={() => setShowForm(false)} />
+          </div>
+        </section>
+      )}
+
+      <form onSubmit={apply} className="filter-bar panel" style={{ padding: '18px 20px', marginTop: showForm ? 22 : 0 }}>
+        <label className="form-field">
+          Van
+          <input name="from" type="date" defaultValue={filters.from} />
+        </label>
+        <label className="form-field">
+          Tot
+          <input name="to" type="date" defaultValue={filters.to} />
+        </label>
+        <label className="form-field">
+          Voertuig
+          <select name="vehicle_id" defaultValue={filters.vehicle_id}>
+            <option value="">Alle voertuigen</option>
+            {vehicles.map((vehicle) => (
+              <option key={vehicle.id} value={vehicle.id}>
+                {vehicle.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="form-field">
+          Classificatie
+          <select name="classification" defaultValue={filters.classification}>
+            <option value="">Alle</option>
+            {CLASSIFICATIONS.map((value) => (
+              <option key={value} value={value}>
+                {classificationLabel(value)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" variant="outline" className="h-10">
+          <SlidersHorizontal className="mr-2 size-4" />
+          Filteren
+        </Button>
+      </form>
+
+      <section className="panel activity-panel">
+        <div className="panel-header">
+          <div className="panel-heading">
+            <RouteIcon />
+            {data.total} ritten
+          </div>
+          <span className="tag">
+            {first}–{last} van {data.total}
+          </span>
+        </div>
+        {data.items.length === 0 ? (
+          <div className="empty-state">
+            <RouteIcon />
+            <strong>Geen ritten gevonden</strong>
+            Pas de filters aan of voeg een rit toe.
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Vertrek</th>
+                  <th>Bestemming</th>
+                  <th>GPS</th>
+                  <th>Gecorrigeerd</th>
+                  <th>Classificatie</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.items.map((trip) => (
+                  <tr key={trip.id}>
+                    <td>
+                      <Link to="/ritten/$tripId" params={{ tripId: trip.id }}>
+                        {formatDateTime(trip.start_at)}
+                      </Link>
+                      <small>{trip.start_location || 'Geen vertreklocatie'}</small>
+                    </td>
+                    <td>{trip.end_location || '—'}</td>
+                    <td>{formatKm(trip.gps_distance_km)} km</td>
+                    <td>{trip.corrected_distance_km === null || trip.corrected_distance_km === undefined ? '—' : `${formatKm(trip.corrected_distance_km)} km`}</td>
+                    <td>
+                      <span className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'unclassified' ? 'tag-peach' : 'tag-sky'}`}>
+                        {classificationLabel(trip.classification)}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className="pagination">
+          <span>
+            Pagina {filters.page} van {pages}
+          </span>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" disabled={filters.page <= 1} onClick={() => go(filters.page - 1)}>
+              <ChevronLeft className="mr-1 size-4" />
+              Vorige
+            </Button>
+            <Button variant="outline" size="sm" disabled={filters.page >= pages} onClick={() => go(filters.page + 1)}>
+              Volgende
+              <ChevronRight className="ml-1 size-4" />
+            </Button>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

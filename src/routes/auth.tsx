@@ -1,4 +1,31 @@
-import { createFileRoute, redirect } from '@tanstack/react-router';
-import { AuthForm } from '@/features/driver/auth-form';
-import { supabase } from '@/integrations/supabase/client';
-export const Route=createFileRoute('/auth')({ssr:false,head:()=>({meta:[{title:'Inloggen · RITORA'}]}),beforeLoad:async()=>{const {data}=await supabase.auth.getSession();if(data.session)throw redirect({to:'/dashboard'});},component:()=><main className="workspace"><div className="brand-word text-center mt-8">MAN <span>AND</span> CAM<span>.</span></div><section className="panel auth-box"><AuthForm/></section></main>});
+import { createFileRoute } from '@tanstack/react-router';
+import { AuthForm } from '@/features/ritora/auth-form';
+import { ConnectionBanner } from '@/features/ritora/shell';
+
+export const Route = createFileRoute('/auth')({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: 'Inloggen · RITORA' },
+      { name: 'description', content: 'Log in op je RITORA-account om ritten, kilometers en rapporten te zien.' },
+      { property: 'og:title', content: 'Inloggen · RITORA' },
+      { property: 'og:description', content: 'Log in op je RITORA-account.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'noindex' },
+    ],
+  }),
+  component: () => (
+    <main className="workspace">
+      <div className="brand-word text-center mt-8">
+        RITORA<span className="text-primary">.</span>
+      </div>
+      <div style={{ maxWidth: 440, margin: '24px auto 0' }}>
+        <ConnectionBanner />
+      </div>
+      <section className="panel auth-box">
+        <AuthForm />
+      </section>
+    </main>
+  ),
+});

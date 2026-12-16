@@ -1,10 +1,24 @@
 # RITORA
-- [x] Core web app: sign-in, trips, hours, projects, vehicles, reports.
-- [x] Multi-company backend: tenants, roles, RLS, shared mutation engine, audit trail.
-- [x] REST API /v1 + OpenAPI, sync push/pull, QR pairing, device credentials, PDF/CSV exports.
-- [ ] Send export emails with short-lived link. Parked by the user on 2026-12-10: Mijndomein cannot create NS records, so notify.manandcam.nl cannot be delegated to Lovable there. Exports stay downloadable in the app. Revisit only if the user moves DNS hosting (e.g. to Cloudflare) or transfers the domain into Lovable.
-- [ ] Rate limits for login, pairing and export (no platform primitive yet; user to confirm ad-hoc approach).
-- [ ] Android app integration against /v1 (built outside this project).
+
+## Nu
+- [x] Besluit gebruiker 2026-12-16: oude Cloud-opslag (accounts, ritten, voertuigen, koppelingen, ingebouwde /v1-API) wordt helemaal verwijderd.
+- [x] Besluit gebruiker 2026-12-16: werkuren, bedrijfsleden en auto koppelen komen later in de API; pagina's gaan nu weg.
+- [x] Webdashboard omgebouwd naar de RITORA REST API via een server-side proxy (tokens in httpOnly cookies).
+- [x] Oude Cloud-tabellen gemarkeerd als niet meer in gebruik; de inhoud staat nog in de database.
+- [ ] Oude Cloud-tabellen en -functies echt verwijderen — wacht op de instelling "Execute backward incompatible database migrations" in Settings → Agent permissions.
+- [ ] API-contract navragen zodra de server online is: veldnamen, filters, ritgeschiedenis, /auth/me.
+
+## Wacht op de API (endpoint ontbreekt in het contract)
+- [ ] Werkuren.
+- [ ] Bedrijfsleden en rollen.
+- [ ] Auto koppelen.
+- [ ] Wachtwoord herstellen.
+- [ ] Ritgeschiedenis — zit die in GET /trips/{id}?
+- [ ] Filters op GET /trips: datum, voertuig, classificatie, plus een totaal aantal.
+- [ ] Ritten verwijderen; klanten en projecten verwijderen.
+- [ ] Huidige accountgegevens opvragen (GET /auth/me).
+- [ ] Levensduur van tokens en of refresh_token wordt geroteerd.
 
 ## Later
-- Automatic detection, approved Kia SDK integration, native in-car interface, self-hosting.
+- [ ] Dashboard onder mijn.manandcam.nl — publiceren en DNS pas op aparte opdracht.
+- [ ] Exportmails — manandcam.nl kan bij Mijndomein geen NS-record aanmaken.

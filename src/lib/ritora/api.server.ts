@@ -1,0 +1,173 @@
+import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server';
+import { API_BASE_URL } from './config';
+import type { ApiCall, Connection } from './types';
+
+const ACCESS_COOKIE = 'ritora_access';
+const REFRESH_COOKIE = 'ritora_refresh';
+const EMAIL_COOKIE = 'ritora_email';
+const ACCESS_MAX_AGE = 60 * 60;
+const REFRESH_MAX_AGE = 60 * 60 * 24 * 30;
+const TIMEOUT_MS = 10_000;
+
+type CookieOptions = {
+  httpOnly: boolean;
+  sameSite: 'lax';
+  secure: boolean;
+  path: string;
+  maxAge: number;
+};
+
+function cookieOptions(maxAge: number, httpOnly: boolean): CookieOptions {
+  return {
+    httpOnly,
+    sameSite: 'lax',
+    secure: process.env['NODE_ENV'] === 'production',
+    path: '/',
+    maxAge,
+  };
+}
+
+export type Tokens = { access: string | null; refresh: string | null; email: string | null };
+
+export function storedTokens(): Tokens {
+  return {
+    access: getCookie(ACCESS_COOKIE) ?? null,
+    refresh: getCookie(REFRESH_COOKIE) ?? null,
+    email: getCookie(EMAIL_COOKIE) ?? null,
+  };
+}
+
+/** Tokens go into httpOnly cookies: browser scripts cannot read them back. */
+export function storeTokens(tokens: { access: string; refresh: string | null; email: string | null }): void {
+  setCookie(ACCESS_COOKIE, tokens.access, cookieOptions(ACCESS_MAX_AGE, true));
+  if (tokens.refresh) setCookie(REFRESH_COOKIE, tokens.refresh, cookieOptions(REFRESH_MAX_AGE, true));
+  if (tokens.email) setCookie(EMAIL_COOKIE, tokens.email, cookieOptions(REFRESH_MAX_AGE, false));
+}
+
+export function clearTokens(): void {
+  deleteCookie(ACCESS_COOKIE, { path: '/' });
+  deleteCookie(REFRESH_COOKIE, { path: '/' });
+  deleteCookie(EMAIL_COOKIE, { path: '/' });
+}
+
+type CallOptions = {
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  body?: unknown;
+  query?: Record<string, string | number | undefined | null>;
+  /** Set to false for endpoints that authenticate with their own payload (login, refresh). */
+  auth?: boolean;
+};
+
+type RawResult = { status: number; body: unknown };
+
+async function rawRequest(path: string, options: CallOptions, token: string | null): Promise<RawResult> {
+  const url = new URL(API_BASE_URL + path);
+  if (options.query) {
+    for (const [key, value] of Object.entries(options.query)) {
+      if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
+    }
+  }
+  const headers: Record<string, string> = { accept: 'application/json' };
+  if (options.body !== undefined) headers['content-type'] = 'application/json';
+  if (token) headers['authorization'] = `Bearer ${token}`;
+
+  const init: RequestInit = {
+    method: options.method ?? 'GET',
+    headers,
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  };
+  if (options.body !== undefined) init.body = JSON.stringify(options.body);
+
+  const response = await fetch(url, init);
+
+  const text = await response.text();
+  let body: unknown = null;
+  if (text) {
+    try {
+      body = JSON.parse(text);
+    } catch {
+      body = text;
+    }
+  }
+  return { status: response.status, body };
+}
+
+/** Network failures become status 0 so callers can show a connection status instead of crashing. */
+async function safeRequest(path: string, options: CallOptions, token: string | null): Promise<RawResult> {
+  try {
+    return await rawRequest(path, options, token);
+  } catch {
+    return { status: 0, body: null };
+  }
+}
+
+function codeFor(status: number): string {
+  if (status === 0) return 'unreachable';
+  if (status === 401) return 'unauthorized';
+  if (status === 403) return 'forbidden';
+  if (status === 404) return 'not_found';
+  if (status === 409) return 'version_conflict';
+  if (status === 422) return 'invalid';
+  if (status >= 500) return 'server_error';
+  return 'error';
+}
+
+function messageFor(status: number, body: unknown): string {
+  const record = body && typeof body === 'object' ? (body as Record<string, unknown>) : null;
+  const nested = record && record['error'] && typeof record['error'] === 'object' ? (record['error'] as Record<string, unknown>) : record;
+  const raw = nested ? (nested['message'] ?? nested['detail']) : null;
+  const detail = typeof raw === 'string' ? raw : '';
+
+  if (status === 0) return 'De RITORA-API is niet bereikbaar. Controleer of de server online is.';
+  if (status === 401) return 'Je sessie is verlopen. Log opnieuw in.';
+  if (status === 403) return 'Je hebt geen toegang tot deze gegevens.';
+  if (status === 404) return 'Dit item bestaat niet (meer).';
+  if (status === 409) return 'Deze registratie is intussen elders gewijzigd. De nieuwere gegevens staan er nu; er is niets overschreven.';
+  if (status === 422) return detail || 'De invoer klopt niet. Controleer de velden.';
+  if (status >= 500) return 'De RITORA-API gaf een serverfout. Probeer het later opnieuw.';
+  return detail || 'De API gaf een onverwacht antwoord.';
+}
+
+async function refreshTokens(refreshToken: string): Promise<string | null> {
+  const result = await safeRequest('/auth/refresh', { method: 'POST', body: { refresh_token: refreshToken }, auth: false }, null);
+  if (result.status < 200 || result.status >= 300) return null;
+  const body = result.body && typeof result.body === 'object' ? (result.body as Record<string, unknown>) : null;
+  const access = body && typeof body['access_token'] === 'string' ? body['access_token'] : null;
+  if (!access) return null;
+  const nextRefresh = body && typeof body['refresh_token'] === 'string' ? body['refresh_token'] : storedTokens().refresh;
+  storeTokens({ access, refresh: nextRefresh, email: storedTokens().email });
+  return access;
+}
+
+/**
+ * The single place where the browser talks to the RITORA API.
+ * The access token is attached server-side; on a 401 the refresh token is used once.
+ */
+export async function apiCall<T>(path: string, options: CallOptions = {}): Promise<ApiCall<T>> {
+  const tokens = storedTokens();
+  const useAuth = options.auth !== false;
+  let access = useAuth ? tokens.access : null;
+
+  let result = await safeRequest(path, options, access);
+
+  if (result.status === 401 && useAuth && tokens.refresh) {
+    const refreshed = await refreshTokens(tokens.refresh);
+    if (refreshed) {
+      access = refreshed;
+      result = await safeRequest(path, options, access);
+    } else {
+      clearTokens();
+    }
+  }
+
+  if (result.status >= 200 && result.status < 300) {
+    return { ok: true, data: result.body as T, status: result.status };
+  }
+  return { ok: false, status: result.status, code: codeFor(result.status), message: messageFor(result.status, result.body) };
+}
+
+/** Any HTTP answer proves the server is up; a network error means it is not. */
+export async function checkConnection(): Promise<Connection> {
+  const result = await safeRequest('/vehicles', { auth: false }, null);
+  return { reachable: result.status !== 0, base: API_BASE_URL, status: result.status };
+}

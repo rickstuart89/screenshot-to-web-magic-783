@@ -1,0 +1,12 @@
+comment on table public.trips is 'DEPRECATED: RITORA-ritten staan nu in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.vehicles is 'DEPRECATED: RITORA-voertuigen staan nu in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.projects is 'DEPRECATED: RITORA-projecten staan nu in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.work_entries is 'DEPRECATED: werkuren komen later in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.audit_entries is 'DEPRECATED: auditgegevens komen uit de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.trip_audit_events is 'DEPRECATED: ritgeschiedenis komt uit de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.tenants is 'DEPRECATED: bedrijven staan in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.tenant_members is 'DEPRECATED: leden staan in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.devices is 'DEPRECATED: gekoppelde apparaten staan in de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.pairing_challenges is 'DEPRECATED: koppeling loopt via de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.sync_mutations is 'DEPRECATED: synchronisatie loopt via de RITORA-API; deze website leest deze tabel niet meer';
+comment on table public.export_jobs is 'DEPRECATED: exports lopen via de RITORA-API; deze website leest deze tabel niet meer';

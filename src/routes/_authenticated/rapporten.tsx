@@ -1,7 +1,54 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ReportsPage } from '@/features/driver/pages';
-import { driverQuery } from '@/features/driver/queries';
-import { TrackingProvider } from '@/features/driver/tracking';
-export const Route=createFileRoute('/_authenticated/rapporten')({head:()=>({meta:[{title:'Rapporten · RITORA'},{name:'robots',content:'noindex'}]}),loader:({context})=>context.queryClient.ensureQueryData(driverQuery),component:Page,errorComponent:({error})=><div className="workspace"><h1>Gegevens konden niet laden</h1><p className="subtitle">{error instanceof Error?error.message:'Probeer opnieuw.'}</p></div>,notFoundComponent:()=><div className="workspace">Niet gevonden</div>});
-function Page(){const {data}=useSuspenseQuery(driverQuery);return <TrackingProvider trip={data.trips.find(t=>t.status!=='completed')}><ReportsPage data={data}/></TrackingProvider>;}
+import { z } from 'zod';
+import { Shell } from '@/features/ritora/shell';
+import { ReportsPage } from '@/features/ritora/reports';
+import { monthlyQuery, yearlyQuery } from '@/features/ritora/queries';
+
+const now = new Date();
+
+const searchSchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100).default(now.getFullYear()),
+  month: z.coerce.number().int().min(1).max(12).default(now.getMonth() + 1),
+});
+
+export const Route = createFileRoute('/_authenticated/rapporten')({
+  validateSearch: (search) => searchSchema.parse(search),
+  head: () => ({
+    meta: [
+      { title: 'Rapporten · RITORA' },
+      { name: 'description', content: 'Maand- en jaartotalen van je ritten, zakelijk en privé gescheiden.' },
+      { property: 'og:title', content: 'Rapporten · RITORA' },
+      { property: 'og:description', content: 'Maand- en jaartotalen van je ritten.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'noindex' },
+    ],
+  }),
+  loader: ({ context, location }) => {
+    const search = searchSchema.parse(location.search);
+    return Promise.all([
+      context.queryClient.ensureQueryData(monthlyQuery(search.year, search.month)),
+      context.queryClient.ensureQueryData(yearlyQuery(search.year)),
+    ]);
+  },
+  component: Page,
+  errorComponent: ({ error }) => (
+    <div className="workspace">
+      <h1>Rapporten konden niet laden</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+    </div>
+  ),
+  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+});
+
+function Page() {
+  const search = Route.useSearch();
+  const { data: monthly } = useSuspenseQuery(monthlyQuery(search.year, search.month));
+  const { data: yearly } = useSuspenseQuery(yearlyQuery(search.year));
+  return (
+    <Shell title="Rapporten">
+      <ReportsPage monthly={monthly} yearly={yearly} state={search} />
+    </Shell>
+  );
+}

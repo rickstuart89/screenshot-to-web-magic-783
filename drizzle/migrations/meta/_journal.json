@@ -36,6 +36,13 @@
       "when": 1796928647868,
       "tag": "0004_trip_distance_from_odometer",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797443083701,
+      "tag": "0005_deprecate_ritora_local_tables",
+      "breakpoints": true
     }
   ]
 }

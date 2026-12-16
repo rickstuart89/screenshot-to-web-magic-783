@@ -30,18 +30,15 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Build the core web MVP first; native mobile, native Pleos, automation and NAS deployment remain separate phases because browser foreground GPS cannot guarantee background detection.
-- Keep domain validation and GPS distance logic in browser-safe modules, data access in authenticated server functions, and presentation in shared feature components so later clients can reuse the core.
-- Store private records with owner-scoped RLS and database audit triggers; never seed fabricated private trips or vehicle signals.
-- Public home shows an empty dashboard with sign-in actions; named private pages use the authenticated layout and loader-backed query data.
+- The website is a thin client for the separate RITORA REST API and keeps no RITORA data of its own; do not add a second database or store trips, vehicles or accounts in Lovable Cloud.
+- Every API call goes through a server function that proxies to the API base address; access and refresh tokens live only in httpOnly cookies and never reach browser code.
+- Keep contract helpers and formatting in browser-safe modules under src/lib/ritora, data access in src/features/ritora/api.functions.ts, and presentation in src/features/ritora.
+- Show the live API connection state on every page, and never present unavailable or invented data as if it came from the API.
 
-## RITORA backend
-- Every trip and vehicle write (web, /v1 API, car app) goes through the database functions apply_mutation/apply_device_mutation, so idempotency, revisions, validation and audit live in one place.
-- Tenant comes from membership on the server (tenant_members), never from client input; roles OWNER/EDITOR/VIEWER map to permissions in src/lib/ritora/rules.ts.
-- Trips and vehicles are never hard-deleted; deletes set deleted_at/archived_at with a reason, and trip_audit_events is append-only.
-- The public REST API is one catch-all route at src/routes/api/public/v1/$.ts; each branch authenticates (user token or rtd_ device credential) except pairing endpoints guarded by challenge + poll secret.
-- Device credentials and pairing codes are stored only as SHA-256 hashes and returned once.
-- The OpenAPI spec in src/lib/ritora/openapi.json must be updated with every API change.
+## RITORA API
+- The API base address comes from VITE_RITORA_API_BASE_URL, so the same build can point at another server.
+- Writes carry the client trip UUID and the expected version; a version conflict is shown to the user and never silently overwritten.
+- GPS distance, corrected distance and odometer readings stay separate fields, and a trip only becomes business when the user says so.
 
 ## Email
-- Export emails go through the scaffolded sendTemplateEmail helper from requestExport in core.server.ts (template export-ready); email failures never fail the export itself, they only set email_status.
+- Export emails are parked until the sender domain can be verified; do not promise an email in the interface while sending is unavailable.

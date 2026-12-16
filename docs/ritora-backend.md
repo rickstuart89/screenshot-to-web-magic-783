@@ -1,35 +1,31 @@
-# RITORA backend
+# RITORA web
 
-Central source for shared RITORA data. The web app and the Android automotive app use the same rules: every trip/vehicle write goes through the database function `apply_mutation` / `apply_device_mutation` (idempotency, revisions, validation, audit).
+De website is een dunne client voor de losse RITORA REST API. Ze bewaart zelf geen ritten, voertuigen of accounts.
 
-## Parts
-- Database migrations: `drizzle/migrations/0002_ritora_tenants_sync.sql` and later.
-- REST API v1: `src/routes/api/public/v1/$.ts`, logic in `src/lib/ritora/core.server.ts`, shared rules in `src/lib/ritora/rules.ts`.
-- OpenAPI: `src/lib/ritora/openapi.json`, served at `GET /api/public/v1/openapi.json`.
-- Web: `/bedrijf` (members, roles, devices, exports) and `/koppelen?c=...` (QR pairing approval).
-- Example environment: `.env.example` (no secrets).
+## Onderdelen
+- Basisadres: `VITE_RITORA_API_BASE_URL`, standaard `https://api.manandcam.nl/api/v1`.
+- Proxy: `src/lib/ritora/api.server.ts` doet elke HTTP-call vanaf de server en bewaart tokens in httpOnly cookies.
+- Server functions: `src/features/ritora/api.functions.ts`.
+- Contracthelpers en formattering: `src/lib/ritora/contract.ts`; types in `src/lib/ritora/types.ts`.
+- Pagina's: `src/routes/` met de gedeelde componenten in `src/features/ritora/`.
 
-## Authentication
-- Users: `Authorization: Bearer <access token>`; with several companies also `X-Tenant-Id`. The tenant is always checked against membership on the server.
-- Devices: `Authorization: Bearer rtd_...` received once after pairing. Stored as SHA-256 hash only; rotate with `POST /devices/me/rotate`, revoke with `DELETE /devices/me` or from the web.
+## Authenticatie
+- Inloggen en registreren gaan naar `POST /auth/login` en `POST /auth/register`.
+- De access token (1 uur) en refresh token (30 dagen) staan in httpOnly cookies; de browser ziet ze niet.
+- Bij een 401 probeert de proxy één keer te vernieuwen en probeert dan opnieuw.
+- Uitloggen roept `POST /auth/logout` en wist de cookies.
 
-## Pairing flow
-1. Car: `POST /pairing/challenges` -> QR payload (URL with one-time challenge only), manual code, `poll_secret`, 5 min expiry.
-2. OWNER opens the QR link or types the code at `/bedrijf`, checks device + company, approves.
-3. Car polls `GET /pairing/challenges/{id}` (header `X-Poll-Secret`), shows company/vehicle, and when parked calls `POST /pairing/challenges/{id}/confirm` with `parked: true` -> device credential (once).
-Challenges are single-use, expire after 5 minutes, and lock after 5 wrong poll secrets.
+## Gegevens
+- Overzicht: voertuigen, recentste ritten, klanten en projecten.
+- Ritten: filter op datum, voertuig en classificatie, met paginering.
+- Ritdetails: GPS-afstand, gecorrigeerde afstand en kilometerstanden apart, plus geschiedenis wanneer de API die geeft.
+- Rapporten: per maand en per jaar.
 
-## Offline sync
-- `POST /sync/push`: up to 100 mutations, each with client UUID `mutation_id`, `idempotency_key`, and `base_revision` for updates/deletes. A retried key returns the stored result (`replayed: true`); a stale revision returns `conflict` with the current server record. Never last-write-wins.
-- `GET /sync/pull?cursor=N`: vehicles and trips changed after cursor N, ordered, with `next_cursor` and `has_more`. Sync interval of ~15 min is best effort.
+## Botsingen
+- Een schrijfpoging draagt `expected_version` mee. Geeft de API 409, dan ziet de gebruiker dat de rit elders is gewijzigd en wordt er niets overschreven.
 
-## Corrections and audit
-Completed trips can only change with a correction reason; deletes are soft (`deleted_at` / `archived_at`). `trip_audit_events` keeps before/after, user or device, time and reason, and cannot be edited or deleted.
+## Status
+- De API op `https://api.manandcam.nl/api/v1` was op 2026-12-16 niet bereikbaar. De website laat dan duidelijk zien dat hij niet verbonden is en laat niemand inloggen alsof het lukt.
 
-## Exports
-`POST /exports` (any role) generates PDF/CSV server-side into private storage and records requester, period and vehicles. `GET /exports/{id}` returns a 15-minute download link. Reports list missing data and distance sources and state that they do not guarantee fiscal compliance. Export emails are sent from notify.manandcam.nl with a 24-hour signed link; email_status is sent, suppressed or failed.
-
-## Known gaps
-- No generic rate limiting (platform has no primitive yet); pairing is protected by short expiry, single use and attempt caps.
-- Export emails not yet sent.
-- Live GPS trip control in the web (start/pause/stop) writes directly under the same RLS, revision and audit triggers, not via `apply_mutation`.
+## Ontbrekende endpoints
+Werkuren, bedrijfsleden en rollen, auto koppelen, wachtwoord herstellen, ritgeschiedenis, filters en een totaal op `GET /trips`, verwijderen van ritten/klanten/projecten, `GET /auth/me`, en de tokenlevensduur.

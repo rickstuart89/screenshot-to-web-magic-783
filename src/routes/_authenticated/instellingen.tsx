@@ -1,7 +1,37 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { SettingsPage } from '@/features/driver/pages';
-import { driverQuery } from '@/features/driver/queries';
-import { TrackingProvider } from '@/features/driver/tracking';
-export const Route=createFileRoute('/_authenticated/instellingen')({head:()=>({meta:[{title:'Instellingen · RITORA'},{name:'robots',content:'noindex'}]}),loader:({context})=>context.queryClient.ensureQueryData(driverQuery),component:Page,errorComponent:({error})=><div className="workspace"><h1>Gegevens konden niet laden</h1><p className="subtitle">{error instanceof Error?error.message:'Probeer opnieuw.'}</p></div>,notFoundComponent:()=><div className="workspace">Niet gevonden</div>});
-function Page(){const {data}=useSuspenseQuery(driverQuery);return <TrackingProvider trip={data.trips.find(t=>t.status!=='completed')}><SettingsPage data={data}/></TrackingProvider>;}
+import { Shell } from '@/features/ritora/shell';
+import { SettingsPage } from '@/features/ritora/settings';
+import { sessionQuery } from '@/features/ritora/queries';
+
+export const Route = createFileRoute('/_authenticated/instellingen')({
+  head: () => ({
+    meta: [
+      { title: 'Instellingen · RITORA' },
+      { name: 'description', content: 'Je account, je gegevens exporteren en je account verwijderen.' },
+      { property: 'og:title', content: 'Instellingen · RITORA' },
+      { property: 'og:description', content: 'Je account en je gegevens.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'robots', content: 'noindex' },
+    ],
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(sessionQuery),
+  component: Page,
+  errorComponent: ({ error }) => (
+    <div className="workspace">
+      <h1>Instellingen konden niet laden</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+    </div>
+  ),
+  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+});
+
+function Page() {
+  const { data } = useSuspenseQuery(sessionQuery);
+  return (
+    <Shell title="Instellingen">
+      <SettingsPage email={data.email} />
+    </Shell>
+  );
+}

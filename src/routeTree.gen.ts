@@ -12,18 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as WachtwoordRouteImport } from './routes/wachtwoord'
-import { Route as AuthenticatedBedrijfRouteImport } from './routes/_authenticated/bedrijf'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedInstellingenRouteImport } from './routes/_authenticated/instellingen'
-import { Route as AuthenticatedKoppelenRouteImport } from './routes/_authenticated/koppelen'
+import { Route as AuthenticatedKlantenRouteImport } from './routes/_authenticated/klanten'
 import { Route as AuthenticatedProjectenRouteImport } from './routes/_authenticated/projecten'
 import { Route as AuthenticatedRapportenRouteImport } from './routes/_authenticated/rapporten'
-import { Route as AuthenticatedRittenRouteImport } from './routes/_authenticated/ritten'
-import { Route as AuthenticatedUrenRouteImport } from './routes/_authenticated/uren'
 import { Route as AuthenticatedVoertuigenRouteImport } from './routes/_authenticated/voertuigen'
-import { Route as ApiPublicV1SplatRouteImport } from './routes/api/public/v1/$'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as AuthenticatedRittenIndexRouteImport } from './routes/_authenticated/ritten.index'
+import { Route as AuthenticatedRittenTripIdRouteImport } from './routes/_authenticated/ritten.$tripId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,16 +35,6 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WachtwoordRoute = WachtwoordRouteImport.update({
-  id: '/wachtwoord',
-  path: '/wachtwoord',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedBedrijfRoute = AuthenticatedBedrijfRouteImport.update({
-  id: '/bedrijf',
-  path: '/bedrijf',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -60,9 +46,9 @@ const AuthenticatedInstellingenRoute =
     path: '/instellingen',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedKoppelenRoute = AuthenticatedKoppelenRouteImport.update({
-  id: '/koppelen',
-  path: '/koppelen',
+const AuthenticatedKlantenRoute = AuthenticatedKlantenRouteImport.update({
+  id: '/klanten',
+  path: '/klanten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProjectenRoute = AuthenticatedProjectenRouteImport.update({
@@ -75,142 +61,106 @@ const AuthenticatedRapportenRoute = AuthenticatedRapportenRouteImport.update({
   path: '/rapporten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRittenRoute = AuthenticatedRittenRouteImport.update({
-  id: '/ritten',
-  path: '/ritten',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedUrenRoute = AuthenticatedUrenRouteImport.update({
-  id: '/uren',
-  path: '/uren',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedVoertuigenRoute = AuthenticatedVoertuigenRouteImport.update({
   id: '/voertuigen',
   path: '/voertuigen',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPublicV1SplatRoute = ApiPublicV1SplatRouteImport.update({
-  id: '/api/public/v1/$',
-  path: '/api/public/v1/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
+const AuthenticatedRittenIndexRoute =
+  AuthenticatedRittenIndexRouteImport.update({
+    id: '/ritten/',
+    path: '/ritten/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRittenTripIdRoute =
+  AuthenticatedRittenTripIdRouteImport.update({
+    id: '/ritten/$tripId',
+    path: '/ritten/$tripId',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/wachtwoord': typeof WachtwoordRoute
-  '/bedrijf': typeof AuthenticatedBedrijfRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/instellingen': typeof AuthenticatedInstellingenRoute
-  '/koppelen': typeof AuthenticatedKoppelenRoute
+  '/klanten': typeof AuthenticatedKlantenRoute
   '/projecten': typeof AuthenticatedProjectenRoute
   '/rapporten': typeof AuthenticatedRapportenRoute
-  '/ritten': typeof AuthenticatedRittenRoute
-  '/uren': typeof AuthenticatedUrenRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
-  '/api/public/v1/$': typeof ApiPublicV1SplatRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/ritten/': typeof AuthenticatedRittenIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/wachtwoord': typeof WachtwoordRoute
-  '/bedrijf': typeof AuthenticatedBedrijfRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/instellingen': typeof AuthenticatedInstellingenRoute
-  '/koppelen': typeof AuthenticatedKoppelenRoute
+  '/klanten': typeof AuthenticatedKlantenRoute
   '/projecten': typeof AuthenticatedProjectenRoute
   '/rapporten': typeof AuthenticatedRapportenRoute
-  '/ritten': typeof AuthenticatedRittenRoute
-  '/uren': typeof AuthenticatedUrenRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
-  '/api/public/v1/$': typeof ApiPublicV1SplatRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/ritten': typeof AuthenticatedRittenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/wachtwoord': typeof WachtwoordRoute
-  '/_authenticated/bedrijf': typeof AuthenticatedBedrijfRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/instellingen': typeof AuthenticatedInstellingenRoute
-  '/_authenticated/koppelen': typeof AuthenticatedKoppelenRoute
+  '/_authenticated/klanten': typeof AuthenticatedKlantenRoute
   '/_authenticated/projecten': typeof AuthenticatedProjectenRoute
   '/_authenticated/rapporten': typeof AuthenticatedRapportenRoute
-  '/_authenticated/ritten': typeof AuthenticatedRittenRoute
-  '/_authenticated/uren': typeof AuthenticatedUrenRoute
   '/_authenticated/voertuigen': typeof AuthenticatedVoertuigenRoute
-  '/api/public/v1/$': typeof ApiPublicV1SplatRoute
-  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/_authenticated/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/_authenticated/ritten/': typeof AuthenticatedRittenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
-    | '/wachtwoord'
-    | '/bedrijf'
     | '/dashboard'
     | '/instellingen'
-    | '/koppelen'
+    | '/klanten'
     | '/projecten'
     | '/rapporten'
-    | '/ritten'
-    | '/uren'
     | '/voertuigen'
-    | '/api/public/v1/$'
-    | '/lovable/email/transactional/preview'
+    | '/ritten/$tripId'
+    | '/ritten/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
-    | '/wachtwoord'
-    | '/bedrijf'
     | '/dashboard'
     | '/instellingen'
-    | '/koppelen'
+    | '/klanten'
     | '/projecten'
     | '/rapporten'
-    | '/ritten'
-    | '/uren'
     | '/voertuigen'
-    | '/api/public/v1/$'
-    | '/lovable/email/transactional/preview'
+    | '/ritten/$tripId'
+    | '/ritten'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/wachtwoord'
-    | '/_authenticated/bedrijf'
     | '/_authenticated/dashboard'
     | '/_authenticated/instellingen'
-    | '/_authenticated/koppelen'
+    | '/_authenticated/klanten'
     | '/_authenticated/projecten'
     | '/_authenticated/rapporten'
-    | '/_authenticated/ritten'
-    | '/_authenticated/uren'
     | '/_authenticated/voertuigen'
-    | '/api/public/v1/$'
-    | '/lovable/email/transactional/preview'
+    | '/_authenticated/ritten/$tripId'
+    | '/_authenticated/ritten/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  WachtwoordRoute: typeof WachtwoordRoute
-  ApiPublicV1SplatRoute: typeof ApiPublicV1SplatRoute
-  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -236,20 +186,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/wachtwoord': {
-      id: '/wachtwoord'
-      path: '/wachtwoord'
-      fullPath: '/wachtwoord'
-      preLoaderRoute: typeof WachtwoordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/bedrijf': {
-      id: '/_authenticated/bedrijf'
-      path: '/bedrijf'
-      fullPath: '/bedrijf'
-      preLoaderRoute: typeof AuthenticatedBedrijfRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -264,11 +200,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInstellingenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/koppelen': {
-      id: '/_authenticated/koppelen'
-      path: '/koppelen'
-      fullPath: '/koppelen'
-      preLoaderRoute: typeof AuthenticatedKoppelenRouteImport
+    '/_authenticated/klanten': {
+      id: '/_authenticated/klanten'
+      path: '/klanten'
+      fullPath: '/klanten'
+      preLoaderRoute: typeof AuthenticatedKlantenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/projecten': {
@@ -285,20 +221,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRapportenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/ritten': {
-      id: '/_authenticated/ritten'
-      path: '/ritten'
-      fullPath: '/ritten'
-      preLoaderRoute: typeof AuthenticatedRittenRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/uren': {
-      id: '/_authenticated/uren'
-      path: '/uren'
-      fullPath: '/uren'
-      preLoaderRoute: typeof AuthenticatedUrenRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/voertuigen': {
       id: '/_authenticated/voertuigen'
       path: '/voertuigen'
@@ -306,45 +228,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVoertuigenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/v1/$': {
-      id: '/api/public/v1/$'
-      path: '/api/public/v1/$'
-      fullPath: '/api/public/v1/$'
-      preLoaderRoute: typeof ApiPublicV1SplatRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/ritten/': {
+      id: '/_authenticated/ritten/'
+      path: '/ritten'
+      fullPath: '/ritten/'
+      preLoaderRoute: typeof AuthenticatedRittenIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/ritten/$tripId': {
+      id: '/_authenticated/ritten/$tripId'
+      path: '/ritten/$tripId'
+      fullPath: '/ritten/$tripId'
+      preLoaderRoute: typeof AuthenticatedRittenTripIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedBedrijfRoute: typeof AuthenticatedBedrijfRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedInstellingenRoute: typeof AuthenticatedInstellingenRoute
-  AuthenticatedKoppelenRoute: typeof AuthenticatedKoppelenRoute
+  AuthenticatedKlantenRoute: typeof AuthenticatedKlantenRoute
   AuthenticatedProjectenRoute: typeof AuthenticatedProjectenRoute
   AuthenticatedRapportenRoute: typeof AuthenticatedRapportenRoute
-  AuthenticatedRittenRoute: typeof AuthenticatedRittenRoute
-  AuthenticatedUrenRoute: typeof AuthenticatedUrenRoute
   AuthenticatedVoertuigenRoute: typeof AuthenticatedVoertuigenRoute
+  AuthenticatedRittenTripIdRoute: typeof AuthenticatedRittenTripIdRoute
+  AuthenticatedRittenIndexRoute: typeof AuthenticatedRittenIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedBedrijfRoute: AuthenticatedBedrijfRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedInstellingenRoute: AuthenticatedInstellingenRoute,
-  AuthenticatedKoppelenRoute: AuthenticatedKoppelenRoute,
+  AuthenticatedKlantenRoute: AuthenticatedKlantenRoute,
   AuthenticatedProjectenRoute: AuthenticatedProjectenRoute,
   AuthenticatedRapportenRoute: AuthenticatedRapportenRoute,
-  AuthenticatedRittenRoute: AuthenticatedRittenRoute,
-  AuthenticatedUrenRoute: AuthenticatedUrenRoute,
   AuthenticatedVoertuigenRoute: AuthenticatedVoertuigenRoute,
+  AuthenticatedRittenTripIdRoute: AuthenticatedRittenTripIdRoute,
+  AuthenticatedRittenIndexRoute: AuthenticatedRittenIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -354,9 +274,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  WachtwoordRoute: WachtwoordRoute,
-  ApiPublicV1SplatRoute: ApiPublicV1SplatRoute,
-  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
