@@ -1,9 +1,15 @@
 /**
  * Browser-safe API configuration.
- * The base address is public deployment config; tokens and secrets never live here.
+ * The RITORA API is part of this project and is served under /api/public/v1.
+ * Setting VITE_RITORA_API_BASE_URL points the website at another server with the same contract.
+ * Tokens and secrets never live here.
  */
 const env = import.meta.env as Record<string, string | undefined>;
 const configured = env['VITE_RITORA_API_BASE_URL'];
-const raw = typeof configured === 'string' && configured.trim() !== '' ? configured.trim() : 'https://api.manandcam.nl/api/v1';
+const external = typeof configured === 'string' && configured.trim() !== '' ? configured.trim().replace(/\/+$/, '') : null;
 
-export const API_BASE_URL = raw.replace(/\/+$/, '');
+/** True when the website talks to the API inside this project instead of a remote one. */
+export const USES_BUILT_IN_API = external === null;
+
+/** Where the API lives: a full address for a remote server, a path on this site otherwise. */
+export const API_BASE_URL = external ?? '/api/public/v1';

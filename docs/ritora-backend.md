@@ -1,13 +1,15 @@
 # RITORA web
 
-De website is een dunne client voor de losse RITORA REST API. Ze bewaart zelf geen ritten, voertuigen of accounts.
+De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website en de iPhone-app gebruiken dezelfde API en dezelfde accounts.
 
 ## Leidend contract
 `docs/ritora-openapi.json` is de kopie van het contract dat de backend levert (OpenAPI 3.1.0, 19 endpoints). Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
 
 ## Onderdelen
-- Basisadres: `VITE_RITORA_API_BASE_URL`, standaard `https://api.manandcam.nl/api/v1`.
-- Proxy: `src/lib/ritora/api.server.ts` doet elke HTTP-call vanaf de server en bewaart tokens in httpOnly cookies.
+- API: `src/lib/ritora/backend/` — `router.server.ts` (adressen), `auth.server.ts` (accounts), `records.server.ts` (voertuigen, klanten, projecten, ritten, rapporten), `schemas.ts` (invoerregels, getest).
+- Adressen: `/api/public/v1/...` (voor de iPhone-app en andere buitenstaanders) en hetzelfde onder `/api/v1/...`.
+- Opslag: tabellen `ritora_vehicles`, `ritora_customers`, `ritora_projects`, `ritora_trips` in Lovable Cloud; iedere gebruiker ziet alleen zijn eigen rijen.
+- Website: `src/lib/ritora/api.server.ts` roept dezelfde API-handler aan vanaf de server en bewaart tokens in httpOnly cookies. Met `VITE_RITORA_API_BASE_URL` kan de website naar een externe server met hetzelfde contract wijzen.
 - Server functions: `src/features/ritora/api.functions.ts`.
 - Contracthelpers en formattering: `src/lib/ritora/contract.ts`; types in `src/lib/ritora/types.ts`.
 - Pagina's: `src/routes/` met de gedeelde componenten in `src/features/ritora/`.
@@ -19,7 +21,7 @@ De website is een dunne client voor de losse RITORA REST API. Ze bewaart zelf ge
 - Bij een 401 probeert de proxy één keer te vernieuwen en probeert dan opnieuw.
 - Uitloggen roept `POST /auth/logout` en wist de cookies.
 - Account verwijderen vraagt het wachtwoord en stuurt dat naar `POST /auth/account/delete`.
-- Wachtwoord herstellen staat in het contract (`/auth/password-reset/request` en `/auth/password-reset/confirm`) maar is in de website nog niet gebouwd.
+- Wachtwoord herstellen staat in het contract maar werkt nog niet: er kan geen herstelmail worden verstuurd.
 
 ## Gegevens
 - Voertuigen: `manufacturer`, `model_name`, `registration_number`, `vehicle_type`, `fuel_type`, `initial_odometer`, `current_odometer`, `bluetooth_identifier`, `is_default`.
@@ -34,11 +36,25 @@ De website is een dunne client voor de losse RITORA REST API. Ze bewaart zelf ge
 ## Botsingen
 - Een schrijfpoging draagt `expected_version` mee. Geeft de API 409, dan ziet de gebruiker dat de rit elders is gewijzigd en wordt er niets overschreven.
 
-## Status
-- Het contract is nagebouwd in een lokale nabootsing en de volledige flow is gelopen: inloggen, overzicht, rittenfilter, ritdetails, classificeren, rapporten, instellingen, uitloggen.
-- De echte API op `https://api.manandcam.nl/api/v1` was op 2026-12-16 niet bereikbaar. De website laat dan duidelijk zien dat hij niet verbonden is en laat niemand inloggen alsof het lukt.
+## Keuzes waar het contract niets over zegt
+- `POST` op voertuigen, klanten en projecten met een bestaand id werkt dat record bij, zodat een herhaalde synchronisatie geen fout geeft.
+- `POST /trips` met een bestaand id geeft de opgeslagen rit ongewijzigd terug met 200; een nieuwe rit geeft 201.
+- `PUT` wijzigt alleen de velden die zijn meegestuurd; routepunten en GPS-afstand blijven dus staan bij een correctie vanaf de website.
+- `audit_entries` worden alleen aangevuld: wat de server al heeft (zelfde `id`, of zelfde inhoud) wordt overgeslagen. De server voegt zelf geen regels toe.
+- Classificeren vervangt de vorige classificatie volledig (klant, project, doel, afstanden, omrijreden).
+- Een rit vraagt om een bestaand voertuig (anders 404). Klant en project worden niet gecontroleerd.
+- Een voertuig met ritten kan niet worden verwijderd (409 met uitleg).
+- Er is hooguit één standaardvoertuig.
+- Rapporten: periodegrenzen in Nederlandse tijd; afstand = correctie, anders GPS; zakelijk = zakelijke ritten plus het zakelijke deel van gemengde ritten; privé idem; `missing_data_count` telt ritten zonder eindtijd of zonder afstand.
+- Wachtwoord herstellen: `request` antwoordt altijd 202 met de melding dat herstellen per e-mail nog niet beschikbaar is; `confirm` geeft 400, want er worden geen herstelcodes uitgegeven zolang e-mail niet werkt.
+- Een toegangstoken blijft geldig tot hij verloopt (1 uur), ook na uitloggen; de verversingstoken is na uitloggen direct ongeldig.
 
-## Ontbreekt in de API
+## Status
+- 2026-12-16: de API is in dit project gebouwd en doorlopen met een testaccount: registreren, inloggen, vernieuwen, voertuigen, klanten, projecten, ritten, versiebotsing (409, niets overschreven), classificeren, rapporten, export, afscherming tussen twee accounts, uitloggen en account verwijderen. Daarna dezelfde flow in de website.
+- Adres voor de iPhone-app na publiceren: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` (vast alternatief: `https://project--43192cba-9ebf-42fa-b185-8d8256625ee1.lovable.app/api/public/v1`).
+- Nog niet gepubliceerd: tot dan bestaat de API alleen in de preview.
+
+## Ontbreekt in het contract
 - Verwijderen van ritten, klanten en projecten; alleen voertuigen hebben een DELETE.
 - Versiecontrole op voertuigen, klanten en projecten.
 - Totaal aantal ritten op `GET /trips`.
@@ -46,12 +62,3 @@ De website is een dunne client voor de losse RITORA REST API. Ze bewaart zelf ge
 - Accountverificatie bestaat niet; de website belooft die dan ook niet.
 - Werkuren, bedrijfsleden en rollen, auto koppelen.
 - `GET /auth/me`.
-
-## Waar de API draait (open besluit, 2026-12-16)
-`api.manandcam.nl` is nog niet in gebruik: de naam heeft geen eigen DNS-regel en de FastAPI-code staat niet in dit project. Drie routes, in volgorde van voorkeur:
-
-1. **API in Lovable bouwen.** De 19 adressen uit `docs/ritora-openapi.json` worden server routes onder `src/routes/api/public/v1`, gegevens in de database die bij dit project hoort. Geen extra kosten, geen DNS-werk, één plek om bij te houden. De iPhone-app praat tegen dezelfde adressen. Nadeel: de opslag zit vast aan Lovable.
-2. **FastAPI extern hosten** (Railway, Render, Fly.io). Code uploaden, https komt automatisch, één CNAME-record `api` bij Mijndomein naar het adres van die dienst. ± €5-7 per maand.
-3. **Eigen server** (Hetzner of vergelijkbaar). ± €4 per maand, maar beveiliging, updates en backups zijn dan eigen werk.
-
-Route 1 keert de eerdere afspraak "geen RITORA-data in Lovable Cloud" om; pas die nota om zodra de keuze is gemaakt.

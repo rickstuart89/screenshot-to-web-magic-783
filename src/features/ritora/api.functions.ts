@@ -226,7 +226,7 @@ export const saveTripFn = createServerFn({ method: 'POST' })
       if (expected_version === undefined) {
         return { ok: false, status: 422, code: 'invalid', message: 'De versie van deze rit ontbreekt. Vernieuw de pagina en probeer opnieuw.' };
       }
-      return apiCall<Trip>(`/trips/${id}`, { method: 'PUT', body: { ...values, expected_version } });
+      return apiCall<Trip>(`/trips/${id}`, { method: 'PUT', body: { ...values, id, expected_version } });
     }
     return apiCall<Trip>('/trips', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });

@@ -88,7 +88,7 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
               <ShieldCheck className="inline mr-2 size-3 text-primary" />
               Eén bron: de RITORA-API
             </strong>
-            Deze website bewaart zelf geen ritten. Alles komt uit en gaat naar dezelfde API als de iPhone-app.
+            De website en de iPhone-app gebruiken dezelfde API, met dezelfde accounts en ritten.
           </div>
           <Link to="/instellingen" className={`nav-item ${title === 'Instellingen' ? 'active' : ''}`}>
             <Settings2 />

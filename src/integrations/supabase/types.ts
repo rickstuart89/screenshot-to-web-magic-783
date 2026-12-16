@@ -314,6 +314,220 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_customers: {
+        Row: {
+          address: string
+          company_name: string
+          contact_information: string
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          company_name?: string
+          contact_information?: string
+          created_at?: string
+          id: string
+          name: string
+          notes?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          company_name?: string
+          contact_information?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ritora_projects: {
+        Row: {
+          address: string
+          created_at: string
+          customer_id: string | null
+          id: string
+          name: string
+          project_number: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          created_at?: string
+          customer_id?: string | null
+          id: string
+          name: string
+          project_number?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          customer_id?: string | null
+          id?: string
+          name?: string
+          project_number?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ritora_trips: {
+        Row: {
+          audit_entries: NonNullable<Json>
+          business_distance_kilometers: number | null
+          business_purpose: string | null
+          classification: string
+          client_updated_at: string | null
+          corrected_distance_kilometers: number | null
+          created_at: string
+          customer_id: string | null
+          destination_address: string
+          detection_method: string
+          detour_reason: string | null
+          end_accuracy_meters: number | null
+          end_latitude: number | null
+          end_longitude: number | null
+          ended_at: string | null
+          gps_distance_kilometers: number | null
+          id: string
+          odometer_end: number | null
+          odometer_start: number | null
+          origin_address: string
+          private_distance_kilometers: number | null
+          project_id: string | null
+          route_points: NonNullable<Json>
+          start_accuracy_meters: number | null
+          start_latitude: number | null
+          start_longitude: number | null
+          started_at: string
+          updated_at: string
+          user_id: string
+          vehicle_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          audit_entries?: NonNullable<Json>
+          business_distance_kilometers?: number | null
+          business_purpose?: string | null
+          classification?: string
+          client_updated_at?: string | null
+          corrected_distance_kilometers?: number | null
+          created_at?: string
+          customer_id?: string | null
+          destination_address?: string
+          detection_method?: string
+          detour_reason?: string | null
+          end_accuracy_meters?: number | null
+          end_latitude?: number | null
+          end_longitude?: number | null
+          ended_at?: string | null
+          gps_distance_kilometers?: number | null
+          id: string
+          odometer_end?: number | null
+          odometer_start?: number | null
+          origin_address?: string
+          private_distance_kilometers?: number | null
+          project_id?: string | null
+          route_points?: NonNullable<Json>
+          start_accuracy_meters?: number | null
+          start_latitude?: number | null
+          start_longitude?: number | null
+          started_at: string
+          updated_at?: string
+          user_id: string
+          vehicle_id: string
+          version?: number
+        }
+        Update: {
+          audit_entries?: NonNullable<Json>
+          business_distance_kilometers?: number | null
+          business_purpose?: string | null
+          classification?: string
+          client_updated_at?: string | null
+          corrected_distance_kilometers?: number | null
+          created_at?: string
+          customer_id?: string | null
+          destination_address?: string
+          detection_method?: string
+          detour_reason?: string | null
+          end_accuracy_meters?: number | null
+          end_latitude?: number | null
+          end_longitude?: number | null
+          ended_at?: string | null
+          gps_distance_kilometers?: number | null
+          id?: string
+          odometer_end?: number | null
+          odometer_start?: number | null
+          origin_address?: string
+          private_distance_kilometers?: number | null
+          project_id?: string | null
+          route_points?: NonNullable<Json>
+          start_accuracy_meters?: number | null
+          start_latitude?: number | null
+          start_longitude?: number | null
+          started_at?: string
+          updated_at?: string
+          user_id?: string
+          vehicle_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      ritora_vehicles: {
+        Row: {
+          bluetooth_identifier: string | null
+          created_at: string
+          current_odometer: number | null
+          fuel_type: string
+          id: string
+          initial_odometer: number | null
+          is_default: boolean
+          manufacturer: string
+          model_name: string
+          registration_number: string
+          user_id: string
+          vehicle_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          bluetooth_identifier?: string | null
+          created_at?: string
+          current_odometer?: number | null
+          fuel_type?: string
+          id: string
+          initial_odometer?: number | null
+          is_default?: boolean
+          manufacturer?: string
+          model_name?: string
+          registration_number?: string
+          user_id: string
+          vehicle_type?: string
+        }
+        Update: {
+          bluetooth_identifier?: string | null
+          created_at?: string
+          current_odometer?: number | null
+          fuel_type?: string
+          id?: string
+          initial_odometer?: number | null
+          is_default?: boolean
+          manufacturer?: string
+          model_name?: string
+          registration_number?: string
+          user_id?: string
+          vehicle_type?: string
+        }
+        Relationships: []
+      }
       sync_mutations: {
         Row: {
           actor_user_id: string | null
@@ -770,6 +984,17 @@ export type Database = {
       }
       create_tenant: { Args: { p_name: string }; Returns: string }
       default_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      ritora_mileage_report: {
+        Args: { p_month?: number; p_year: number }
+        Returns: {
+          business_kilometers: number
+          missing_data_count: number
+          pending_count: number
+          private_kilometers: number
+          total_kilometers: number
+          trip_count: number
+        }[]
+      }
       user_owned_tenant_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

@@ -1,7 +1,10 @@
 # RITORA
 
 ## Nu
-- [ ] Besluit: waar draait de RITORA-API? Opties in `docs/ritora-backend.md` — (1) API in Lovable bouwen, (2) FastAPI extern hosten, (3) eigen server. Wacht op de gebruiker.
+- [x] Besluit gebruiker 2026-12-16: de RITORA-API wordt in dit project gebouwd.
+- [x] API gebouwd volgens `docs/ritora-openapi.json` op `/api/public/v1`, met eigen opslag per gebruiker; doorlopen met een testaccount en in de website.
+- [ ] Publiceren zodat de iPhone-app de API kan bereiken — alleen op aparte opdracht van de gebruiker.
+- [ ] Achtergebleven testaccount `webtest-8eb96921@example.com` (één testvoertuig) — wachtwoord is niet bewaard; de gebruiker beslist over verwijderen.
 - [x] Besluit gebruiker 2026-12-16: oude Cloud-opslag (accounts, ritten, voertuigen, koppelingen, ingebouwde /v1-API) wordt helemaal verwijderd.
 - [x] Besluit gebruiker 2026-12-16: werkuren, bedrijfsleden en auto koppelen komen later in de API; pagina's gaan nu weg.
 - [x] Webdashboard omgebouwd naar de RITORA REST API via een server-side proxy (tokens in httpOnly cookies).
@@ -10,7 +13,7 @@
 - [x] Oude Cloud-tabellen gemarkeerd als niet meer in gebruik; de inhoud staat nog in de database.
 - [ ] Oude Cloud-tabellen en -functies echt verwijderen — wacht op de instelling "Execute backward incompatible database migrations" in Settings → Agent permissions.
 
-## Wacht op de API (endpoint ontbreekt in het contract)
+## Staat niet in het contract (pas bouwen als de gebruiker het contract uitbreidt)
 - [ ] Werkuren.
 - [ ] Bedrijfsleden en rollen.
 - [ ] Auto koppelen.
@@ -19,10 +22,9 @@
 - [ ] Totaal aantal ritten op `GET /trips`.
 - [ ] Gemengde en niet-geclassificeerde kilometers in de rapporten.
 - [ ] Huidige accountgegevens opvragen (`GET /auth/me`).
-- [ ] Levensduur van tokens en of `refresh_token` wordt geroteerd.
 
-## In het contract, nog niet gebouwd
-- [ ] Wachtwoord herstellen (`/auth/password-reset/request` en `/auth/password-reset/confirm`).
+## In het contract, nog niet werkend
+- [ ] Wachtwoord herstellen — wacht op een werkend afzenderdomein voor e-mail; de API geeft dat nu eerlijk terug.
 
 ## Later
 - [ ] Dashboard onder mijn.manandcam.nl — publiceren en DNS pas op aparte opdracht.

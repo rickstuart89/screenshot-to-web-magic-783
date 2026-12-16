@@ -1,0 +1,147 @@
+import type { z } from 'zod';
+import * as auth from './auth.server';
+import * as records from './records.server';
+import {
+  customerSchema,
+  deleteAccountSchema,
+  loginSchema,
+  monthlyQuerySchema,
+  passwordResetConfirmSchema,
+  passwordResetRequestSchema,
+  projectSchema,
+  refreshSchema,
+  registerSchema,
+  tripClassificationSchema,
+  tripCreateSchema,
+  tripListQuerySchema,
+  tripUpdateSchema,
+  validationBody,
+  vehicleSchema,
+  yearlyQuerySchema,
+} from './schemas';
+import { ApiError, fail, requireCaller } from './supabase.server';
+
+const json = (body: unknown, status = 200): Response =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const empty = (): Response => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+
+async function body<S extends z.ZodType>(request: Request, schema: S): Promise<z.infer<S>> {
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    throw fail(422, 'De aanvraag bevat geen geldige JSON.');
+  }
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) throw new ApiError(422, validationBody(parsed.error, 'body'));
+  return parsed.data;
+}
+
+function query<S extends z.ZodType>(url: URL, schema: S): z.infer<S> {
+  const parsed = schema.safeParse(Object.fromEntries(url.searchParams));
+  if (!parsed.success) throw new ApiError(422, validationBody(parsed.error, 'query'));
+  return parsed.data;
+}
+
+const COLLECTIONS = {
+  vehicles: { table: 'ritora_vehicles', schema: vehicleSchema },
+  customers: { table: 'ritora_customers', schema: customerSchema },
+  projects: { table: 'ritora_projects', schema: projectSchema },
+} as const;
+
+async function route(request: Request, method: string, parts: string[], url: URL): Promise<Response> {
+  const [area, second, third] = parts;
+  const at = (...expected: string[]): boolean => parts.length === expected.length && expected.every((part, index) => parts[index] === part);
+
+  if (area === 'auth') {
+    if (method === 'POST' && at('auth', 'register')) return json(await auth.register(await body(request, registerSchema)), 201);
+    if (method === 'POST' && at('auth', 'login')) return json(await auth.login(await body(request, loginSchema)));
+    if (method === 'POST' && at('auth', 'refresh')) return json(await auth.refresh((await body(request, refreshSchema)).refresh_token));
+    if (method === 'POST' && at('auth', 'logout')) {
+      await auth.logout((await body(request, refreshSchema)).refresh_token);
+      return empty();
+    }
+    if (method === 'POST' && at('auth', 'password-reset', 'request')) {
+      // No reset mail can be sent yet, so no token is ever issued. The answer is the same for every address.
+      await body(request, passwordResetRequestSchema);
+      return json({ message: 'Wachtwoord herstellen per e-mail is nog niet beschikbaar.' }, 202);
+    }
+    if (method === 'POST' && at('auth', 'password-reset', 'confirm')) {
+      await body(request, passwordResetConfirmSchema);
+      throw fail(400, 'Deze herstelcode is ongeldig of verlopen.');
+    }
+    if (method === 'GET' && at('auth', 'export')) return json(await auth.exportAccount(request));
+    if (method === 'POST' && at('auth', 'account', 'delete')) {
+      await auth.deleteAccount(request, (await body(request, deleteAccountSchema)).password);
+      return empty();
+    }
+    throw fail(404, 'Not Found');
+  }
+
+  if (area === 'vehicles' || area === 'customers' || area === 'projects') {
+    const { table, schema } = COLLECTIONS[area];
+    const caller = await requireCaller(request);
+    if (parts.length === 1) {
+      if (method === 'GET') {
+        const customerId = area === 'projects' ? url.searchParams.get('customer_id') : null;
+        return json(await records.listRows(caller, table, customerId ? { customer_id: customerId } : {}));
+      }
+      if (method === 'POST') return json(await records.createRow(caller, table, await body(request, schema)), 201);
+    }
+    if (parts.length === 2 && second) {
+      if (method === 'PUT') return json(await records.updateRow(caller, table, second, await body(request, schema)));
+      if (method === 'DELETE' && area === 'vehicles') {
+        await records.deleteVehicle(caller, second);
+        return empty();
+      }
+    }
+    throw fail(parts.length <= 2 ? 405 : 404, parts.length <= 2 ? 'Method Not Allowed' : 'Not Found');
+  }
+
+  if (area === 'trips') {
+    const caller = await requireCaller(request);
+    if (parts.length === 1) {
+      if (method === 'GET') return json(await records.listTrips(caller, query(url, tripListQuerySchema)));
+      if (method === 'POST') {
+        const result = await records.createTrip(caller, await body(request, tripCreateSchema));
+        return json(result.row, result.created ? 201 : 200);
+      }
+    }
+    if (parts.length === 2 && second) {
+      if (method === 'GET') return json(await records.getTrip(caller, second));
+      if (method === 'PUT') return json(await records.updateTrip(caller, second, await body(request, tripUpdateSchema)));
+    }
+    if (parts.length === 3 && second && third === 'classify' && method === 'POST') {
+      return json(await records.classifyTrip(caller, second, await body(request, tripClassificationSchema)));
+    }
+    throw fail(parts.length <= 2 ? 405 : 404, parts.length <= 2 ? 'Method Not Allowed' : 'Not Found');
+  }
+
+  if (area === 'reports' && method === 'GET') {
+    const caller = await requireCaller(request);
+    if (at('reports', 'monthly')) {
+      const { year, month } = query(url, monthlyQuerySchema);
+      return json(await records.mileageReport(caller, year, month));
+    }
+    if (at('reports', 'yearly')) return json(await records.mileageReport(caller, query(url, yearlyQuerySchema).year, null));
+  }
+
+  throw fail(404, 'Not Found');
+}
+
+/** The RITORA API as described in docs/ritora-openapi.json. Serves any address ending in /v1/<path>. */
+export async function handleRitoraApi(request: Request): Promise<Response> {
+  try {
+    const url = new URL(request.url);
+    const match = /\/v1(?:\/(.*))?$/.exec(url.pathname);
+    const parts = (match?.[1] ?? '')
+      .split('/')
+      .filter((part) => part !== '')
+      .map((part) => decodeURIComponent(part));
+    return await route(request, request.method.toUpperCase(), parts, url);
+  } catch (error) {
+    if (error instanceof ApiError) return json(error.body, error.status);
+    console.error('[ritora] api error', error);
+    return json({ detail: 'Interne serverfout.' }, 500);
+  }
+}

@@ -1,5 +1,5 @@
 import { deleteCookie, getCookie, setCookie } from '@tanstack/react-start/server';
-import { API_BASE_URL } from './config';
+import { API_BASE_URL, USES_BUILT_IN_API } from './config';
 import type { ApiCall, Connection } from './types';
 
 const ACCESS_COOKIE = 'ritora_access';
@@ -61,7 +61,8 @@ type CallOptions = {
 type RawResult = { status: number; body: unknown };
 
 async function rawRequest(path: string, options: CallOptions, token: string | null): Promise<RawResult> {
-  const url = new URL(API_BASE_URL + path);
+  // The built-in API is called in-process through the same handler outside callers reach over HTTP.
+  const url = new URL(USES_BUILT_IN_API ? `http://ritora.internal/api/v1${path}` : API_BASE_URL + path);
   if (options.query) {
     for (const [key, value] of Object.entries(options.query)) {
       if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, String(value));
@@ -71,14 +72,16 @@ async function rawRequest(path: string, options: CallOptions, token: string | nu
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   if (token) headers['authorization'] = `Bearer ${token}`;
 
-  const init: RequestInit = {
-    method: options.method ?? 'GET',
-    headers,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  };
+  const init: RequestInit = { method: options.method ?? 'GET', headers };
   if (options.body !== undefined) init.body = JSON.stringify(options.body);
 
-  const response = await fetch(url, init);
+  let response: Response;
+  if (USES_BUILT_IN_API) {
+    const { handleRitoraApi } = await import('./backend/router.server');
+    response = await handleRitoraApi(new Request(url, init));
+  } else {
+    response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  }
 
   const text = await response.text();
   let body: unknown = null;
@@ -184,8 +187,13 @@ export async function apiCall<T>(path: string, options: CallOptions = {}): Promi
   return { ok: false, status: result.status, code: codeFor(result.status), message: messageFor(result.status, result.body) };
 }
 
-/** Any HTTP answer proves the server is up; a network error means it is not. */
+/** A remote API is up when it gives any HTTP answer; the built-in one when its account service answers. */
 export async function checkConnection(): Promise<Connection> {
+  if (USES_BUILT_IN_API) {
+    const { backendReachable } = await import('./backend/supabase.server');
+    const reachable = await backendReachable();
+    return { reachable, base: API_BASE_URL, status: reachable ? 200 : 0 };
+  }
   const result = await safeRequest('/vehicles', { auth: false }, null);
   return { reachable: result.status !== 0, base: API_BASE_URL, status: result.status };
 }

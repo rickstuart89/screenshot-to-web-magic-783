@@ -91,7 +91,7 @@ function Landing() {
         </div>
 
         <p className="subtitle" style={{ marginTop: 30 }}>
-          De gegevens staan in de RITORA-API op <strong>{API_BASE_URL}</strong>. Deze website bewaart zelf geen ritten.
+          De website en de iPhone-app gebruiken dezelfde RITORA-API op <strong>{API_BASE_URL}</strong>, met dezelfde accounts en ritten.
         </p>
 
         <footer className="footer-line">

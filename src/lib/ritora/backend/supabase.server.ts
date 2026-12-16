@@ -1,0 +1,75 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+/** Thrown anywhere in the API to answer with a status and a `detail` body. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly body: unknown,
+  ) {
+    super(typeof body === 'string' ? body : 'API error');
+  }
+}
+
+export const fail = (status: number, detail: string): ApiError => new ApiError(status, { detail });
+
+function settings(): { url: string; key: string } {
+  const url = process.env['SUPABASE_URL'];
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  if (!url || !key) throw new Error('Backend configuration is missing.');
+  return { url, key };
+}
+
+function keyedFetch(key: string): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(init?.headers);
+    // Publishable keys are opaque, not JWTs: send them as apikey only.
+    if (headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
+    headers.set('apikey', key);
+    return fetch(input, { ...init, headers });
+  };
+}
+
+const noSession = { storage: undefined, persistSession: false, autoRefreshToken: false } as const;
+
+/** Client without a user: only for sign-in and token refresh. */
+export function anonClient(): SupabaseClient {
+  const { url, key } = settings();
+  return createClient(url, key, { auth: noSession, global: { fetch: keyedFetch(key) } });
+}
+
+export type Caller = { db: SupabaseClient; userId: string; email: string; fullName: string };
+
+/** Verify the bearer token and return a client that reads and writes as that user only. */
+export async function requireCaller(request: Request): Promise<Caller> {
+  const header = request.headers.get('authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token || token.split('.').length !== 3) throw fail(401, 'Niet ingelogd.');
+
+  const { url, key } = settings();
+  const db = createClient(url, key, {
+    auth: noSession,
+    global: { fetch: keyedFetch(key), headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data, error } = await db.auth.getClaims(token);
+  const claims = data?.claims;
+  if (error || !claims || typeof claims.sub !== 'string' || claims.sub === '') throw fail(401, 'Sessie is ongeldig of verlopen.');
+
+  const metadata = (claims['user_metadata'] ?? {}) as Record<string, unknown>;
+  return {
+    db,
+    userId: claims.sub,
+    email: typeof claims['email'] === 'string' ? claims['email'] : '',
+    fullName: typeof metadata['full_name'] === 'string' ? metadata['full_name'] : '',
+  };
+}
+
+/** True when the account service behind the API answers. */
+export async function backendReachable(): Promise<boolean> {
+  try {
+    const { url, key } = settings();
+    const response = await fetch(`${url}/auth/v1/health`, { headers: { apikey: key }, signal: AbortSignal.timeout(5000) });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

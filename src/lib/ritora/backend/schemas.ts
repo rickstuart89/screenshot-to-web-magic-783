@@ -1,0 +1,187 @@
+/**
+ * Request shapes of the RITORA API, taken field by field from docs/ritora-openapi.json.
+ * Pure and browser-safe so the rules can be tested without a database.
+ */
+import { z } from 'zod';
+
+const id = z.string().min(1).max(100);
+const refId = id.nullable().optional();
+const text = (max: number) => z.string().max(max);
+const amount = z.number().min(0).nullable().optional();
+const coordinate = z.number().nullable().optional();
+const moment = z.string().refine((value) => !Number.isNaN(Date.parse(value)), { message: 'Geen geldige datum en tijd.' });
+
+export const registerSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(320),
+  full_name: z.string().trim().min(1).max(200),
+  password: z.string().min(12).max(256),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(320),
+  password: z.string().min(1).max(256),
+});
+
+export const refreshSchema = z.object({ refresh_token: z.string().min(1).max(4000) });
+export const passwordResetRequestSchema = z.object({ email: z.string().trim().email().max(320) });
+export const passwordResetConfirmSchema = z.object({ token: z.string().min(1).max(4000), new_password: z.string().min(12).max(256) });
+export const deleteAccountSchema = z.object({ password: z.string().min(1).max(256) });
+
+export const vehicleSchema = z.object({
+  id,
+  manufacturer: text(200).optional(),
+  model_name: text(200).optional(),
+  registration_number: text(50).optional(),
+  vehicle_type: text(100).optional(),
+  fuel_type: text(100).optional(),
+  initial_odometer: amount,
+  current_odometer: amount,
+  bluetooth_identifier: text(200).nullable().optional(),
+  is_default: z.boolean().optional(),
+});
+
+export const customerSchema = z.object({
+  id,
+  name: z.string().min(1).max(200),
+  company_name: text(200).optional(),
+  address: text(1000).optional(),
+  contact_information: text(1000).optional(),
+  notes: text(5000).optional(),
+});
+
+export const projectSchema = z.object({
+  id,
+  name: z.string().min(1).max(200),
+  project_number: text(100).optional(),
+  customer_id: refId,
+  address: text(1000).optional(),
+});
+
+const gpsPoint = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  recorded_at: moment,
+  accuracy_meters: z.number().min(0),
+  speed_meters_per_second: z.number().min(0),
+});
+
+const auditEntries = z.array(z.record(z.string(), z.unknown())).max(2000).optional();
+
+const tripBase = {
+  id,
+  vehicle_id: id,
+  started_at: moment,
+  ended_at: moment.nullable().optional(),
+  origin_address: text(1000).optional(),
+  destination_address: text(1000).optional(),
+  start_latitude: coordinate,
+  start_longitude: coordinate,
+  start_accuracy_meters: coordinate,
+  end_latitude: coordinate,
+  end_longitude: coordinate,
+  end_accuracy_meters: coordinate,
+  gps_distance_kilometers: amount,
+  corrected_distance_kilometers: amount,
+  odometer_start: amount,
+  odometer_end: amount,
+  classification: z.enum(['pending', 'business', 'private', 'mixed']).optional(),
+  customer_id: refId,
+  project_id: refId,
+  business_purpose: text(2000).nullable().optional(),
+  business_distance_kilometers: amount,
+  private_distance_kilometers: amount,
+  detour_reason: text(2000).nullable().optional(),
+  detection_method: text(100).optional(),
+  route_points: z.array(gpsPoint).max(20000).optional(),
+  client_updated_at: moment.nullable().optional(),
+};
+
+export const tripCreateSchema = z.object({ ...tripBase, audit_entries: auditEntries });
+export const tripUpdateSchema = z.object({ ...tripBase, expected_version: z.number().int().min(1), audit_entries: auditEntries });
+
+export const tripClassificationSchema = z.object({
+  classification: z.enum(['business', 'private', 'mixed']),
+  expected_version: z.number().int().min(1),
+  customer_id: refId,
+  project_id: refId,
+  business_purpose: text(2000).nullable().optional(),
+  business_distance_kilometers: amount,
+  private_distance_kilometers: amount,
+  detour_reason: text(2000).nullable().optional(),
+});
+
+export const tripListQuerySchema = z.object({
+  vehicle_id: id.optional(),
+  classification: z.enum(['pending', 'business', 'private', 'mixed']).optional(),
+  started_after: moment.optional(),
+  started_before: moment.optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const monthlyQuerySchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2200),
+  month: z.coerce.number().int().min(1).max(12),
+});
+export const yearlyQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2200) });
+
+export type TripCreateInput = z.infer<typeof tripCreateSchema>;
+export type TripUpdateInput = z.infer<typeof tripUpdateSchema>;
+
+type Row = Record<string, unknown>;
+
+/** Drop keys the caller left out, so a write only touches what it actually sent. */
+export function provided(input: Row, skip: readonly string[] = []): Row {
+  const out: Row = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined && !skip.includes(key)) out[key] = value;
+  }
+  return out;
+}
+
+/** A new trip starts unclassified: it only becomes business when the caller says so. */
+export function tripInsertValues(input: TripCreateInput): Row {
+  return { classification: 'pending', ...provided(input, ['audit_entries']), audit_entries: input.audit_entries ?? [] };
+}
+
+/**
+ * History is only ever added to. A client may resend its whole list or only the
+ * new entries, so anything the server already holds is skipped, by `id` when
+ * the entry has one and by content otherwise.
+ */
+export function mergeAuditEntries(existing: unknown, incoming: readonly Row[] | undefined): Row[] {
+  const kept: Row[] = Array.isArray(existing) ? (existing as Row[]) : [];
+  if (!incoming || incoming.length === 0) return kept;
+  const keyOf = (entry: Row): string => (typeof entry['id'] === 'string' ? `id:${entry['id']}` : `json:${JSON.stringify(entry)}`);
+  const seen = new Set(kept.map(keyOf));
+  const merged = [...kept];
+  for (const entry of incoming) {
+    const key = keyOf(entry);
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(entry);
+    }
+  }
+  return merged;
+}
+
+export function versionConflictBody(serverVersion: number) {
+  return {
+    detail: {
+      code: 'version_conflict' as const,
+      server_version: serverVersion,
+      message: 'Deze rit is intussen elders gewijzigd. Haal de nieuwste versie op; er is niets overschreven.',
+    },
+  };
+}
+
+/** Validation problems in the same list form the contract describes for 422. */
+export function validationBody(error: z.ZodError, where: 'body' | 'query') {
+  return {
+    detail: error.issues.map((issue) => ({
+      loc: [where, ...issue.path.map((part) => (typeof part === 'number' ? part : String(part)))],
+      msg: issue.message,
+      type: issue.code,
+    })),
+  };
+}

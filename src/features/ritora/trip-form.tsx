@@ -168,7 +168,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
         </label>
         <label className="form-field full">
           Zakelijk doel
-          <input name="business_purpose" defaultValue={trip?.business_purpose ?? ''} placeholder="Bijvoorbeeld klantagezoek in Utrecht" />
+          <input name="business_purpose" defaultValue={trip?.business_purpose ?? ''} placeholder="Bijvoorbeeld klantbezoek in Utrecht" />
         </label>
         {classification === 'mixed' && (
           <>

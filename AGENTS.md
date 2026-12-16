@@ -30,15 +30,19 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- The website is a thin client for the separate RITORA REST API and keeps no RITORA data of its own; do not add a second database or store trips, vehicles or accounts in Lovable Cloud.
-- Every API call goes through a server function that proxies to the API base address; access and refresh tokens live only in httpOnly cookies and never reach browser code.
-- Keep contract helpers and formatting in browser-safe modules under src/lib/ritora, data access in src/features/ritora/api.functions.ts, and presentation in src/features/ritora.
+- The RITORA REST API is built into this project and served at /api/public/v1 (alias /api/v1) by one handler in src/lib/ritora/backend; docs/ritora-openapi.json is the leading contract because the iPhone app uses the same endpoints.
+- The website has no data path of its own: its server functions call that same API handler in-process, so web and app share one set of rules; access and refresh tokens live only in httpOnly cookies and never reach browser code.
+- RITORA data lives in the ritora_* tables of Lovable Cloud, scoped per user by row-level security; accounts are Cloud accounts created and signed in through the API endpoints only. The older tables without the ritora_ prefix are retired and must not be used.
+- Keep request schemas and pure rules in src/lib/ritora/backend/schemas.ts (browser-safe, tested), database and account access in *.server.ts files beside it, contract helpers and formatting in src/lib/ritora, website data access in src/features/ritora/api.functions.ts, and presentation in src/features/ritora.
+- Do not add endpoints or response fields that are not in the contract without the user asking; note gaps in docs/ritora-backend.md instead.
 - Show the live API connection state on every page, and never present unavailable or invented data as if it came from the API.
 
 ## RITORA API
-- The API base address comes from VITE_RITORA_API_BASE_URL, so the same build can point at another server.
-- Writes carry the client trip UUID and the expected version; a version conflict is shown to the user and never silently overwritten.
+- Setting VITE_RITORA_API_BASE_URL points the website at an external server with the same contract; left empty, the built-in API is used.
+- Writes carry the client trip id and the expected version; the version test is part of the database update itself, and a conflict is answered with 409 and shown to the user, never silently overwritten.
+- Record ids come from the client and are stored as text, unique per user, so ids from the iPhone app keep their exact form.
+- An update only changes the fields the caller sent, and audit entries are only ever added to.
 - GPS distance, corrected distance and odometer readings stay separate fields, and a trip only becomes business when the user says so.
 
 ## Email
-- Export emails are parked until the sender domain can be verified; do not promise an email in the interface while sending is unavailable.
+- Export emails and password-reset emails are parked until the sender domain can be verified; do not promise an email in the interface or the API while sending is unavailable.
