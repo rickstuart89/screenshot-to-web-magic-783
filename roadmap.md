@@ -1,6 +1,7 @@
 # RITORA
 
 ## Nu
+- [ ] Besluit: waar draait de RITORA-API? Opties in `docs/ritora-backend.md` — (1) API in Lovable bouwen, (2) FastAPI extern hosten, (3) eigen server. Wacht op de gebruiker.
 - [x] Besluit gebruiker 2026-12-16: oude Cloud-opslag (accounts, ritten, voertuigen, koppelingen, ingebouwde /v1-API) wordt helemaal verwijderd.
 - [x] Besluit gebruiker 2026-12-16: werkuren, bedrijfsleden en auto koppelen komen later in de API; pagina's gaan nu weg.
 - [x] Webdashboard omgebouwd naar de RITORA REST API via een server-side proxy (tokens in httpOnly cookies).

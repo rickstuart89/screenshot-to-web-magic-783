@@ -46,3 +46,12 @@ De website is een dunne client voor de losse RITORA REST API. Ze bewaart zelf ge
 - Accountverificatie bestaat niet; de website belooft die dan ook niet.
 - Werkuren, bedrijfsleden en rollen, auto koppelen.
 - `GET /auth/me`.
+
+## Waar de API draait (open besluit, 2026-12-16)
+`api.manandcam.nl` is nog niet in gebruik: de naam heeft geen eigen DNS-regel en de FastAPI-code staat niet in dit project. Drie routes, in volgorde van voorkeur:
+
+1. **API in Lovable bouwen.** De 19 adressen uit `docs/ritora-openapi.json` worden server routes onder `src/routes/api/public/v1`, gegevens in de database die bij dit project hoort. Geen extra kosten, geen DNS-werk, één plek om bij te houden. De iPhone-app praat tegen dezelfde adressen. Nadeel: de opslag zit vast aan Lovable.
+2. **FastAPI extern hosten** (Railway, Render, Fly.io). Code uploaden, https komt automatisch, één CNAME-record `api` bij Mijndomein naar het adres van die dienst. ± €5-7 per maand.
+3. **Eigen server** (Hetzner of vergelijkbaar). ± €4 per maand, maar beveiliging, updates en backups zijn dan eigen werk.
+
+Route 1 keert de eerdere afspraak "geen RITORA-data in Lovable Cloud" om; pas die nota om zodra de keuze is gemaakt.
