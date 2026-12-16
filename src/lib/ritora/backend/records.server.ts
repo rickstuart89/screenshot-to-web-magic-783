@@ -25,7 +25,11 @@ function publicRow(row: Row): Row {
 }
 
 function check<T>(result: { data: T; error: { message: string } | null }, what: string): T {
-  if (result.error) throw new Error(`${what}: ${result.error.message}`);
+  if (result.error) {
+    // The database refuses writes for an account that is being removed; its token may still be valid for a while.
+    if (result.error.message.includes('account is deleted')) throw fail(401, 'Dit account bestaat niet meer.');
+    throw new Error(`${what}: ${result.error.message}`);
+  }
   return result.data;
 }
 
