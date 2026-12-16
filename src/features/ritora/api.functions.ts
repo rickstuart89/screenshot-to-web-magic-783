@@ -31,8 +31,8 @@ const registerCredentials = z.object({
 
 export const tripInputSchema = z
   .object({
-    id: z.string().uuid().optional(),
-    vehicle_id: z.string().uuid(),
+    id: z.string().min(1).max(100).optional(),
+    vehicle_id: z.string().min(1).max(100),
     started_at: z.string().min(1),
     ended_at: z.string().min(1).nullable().optional(),
     origin_address: z.string().trim().max(500).default(''),
@@ -42,8 +42,8 @@ export const tripInputSchema = z
     odometer_start: z.number().nonnegative().nullable().optional(),
     odometer_end: z.number().nonnegative().nullable().optional(),
     classification: z.enum(['pending', 'business', 'private', 'mixed']).default('pending'),
-    customer_id: z.string().uuid().nullable().optional(),
-    project_id: z.string().uuid().nullable().optional(),
+    customer_id: z.string().min(1).max(100).nullable().optional(),
+    project_id: z.string().min(1).max(100).nullable().optional(),
     business_purpose: z.string().trim().max(500).nullable().optional(),
     business_distance_kilometers: z.number().nonnegative().nullable().optional(),
     private_distance_kilometers: z.number().nonnegative().nullable().optional(),
@@ -65,7 +65,7 @@ export const tripInputSchema = z
 
 export const vehicleInputSchema = z
   .object({
-    id: z.string().uuid().optional(),
+    id: z.string().min(1).max(100).optional(),
     manufacturer: z.string().trim().max(100).default(''),
     model_name: z.string().trim().max(100).default(''),
     registration_number: z.string().trim().max(20).default(''),
@@ -81,7 +81,7 @@ export const vehicleInputSchema = z
   });
 
 export const customerInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).max(100).optional(),
   name: z.string().trim().min(1, 'Geef de klant een naam.').max(200),
   company_name: z.string().trim().max(200).default(''),
   address: z.string().trim().max(500).default(''),
@@ -90,10 +90,10 @@ export const customerInputSchema = z.object({
 });
 
 export const projectInputSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: z.string().min(1).max(100).optional(),
   name: z.string().trim().min(1, 'Geef het project een naam.').max(200),
   project_number: z.string().trim().max(60).default(''),
-  customer_id: z.string().uuid().nullable().optional(),
+  customer_id: z.string().min(1).max(100).nullable().optional(),
   address: z.string().trim().max(500).default(''),
 });
 
@@ -205,8 +205,8 @@ export const tripsFn = createServerFn({ method: 'GET' })
   });
 
 export const tripFn = createServerFn({ method: 'GET' })
-  .inputValidator(z.object({ id: z.string().uuid() }))
-  .handler(async ({ data }) => asObject<Trip>(await unwrap(await apiCall<JsonValue>(`/trips/${data.id}`))));
+  .inputValidator(z.object({ id: z.string().min(1).max(100) }))
+  .handler(async ({ data }) => asObject<Trip>(await unwrap(await apiCall<JsonValue>(`/trips/${encodeURIComponent(data.id)}`))));
 
 export const monthlyFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12) }))
@@ -226,7 +226,7 @@ export const saveTripFn = createServerFn({ method: 'POST' })
       if (expected_version === undefined) {
         return { ok: false, status: 422, code: 'invalid', message: 'De versie van deze rit ontbreekt. Vernieuw de pagina en probeer opnieuw.' };
       }
-      return apiCall<Trip>(`/trips/${id}`, { method: 'PUT', body: { ...values, id, expected_version } });
+      return apiCall<Trip>(`/trips/${encodeURIComponent(id)}`, { method: 'PUT', body: { ...values, id, expected_version } });
     }
     return apiCall<Trip>('/trips', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
@@ -235,11 +235,11 @@ export const saveTripFn = createServerFn({ method: 'POST' })
 export const classifyTripFn = createServerFn({ method: 'POST' })
   .inputValidator(
     z.object({
-      id: z.string().uuid(),
+      id: z.string().min(1).max(100),
       classification: z.enum(['business', 'private', 'mixed']),
       expected_version: z.number().int().positive(),
-      customer_id: z.string().uuid().nullable().optional(),
-      project_id: z.string().uuid().nullable().optional(),
+      customer_id: z.string().min(1).max(100).nullable().optional(),
+      project_id: z.string().min(1).max(100).nullable().optional(),
       business_purpose: z.string().trim().max(500).nullable().optional(),
       business_distance_kilometers: z.number().nonnegative().nullable().optional(),
       private_distance_kilometers: z.number().nonnegative().nullable().optional(),
@@ -248,26 +248,26 @@ export const classifyTripFn = createServerFn({ method: 'POST' })
   )
   .handler(async ({ data }): Promise<ApiCall<Trip>> => {
     const { id, ...body } = data;
-    return apiCall<Trip>(`/trips/${id}/classify`, { method: 'POST', body });
+    return apiCall<Trip>(`/trips/${encodeURIComponent(id)}/classify`, { method: 'POST', body });
   });
 
 export const saveVehicleFn = createServerFn({ method: 'POST' })
   .inputValidator(vehicleInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Vehicle>> => {
     const { id, ...values } = data;
-    if (id) return apiCall<Vehicle>(`/vehicles/${id}`, { method: 'PUT', body: { ...values, id } });
+    if (id) return apiCall<Vehicle>(`/vehicles/${encodeURIComponent(id)}`, { method: 'PUT', body: { ...values, id } });
     return apiCall<Vehicle>('/vehicles', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
 export const deleteVehicleFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ id: z.string().uuid() }))
-  .handler(async ({ data }): Promise<ApiCall<JsonValue>> => apiCall<JsonValue>(`/vehicles/${data.id}`, { method: 'DELETE' }));
+  .inputValidator(z.object({ id: z.string().min(1).max(100) }))
+  .handler(async ({ data }): Promise<ApiCall<JsonValue>> => apiCall<JsonValue>(`/vehicles/${encodeURIComponent(data.id)}`, { method: 'DELETE' }));
 
 export const saveCustomerFn = createServerFn({ method: 'POST' })
   .inputValidator(customerInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Customer>> => {
     const { id, ...values } = data;
-    if (id) return apiCall<Customer>(`/customers/${id}`, { method: 'PUT', body: { ...values, id } });
+    if (id) return apiCall<Customer>(`/customers/${encodeURIComponent(id)}`, { method: 'PUT', body: { ...values, id } });
     return apiCall<Customer>('/customers', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
@@ -275,7 +275,7 @@ export const saveProjectFn = createServerFn({ method: 'POST' })
   .inputValidator(projectInputSchema)
   .handler(async ({ data }): Promise<ApiCall<Project>> => {
     const { id, ...values } = data;
-    if (id) return apiCall<Project>(`/projects/${id}`, { method: 'PUT', body: { ...values, id } });
+    if (id) return apiCall<Project>(`/projects/${encodeURIComponent(id)}`, { method: 'PUT', body: { ...values, id } });
     return apiCall<Project>('/projects', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 

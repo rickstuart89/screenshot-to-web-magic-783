@@ -50,6 +50,13 @@
       "when": 1797451068672,
       "tag": "0006_ritora_api_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797451537716,
+      "tag": "0007_ritora_trip_version_and_deletion_guards",
+      "breakpoints": true
     }
   ]
 }

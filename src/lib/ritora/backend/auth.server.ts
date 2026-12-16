@@ -61,10 +61,20 @@ export async function deleteAccount(request: Request, password: string): Promise
   const check = await anonClient().auth.signInWithPassword({ email: caller.email, password });
   if (check.error || !check.data.user || check.data.user.id !== caller.userId) throw fail(401, 'Het wachtwoord is niet correct.');
 
-  for (const table of ['ritora_trips', 'ritora_projects', 'ritora_customers', 'ritora_vehicles']) {
-    const { error } = await caller.db.from(table).delete().eq('user_id', caller.userId);
-    if (error) throw new Error(`delete ${table}: ${error.message}`);
-  }
+  // From here on nothing can be stored for this account any more, so a sync that is
+  // still running cannot leave records behind.
+  const marked = await supabaseAdmin.from('ritora_deleted_accounts').upsert({ user_id: caller.userId }, { onConflict: 'user_id' });
+  if (marked.error) throw new Error(`mark account deleted: ${marked.error.message}`);
+
+  await removeRecords(caller.userId);
   const { error } = await supabaseAdmin.auth.admin.deleteUser(caller.userId);
   if (error) throw new Error(`delete user: ${error.message}`);
+  await removeRecords(caller.userId);
+}
+
+async function removeRecords(userId: string): Promise<void> {
+  for (const table of ['ritora_trips', 'ritora_projects', 'ritora_customers', 'ritora_vehicles'] as const) {
+    const { error } = await supabaseAdmin.from(table).delete().eq('user_id', userId);
+    if (error) throw new Error(`delete ${table}: ${error.message}`);
+  }
 }

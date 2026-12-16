@@ -348,6 +348,22 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_deleted_accounts: {
+        Row: {
+          deleted_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string
+          user_id: string
+        }
+        Update: {
+          deleted_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ritora_projects: {
         Row: {
           address: string

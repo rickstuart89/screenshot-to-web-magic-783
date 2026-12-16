@@ -45,6 +45,8 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - Een rit vraagt om een bestaand voertuig (anders 404). Klant en project worden niet gecontroleerd.
 - Een voertuig met ritten kan niet worden verwijderd (409 met uitleg).
 - Er is hooguit één standaardvoertuig.
+- De database zelf bewaakt het versienummer van een rit: een nieuwe rit begint op 1 en elke wijziging moet precies één versie verder gaan.
+- Bij account verwijderen wordt het account eerst geblokkeerd voor opslaan, daarna gaan de gegevens en het account weg; een synchronisatie die nog loopt kan dus niets achterlaten.
 - Rapporten: periodegrenzen in Nederlandse tijd; afstand = correctie, anders GPS; zakelijk = zakelijke ritten plus het zakelijke deel van gemengde ritten; privé idem; `missing_data_count` telt ritten zonder eindtijd of zonder afstand.
 - Wachtwoord herstellen: `request` antwoordt altijd 202 met de melding dat herstellen per e-mail nog niet beschikbaar is; `confirm` geeft 400, want er worden geen herstelcodes uitgegeven zolang e-mail niet werkt.
 - Een toegangstoken blijft geldig tot hij verloopt (1 uur), ook na uitloggen; de verversingstoken is na uitloggen direct ongeldig.
