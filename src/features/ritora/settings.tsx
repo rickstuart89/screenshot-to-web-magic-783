@@ -5,6 +5,7 @@ import { Download, LogOut, Trash2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { deleteAccountFn, exportAccountFn } from './api.functions';
 import { PageHeading } from './shell';
+import { IphoneSettings } from './iphone-settings';
 
 export function SettingsPage({ email }: { email: string }) {
   const navigate = useNavigate();
@@ -68,6 +69,8 @@ export function SettingsPage({ email }: { email: string }) {
           {notice}
         </div>
       )}
+
+      <IphoneSettings />
 
       <section className="panel">
         <div className="panel-header">

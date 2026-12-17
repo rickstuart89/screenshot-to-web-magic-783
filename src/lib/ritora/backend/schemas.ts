@@ -125,6 +125,12 @@ export const monthlyQuerySchema = z.object({
 });
 export const yearlyQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2200) });
 
+export const iphoneConfirmSchema = z.object({
+  code: z.string().trim().transform((value) => value.replace(/[\s-]/g, '').toUpperCase()).pipe(z.string().regex(/^[A-F0-9]{12}$/, 'Vul de volledige koppelcode in.')),
+  device_id: z.string().trim().min(1).max(100),
+  device_name: z.string().trim().min(1).max(100),
+});
+
 export type TripCreateInput = z.infer<typeof tripCreateSchema>;
 export type TripUpdateInput = z.infer<typeof tripUpdateSchema>;
 

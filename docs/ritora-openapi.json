@@ -2,16 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RITORA API",
-    "version": "1.0.0",
-    "description": "Contract afgeleid van RitoraBackend/app/auth.py, resources.py en schemas.py. De server is nog niet uitgerold; dit document beschrijft de huidige implementatie."
+    "version": "1.1.0",
+    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
   },
   "servers": [
     {
-      "url": "https://api.manandcam.nl",
-      "description": "Geplande host; nog niet uitgerold."
+      "url": "https://screenshot-to-web-magic-783.lovable.app",
+      "description": "Publieke host; deze API-versie vereist opnieuw publiceren."
     }
   ],
   "tags": [
+    { "name": "devices" },
     {
       "name": "authentication"
     },
@@ -25,6 +26,135 @@
     }
   ],
   "paths": {
+    "/api/v1/devices/iphone": {
+      "get": {
+        "summary": "Lees de bevestigde iPhone-koppeling",
+        "tags": [
+          "devices"
+        ],
+        "responses": {
+          "200": {
+            "description": "Toestelstatus; linked is false zolang geen code is bevestigd.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IphoneLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen."
+          },
+          "422": {
+            "description": "Ongeldige invoer."
+          },
+          "500": {
+            "description": "API niet beschikbaar."
+          }
+        }
+      },
+      "delete": {
+        "summary": "Verwijder de iPhone-koppeling en openstaande code",
+        "tags": [
+          "devices"
+        ],
+        "responses": {
+          "204": {
+            "description": "Ontkoppeld; geen antwoordbody."
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen."
+          },
+          "422": {
+            "description": "Ongeldige invoer."
+          },
+          "500": {
+            "description": "API niet beschikbaar."
+          }
+        }
+      }
+    },
+    "/api/v1/devices/iphone/pairing": {
+      "post": {
+        "summary": "Maak een eenmalige iPhone-koppelcode",
+        "description": "Geldig gedurende 10 minuten, alleen te bevestigen door hetzelfde ingelogde account. Een nieuwe code vervangt de vorige maar behoudt een bestaande koppeling. Geen requestbody.",
+        "tags": [
+          "devices"
+        ],
+        "responses": {
+          "201": {
+            "description": "Nieuwe code en vervaltijd.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IphonePairingCode"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen."
+          },
+          "422": {
+            "description": "Ongeldige invoer."
+          },
+          "500": {
+            "description": "API niet beschikbaar."
+          }
+        }
+      }
+    },
+    "/api/v1/devices/iphone/confirm": {
+      "post": {
+        "summary": "Bevestig de code vanuit de iPhone-app",
+        "description": "Geen inlogendpoint. De iPhone moet vooraf ingelogd zijn met hetzelfde account. Bevestiging verbruikt de code atomair.",
+        "tags": [
+          "devices"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IphoneConfirm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "iPhone gekoppeld.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IphoneLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Code ongeldig, verlopen, al gebruikt of van een ander account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen."
+          },
+          "422": {
+            "description": "Ongeldige invoer."
+          },
+          "500": {
+            "description": "API niet beschikbaar."
+          }
+        }
+      }
+    },
     "/api/v1/auth/register": {
       "post": {
         "summary": "Registreer een RITORA-account",
@@ -1710,6 +1840,80 @@
       }
     },
     "schemas": {
+      "IphoneLink": {
+        "type": "object",
+        "required": [
+          "linked",
+          "device_id",
+          "device_name",
+          "paired_at"
+        ],
+        "properties": {
+          "linked": {
+            "type": "boolean"
+          },
+          "device_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paired_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "IphonePairingCode": {
+        "type": "object",
+        "required": [
+          "code",
+          "expires_at"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-F0-9]{12}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "IphoneConfirm": {
+        "type": "object",
+        "required": [
+          "code",
+          "device_id",
+          "device_name"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "12 hextekens; spaties en koppeltekens zijn toegestaan en worden verwijderd."
+          },
+          "device_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "device_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
       "RegisterRequest": {
         "type": "object",
         "required": [

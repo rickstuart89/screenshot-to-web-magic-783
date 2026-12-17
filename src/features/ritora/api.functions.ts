@@ -14,6 +14,21 @@ import type {
   TripList,
   Vehicle,
 } from '@/lib/ritora/types';
+import type { IphoneLink, IphonePairingCode } from '@/lib/ritora/iphone';
+
+export const iphoneFn = createServerFn({ method: 'GET' }).handler(async (): Promise<IphoneLink> => {
+  const result = await apiCall<IphoneLink>('/devices/iphone');
+  if (!result.ok) throw new Error(result.message);
+  return result.data;
+});
+
+export const createIphoneCodeFn = createServerFn({ method: 'POST' }).handler(async () =>
+  apiCall<IphonePairingCode>('/devices/iphone/pairing', { method: 'POST' }),
+);
+
+export const unlinkIphoneFn = createServerFn({ method: 'POST' }).handler(async () =>
+  apiCall<JsonValue>('/devices/iphone', { method: 'DELETE' }),
+);
 
 export type AuthResult = { ok: true; email: string; signedIn: boolean } | { ok: false; message: string };
 

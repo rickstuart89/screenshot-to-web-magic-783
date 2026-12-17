@@ -1,6 +1,9 @@
 # RITORA
 
 ## Nu
+- [x] iPhone-koppeling via een eenmalige code toevoegen en testen (website en API).
+- [x] Briefing voor de Xcode-AI leveren met endpoints, foutafhandeling en acceptatietests.
+- [ ] iPhone-app aanpassen — wacht op uitvoering van de briefing in Xcode; broncode staat niet in dit project.
 - [x] Besluit gebruiker 2026-12-16: de RITORA-API wordt in dit project gebouwd.
 - [x] API gebouwd volgens `docs/ritora-openapi.json` op `/api/public/v1`, met eigen opslag per gebruiker; doorlopen met een testaccount en in de website.
 - [ ] Publiceren zodat de iPhone-app de API kan bereiken — alleen op aparte opdracht van de gebruiker.

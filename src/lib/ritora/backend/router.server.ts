@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import * as auth from './auth.server';
 import * as records from './records.server';
+import * as iphone from './iphone.server';
+import { iphoneConfirmSchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
@@ -52,6 +54,18 @@ const COLLECTIONS = {
 async function route(request: Request, method: string, parts: string[], url: URL): Promise<Response> {
   const [area, second, third] = parts;
   const at = (...expected: string[]): boolean => parts.length === expected.length && expected.every((part, index) => parts[index] === part);
+
+  if (area === 'devices') {
+    const caller = await requireCaller(request);
+    if (at('devices', 'iphone') && method === 'GET') return json(await iphone.getIphone(caller));
+    if (at('devices', 'iphone') && method === 'DELETE') {
+      await iphone.unlinkIphone(caller);
+      return empty();
+    }
+    if (at('devices', 'iphone', 'pairing') && method === 'POST') return json(await iphone.createIphoneCode(caller), 201);
+    if (at('devices', 'iphone', 'confirm') && method === 'POST') return json(await iphone.confirmIphone(caller, await body(request, iphoneConfirmSchema)));
+    throw fail(404, 'Not Found');
+  }
 
   if (area === 'auth') {
     if (method === 'POST' && at('auth', 'register')) return json(await auth.register(await body(request, registerSchema)), 201);

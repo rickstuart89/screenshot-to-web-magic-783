@@ -3,7 +3,7 @@
 De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website en de iPhone-app gebruiken dezelfde API en dezelfde accounts.
 
 ## Leidend contract
-`docs/ritora-openapi.json` is de kopie van het contract dat de backend levert (OpenAPI 3.1.0, 19 endpoints). Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
+`docs/ritora-openapi.json` is het gedeelde contract (OpenAPI 3.1.0, contractversie 1.1.0). Op 2026-12-17 zijn vier iPhone-acties toegevoegd op verzoek van de gebruiker. Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
 
 ## Onderdelen
 - API: `src/lib/ritora/backend/` — `router.server.ts` (adressen), `auth.server.ts` (accounts), `records.server.ts` (voertuigen, klanten, projecten, ritten, rapporten), `schemas.ts` (invoerregels, getest).
@@ -36,6 +36,15 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 ## Botsingen
 - Een schrijfpoging draagt `expected_version` mee. Geeft de API 409, dan ziet de gebruiker dat de rit elders is gewijzigd en wordt er niets overschreven.
 
+## iPhone-koppeling (2026-12-17)
+- Instellingen toont de bevestigde toestelnaam en koppeldatum, of eerlijk dat de status niet kon worden opgehaald.
+- `GET /devices/iphone`, `POST /devices/iphone/pairing`, `POST /devices/iphone/confirm` en `DELETE /devices/iphone` vereisen de bestaande bearer-sessie; website en telefoon moeten hetzelfde account gebruiken.
+- Een code heeft 12 hextekens, is tien minuten geldig en wordt slechts eenmaal geaccepteerd. Opslag bevat alleen de hash. Een nieuwe code vervangt de oude zonder een bestaande koppeling weg te halen.
+- De bevestiging wordt atomair afgedwongen in de opslag. Rechtstreeks schrijven naar de koppeling is niet toegestaan voor ingelogde gebruikers; lezen is alleen mogelijk voor de eigenaar, zonder codehash.
+- Er is één iPhone per account; een nieuwe bevestiging vervangt de eerdere. Dit is geen live online-status, Bluetooth-koppeling of toestemming voor tracking. Ontkoppelen verwijdert ook een openstaande code. Account verwijderen ruimt de koppeling op.
+- Website getest op desktop en mobiel, met nagebootste iPhone-aanroepen: bevestigen, afscherming tussen accounts, ongeldige/verlopen/hergebruikte code, nieuwe code, ontkoppelen, herladen en accountverwijdering. Testaccounts opgeruimd.
+- `docs/ritora-xcode-briefing.md` bevat de opdracht voor de iPhone-app. De iOS-broncode is hier niet aanwezig; echte iPhone-test wacht op uitvoering in Xcode en opnieuw publiceren van deze API-versie.
+
 ## Keuzes waar het contract niets over zegt
 - `POST` op voertuigen, klanten en projecten met een bestaand id werkt dat record bij, zodat een herhaalde synchronisatie geen fout geeft.
 - `POST /trips` met een bestaand id geeft de opgeslagen rit ongewijzigd terug met 200; een nieuwe rit geeft 201.
@@ -54,7 +63,7 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 ## Status
 - 2026-12-16: de API is in dit project gebouwd en doorlopen met een testaccount: registreren, inloggen, vernieuwen, voertuigen, klanten, projecten, ritten, versiebotsing (409, niets overschreven), classificeren, rapporten, export, afscherming tussen twee accounts, uitloggen en account verwijderen. Daarna dezelfde flow in de website.
 - Adres voor de iPhone-app na publiceren: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` (vast alternatief: `https://project--43192cba-9ebf-42fa-b185-8d8256625ee1.lovable.app/api/public/v1`).
-- Nog niet gepubliceerd: tot dan bestaat de API alleen in de preview.
+- Deze wijzigingen zijn in de preview gecontroleerd. Het publieke adres levert pas deze nieuwe API-versie na opnieuw publiceren; de huidige publieke versie is deze ronde niet getest.
 
 ## Ontbreekt in het contract
 - Verwijderen van ritten, klanten en projecten; alleen voertuigen hebben een DELETE.

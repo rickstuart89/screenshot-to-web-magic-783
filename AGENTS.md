@@ -43,6 +43,7 @@ use the editor.
 - Record ids come from the client and are stored as text, unique per user, so ids from the iPhone app keep their exact form.
 - An update only changes the fields the caller sent, and audit entries are only ever added to.
 - GPS distance, corrected distance and odometer readings stay separate fields, and a trip only becomes business when the user says so.
+- iPhone confirmation and code consumption are atomic caller-scoped database functions; authenticated clients cannot write link rows directly, so the one-time-code rule holds outside the web API too.
 
 ## Email
 - Export emails and password-reset emails are parked until the sender domain can be verified; do not promise an email in the interface or the API while sending is unavailable.

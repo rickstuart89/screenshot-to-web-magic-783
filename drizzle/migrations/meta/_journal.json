@@ -57,6 +57,20 @@
       "when": 1797451537716,
       "tag": "0007_ritora_trip_version_and_deletion_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797495652575,
+      "tag": "0008_ritora_iphone_pairing",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797495823955,
+      "tag": "0009_ritora_iphone_confirmation_guards",
+      "breakpoints": true
     }
   ]
 }

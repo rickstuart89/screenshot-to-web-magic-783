@@ -364,6 +364,34 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_iphone_links: {
+        Row: {
+          code_expires_at: string | null
+          code_hash: string | null
+          device_id: string | null
+          device_name: string | null
+          paired_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_expires_at?: string | null
+          code_hash?: string | null
+          device_id?: string | null
+          device_name?: string | null
+          paired_at?: string | null
+          user_id: string
+        }
+        Update: {
+          code_expires_at?: string | null
+          code_hash?: string | null
+          device_id?: string | null
+          device_name?: string | null
+          paired_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ritora_projects: {
         Row: {
           address: string
@@ -1000,6 +1028,18 @@ export type Database = {
       }
       create_tenant: { Args: { p_name: string }; Returns: string }
       default_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      ritora_confirm_iphone: {
+        Args: {
+          p_code_hash: string
+          p_device_id: string
+          p_device_name: string
+        }
+        Returns: Json
+      }
+      ritora_issue_iphone_code: {
+        Args: { p_code_hash: string }
+        Returns: string
+      }
       ritora_mileage_report: {
         Args: { p_month?: number; p_year: number }
         Returns: {
@@ -1010,6 +1050,10 @@ export type Database = {
           total_kilometers: number
           trip_count: number
         }[]
+      }
+      ritora_unlink_iphone: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       user_owned_tenant_ids: {
         Args: Record<PropertyKey, never>
