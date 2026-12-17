@@ -8,7 +8,7 @@ export const Route = createFileRoute('/_authenticated/instellingen')({
   head: () => ({
     meta: [
       { title: 'Instellingen · RITORA' },
-      { name: 'description', content: 'Je iPhone koppelen, je gegevens exporteren en je account beheren.' },
+      { name: 'description', content: 'Je iPhone koppelen, API-gegevens voor koppelingen, je gegevens exporteren en je account beheren.' },
       { property: 'og:title', content: 'Instellingen · RITORA' },
       { property: 'og:description', content: 'Je iPhone-koppeling, je account en je gegevens.' },
       { property: 'og:type', content: 'website' },

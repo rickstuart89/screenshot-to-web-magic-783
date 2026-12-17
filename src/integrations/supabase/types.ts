@@ -364,6 +364,40 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_integration_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ritora_iphone_links: {
         Row: {
           code_expires_at: string | null
@@ -1036,6 +1070,10 @@ export type Database = {
         }
         Returns: Json
       }
+      ritora_create_integration_key: {
+        Args: { p_key_hash: string; p_key_prefix: string; p_name: string }
+        Returns: Json
+      }
       ritora_issue_iphone_code: {
         Args: { p_code_hash: string }
         Returns: string
@@ -1050,6 +1088,21 @@ export type Database = {
           total_kilometers: number
           trip_count: number
         }[]
+      }
+      ritora_mileage_report_for: {
+        Args: { p_month?: number; p_user: string; p_year: number }
+        Returns: {
+          business_kilometers: number
+          missing_data_count: number
+          pending_count: number
+          private_kilometers: number
+          total_kilometers: number
+          trip_count: number
+        }[]
+      }
+      ritora_revoke_integration_key: {
+        Args: { p_id: string }
+        Returns: boolean
       }
       ritora_unlink_iphone: {
         Args: Record<PropertyKey, never>

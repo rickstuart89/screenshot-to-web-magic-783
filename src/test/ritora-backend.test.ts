@@ -64,3 +64,15 @@ describe('RITORA API rules', () => {
     }
   });
 });
+
+describe('integration keys', () => {
+  it('are read-only: only GET on trips, vehicles, customers, projects and reports', async () => {
+    const { integrationKeyAllows, isIntegrationKey, INTEGRATION_KEY_PATTERN } = await import('@/lib/ritora/backend/schemas');
+    for (const area of ['trips', 'vehicles', 'customers', 'projects', 'reports']) expect(integrationKeyAllows('GET', area)).toBe(true);
+    for (const method of ['POST', 'PUT', 'DELETE']) expect(integrationKeyAllows(method, 'trips')).toBe(false);
+    for (const area of ['auth', 'devices', 'integrations', undefined]) expect(integrationKeyAllows('GET', area)).toBe(false);
+    expect(isIntegrationKey('rit_' + 'a'.repeat(40))).toBe(true);
+    expect(isIntegrationKey('eyJhbGciOi.payload.signature')).toBe(false);
+    expect(INTEGRATION_KEY_PATTERN.test('rit_short')).toBe(false);
+  });
+});

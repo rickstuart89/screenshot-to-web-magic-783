@@ -71,6 +71,20 @@
       "when": 1797495823955,
       "tag": "0009_ritora_iphone_confirmation_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797516973447,
+      "tag": "0010_ritora_integration_keys",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797517178938,
+      "tag": "0011_ritora_integration_keys_tighten_access",
+      "breakpoints": true
     }
   ]
 }

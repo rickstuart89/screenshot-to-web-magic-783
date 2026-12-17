@@ -1,0 +1,29 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { describeContract } from '@/lib/ritora/openapi';
+
+const guide = describeContract(JSON.parse(readFileSync('docs/ritora-openapi.json', 'utf8')));
+const find = (method: string, path: string) => guide.routes.find((route) => route.method === method && route.path === path);
+
+describe('API guide for integrations', () => {
+  it('lists every route of the contract below the API base address', () => {
+    expect(guide.routes).toHaveLength(32);
+    expect(guide.routes.every((route) => route.path.startsWith('/') && !route.path.startsWith('/api'))).toBe(true);
+  });
+  it('marks a route as open only when the contract says no token is needed', () => {
+    expect(find('POST', '/auth/login')?.requiresSignIn).toBe(false);
+    expect(find('GET', '/trips')?.requiresSignIn).toBe(true);
+    expect(find('GET', '/reports/monthly')?.requiresSignIn).toBe(true);
+    expect(find('POST', '/devices/iphone/confirm')?.requiresSignIn).toBe(true);
+  });
+  it('lets an integration key call only the read routes for trips, master data and reports', () => {
+    const withKey = guide.routes.filter((route) => route.acceptsKey).map((route) => `${route.method} ${route.path}`);
+    expect(withKey.sort()).toEqual(
+      ['GET /customers', 'GET /projects', 'GET /reports/monthly', 'GET /reports/yearly', 'GET /trips', 'GET /trips/{trip_id}', 'GET /vehicles'].sort(),
+    );
+  });
+  it('takes the public address from the contract, never from the page it is shown on', () => {
+    expect(guide.publicHost).toBe('https://screenshot-to-web-magic-783.lovable.app');
+    expect(describeContract({}).routes).toEqual([]);
+  });
+});

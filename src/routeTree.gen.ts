@@ -20,6 +20,7 @@ import { Route as AuthenticatedRapportenRouteImport } from './routes/_authentica
 import { Route as AuthenticatedVoertuigenRouteImport } from './routes/_authenticated/voertuigen'
 import { Route as AuthenticatedRittenIndexRouteImport } from './routes/_authenticated/ritten.index'
 import { Route as AuthenticatedRittenTripIdRouteImport } from './routes/_authenticated/ritten.$tripId'
+import { Route as ApiPublicRitoraOpenapiDotjsonRouteImport } from './routes/api/public/ritora-openapi[.]json'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiPublicV1SplatRouteImport } from './routes/api/public/v1/$'
 
@@ -80,6 +81,12 @@ const AuthenticatedRittenTripIdRoute =
     path: '/ritten/$tripId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicRitoraOpenapiDotjsonRoute =
+  ApiPublicRitoraOpenapiDotjsonRouteImport.update({
+    id: '/api/public/ritora-openapi.json',
+    path: '/api/public/ritora-openapi.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
   id: '/api/v1/$',
   path: '/api/v1/$',
@@ -101,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/rapporten': typeof AuthenticatedRapportenRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
   '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/ritten/': typeof AuthenticatedRittenIndexRoute
   '/api/public/v1/$': typeof ApiPublicV1SplatRoute
@@ -115,6 +123,7 @@ export interface FileRoutesByTo {
   '/rapporten': typeof AuthenticatedRapportenRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
   '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/ritten': typeof AuthenticatedRittenIndexRoute
   '/api/public/v1/$': typeof ApiPublicV1SplatRoute
@@ -131,6 +140,7 @@ export interface FileRoutesById {
   '/_authenticated/rapporten': typeof AuthenticatedRapportenRoute
   '/_authenticated/voertuigen': typeof AuthenticatedVoertuigenRoute
   '/_authenticated/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
   '/api/v1/$': typeof ApiV1SplatRoute
   '/_authenticated/ritten/': typeof AuthenticatedRittenIndexRoute
   '/api/public/v1/$': typeof ApiPublicV1SplatRoute
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/rapporten'
     | '/voertuigen'
     | '/ritten/$tripId'
+    | '/api/public/ritora-openapi.json'
     | '/api/v1/$'
     | '/ritten/'
     | '/api/public/v1/$'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/rapporten'
     | '/voertuigen'
     | '/ritten/$tripId'
+    | '/api/public/ritora-openapi.json'
     | '/api/v1/$'
     | '/ritten'
     | '/api/public/v1/$'
@@ -176,6 +188,7 @@ export interface FileRouteTypes {
     | '/_authenticated/rapporten'
     | '/_authenticated/voertuigen'
     | '/_authenticated/ritten/$tripId'
+    | '/api/public/ritora-openapi.json'
     | '/api/v1/$'
     | '/_authenticated/ritten/'
     | '/api/public/v1/$'
@@ -185,6 +198,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicRitoraOpenapiDotjsonRoute: typeof ApiPublicRitoraOpenapiDotjsonRoute
   ApiV1SplatRoute: typeof ApiV1SplatRoute
   ApiPublicV1SplatRoute: typeof ApiPublicV1SplatRoute
 }
@@ -268,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRittenTripIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/ritora-openapi.json': {
+      id: '/api/public/ritora-openapi.json'
+      path: '/api/public/ritora-openapi.json'
+      fullPath: '/api/public/ritora-openapi.json'
+      preLoaderRoute: typeof ApiPublicRitoraOpenapiDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/$': {
       id: '/api/v1/$'
       path: '/api/v1/$'
@@ -314,6 +335,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicRitoraOpenapiDotjsonRoute: ApiPublicRitoraOpenapiDotjsonRoute,
   ApiV1SplatRoute: ApiV1SplatRoute,
   ApiPublicV1SplatRoute: ApiPublicV1SplatRoute,
 }

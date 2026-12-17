@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RITORA API",
-    "version": "1.1.0",
-    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
+    "version": "1.2.0",
+    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling en alleen-lezen sleutels voor externe systemen op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
   },
   "servers": [
     {
@@ -12,12 +12,17 @@
     }
   ],
   "tags": [
-    { "name": "devices" },
+    {
+      "name": "devices"
+    },
     {
       "name": "authentication"
     },
     {
       "name": "mileage"
+    },
+    {
+      "name": "integrations"
     }
   ],
   "security": [
@@ -541,7 +546,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -574,6 +579,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ]
       },
@@ -803,7 +811,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -836,6 +844,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ]
       },
@@ -1004,7 +1015,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1037,6 +1048,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ],
         "parameters": [
@@ -1216,7 +1230,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1249,6 +1263,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ],
         "parameters": [
@@ -1418,7 +1435,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1461,6 +1478,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ],
         "parameters": [
@@ -1666,7 +1686,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1699,6 +1719,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ],
         "parameters": [
@@ -1743,7 +1766,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1776,6 +1799,9 @@
         "security": [
           {
             "bearerAuth": []
+          },
+          {
+            "integrationKey": []
           }
         ],
         "parameters": [
@@ -1791,6 +1817,186 @@
           }
         ]
       }
+    },
+    "/api/v1/integrations/keys": {
+      "get": {
+        "summary": "Lijst met sleutels voor externe systemen (zonder de sleutel zelf)",
+        "tags": [
+          "integrations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sleutels, nieuwste eerst.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationKey"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Een sleutel voor externe systemen kan geen sleutels beheren.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Maak een alleen-lezen sleutel voor een extern systeem",
+        "tags": [
+          "integrations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationKeyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sleutel aangemaakt; het veld key wordt alleen nu getoond.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationKeyCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Een sleutel voor externe systemen kan geen sleutels beheren.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Het maximum van 10 actieve sleutels is bereikt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/keys/{key_id}": {
+      "delete": {
+        "summary": "Trek een sleutel in",
+        "tags": [
+          "integrations"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Ingetrokken; de sleutel werkt direct niet meer."
+          },
+          "401": {
+            "description": "Niet ingelogd of sessie verlopen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Een sleutel voor externe systemen kan geen sleutels beheren.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sleutel niet gevonden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1799,6 +2005,11 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT"
+      },
+      "integrationKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Alleen-lezen sleutel voor een extern systeem (begint met rit_), aangemaakt via POST /integrations/keys. Alleen geldig op GET-routes voor ritten, voertuigen, klanten, projecten en rapporten."
       }
     },
     "parameters": {
@@ -3079,6 +3290,81 @@
             }
           }
         }
+      },
+      "IntegrationKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "key_prefix",
+          "created_at",
+          "last_used_at",
+          "revoked_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "key_prefix": {
+            "type": "string",
+            "description": "Herkenbaar begin van de sleutel, bijvoorbeeld rit_1a2b3c4d."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revoked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Gevuld zodra de sleutel is ingetrokken."
+          }
+        }
+      },
+      "IntegrationKeyCreate": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "IntegrationKeyCreated": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/IntegrationKey"
+          },
+          {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "description": "De sleutel zelf. Wordt alleen in dit antwoord gegeven en is daarna niet meer op te vragen."
+              }
+            }
+          }
+        ]
       }
     }
   }

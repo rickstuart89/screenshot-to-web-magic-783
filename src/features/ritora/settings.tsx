@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { deleteAccountFn, exportAccountFn } from './api.functions';
 import { PageHeading } from './shell';
 import { IphoneSettings } from './iphone-settings';
+import { IntegrationsSettings } from './integrations-settings';
 
 export function SettingsPage({ email }: { email: string }) {
   const navigate = useNavigate();
@@ -71,6 +72,8 @@ export function SettingsPage({ email }: { email: string }) {
       )}
 
       <IphoneSettings />
+
+      <IntegrationsSettings />
 
       <section className="panel">
         <div className="panel-header">

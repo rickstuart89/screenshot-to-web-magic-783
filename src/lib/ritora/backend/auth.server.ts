@@ -73,7 +73,7 @@ export async function deleteAccount(request: Request, password: string): Promise
 }
 
 async function removeRecords(userId: string): Promise<void> {
-  for (const table of ['ritora_iphone_links', 'ritora_trips', 'ritora_projects', 'ritora_customers', 'ritora_vehicles'] as const) {
+  for (const table of ['ritora_integration_keys', 'ritora_iphone_links', 'ritora_trips', 'ritora_projects', 'ritora_customers', 'ritora_vehicles'] as const) {
     const { error } = await supabaseAdmin.from(table).delete().eq('user_id', userId);
     if (error) throw new Error(`delete ${table}: ${error.message}`);
   }

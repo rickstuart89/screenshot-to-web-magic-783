@@ -1,5 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
+  apiGuideFn,
+  integrationKeysFn,
   connectionFn,
   iphoneFn,
   customersFn,
@@ -17,6 +19,10 @@ import type { MileageReport, TripFilters } from '@/lib/ritora/types';
 export const sessionQuery = queryOptions({ queryKey: ['ritora', 'session'], queryFn: () => sessionFn(), staleTime: 30_000 });
 
 export const iphoneQuery = queryOptions({ queryKey: ['ritora', 'iphone'], queryFn: () => iphoneFn(), staleTime: 0, retry: false });
+
+export const apiGuideQuery = queryOptions({ queryKey: ['ritora', 'api-guide'], queryFn: () => apiGuideFn(), staleTime: 300_000 });
+
+export const integrationKeysQuery = queryOptions({ queryKey: ['ritora', 'integration-keys'], queryFn: () => integrationKeysFn(), staleTime: 0, retry: false });
 
 export const connectionQuery = queryOptions({ queryKey: ['ritora', 'connection'], queryFn: () => connectionFn(), staleTime: 30_000 });
 

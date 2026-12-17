@@ -2,7 +2,8 @@ import type { z } from 'zod';
 import * as auth from './auth.server';
 import * as records from './records.server';
 import * as iphone from './iphone.server';
-import { iphoneConfirmSchema } from './schemas';
+import * as keys from './keys.server';
+import { iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
@@ -55,6 +56,20 @@ async function route(request: Request, method: string, parts: string[], url: URL
   const [area, second, third] = parts;
   const at = (...expected: string[]): boolean => parts.length === expected.length && expected.every((part, index) => parts[index] === part);
 
+  /** Read-only routes also accept an integration key; everything else needs a signed-in session. */
+  const signedIn = () => (integrationKeyAllows(method, area) ? keys.requireReader(request) : requireCaller(request));
+
+  if (area === 'integrations') {
+    const caller = await requireCaller(request);
+    if (at('integrations', 'keys') && method === 'GET') return json(await keys.listKeys(caller));
+    if (at('integrations', 'keys') && method === 'POST') return json(await keys.createKey(caller, await body(request, integrationKeySchema)), 201);
+    if (parts.length === 3 && second === 'keys' && third && method === 'DELETE') {
+      await keys.revokeKey(caller, third);
+      return empty();
+    }
+    throw fail(404, 'Not Found');
+  }
+
   if (area === 'devices') {
     const caller = await requireCaller(request);
     if (at('devices', 'iphone') && method === 'GET') return json(await iphone.getIphone(caller));
@@ -94,7 +109,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
 
   if (area === 'vehicles' || area === 'customers' || area === 'projects') {
     const { table, schema } = COLLECTIONS[area];
-    const caller = await requireCaller(request);
+    const caller = await signedIn();
     if (parts.length === 1) {
       if (method === 'GET') {
         const customerId = area === 'projects' ? url.searchParams.get('customer_id') : null;
@@ -113,7 +128,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
   }
 
   if (area === 'trips') {
-    const caller = await requireCaller(request);
+    const caller = await signedIn();
     if (parts.length === 1) {
       if (method === 'GET') return json(await records.listTrips(caller, query(url, tripListQuerySchema)));
       if (method === 'POST') {
@@ -132,7 +147,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
   }
 
   if (area === 'reports' && method === 'GET') {
-    const caller = await requireCaller(request);
+    const caller = await signedIn();
     if (at('reports', 'monthly')) {
       const { year, month } = query(url, monthlyQuerySchema);
       return json(await records.mileageReport(caller, year, month));

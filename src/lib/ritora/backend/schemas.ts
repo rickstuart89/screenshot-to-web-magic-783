@@ -27,6 +27,19 @@ export const passwordResetRequestSchema = z.object({ email: z.string().trim().em
 export const passwordResetConfirmSchema = z.object({ token: z.string().min(1).max(4000), new_password: z.string().min(12).max(256) });
 export const deleteAccountSchema = z.object({ password: z.string().min(1).max(256) });
 
+export const integrationKeySchema = z.object({ name: z.string().trim().min(1).max(100) });
+
+/** Integration keys are told apart from session tokens by their prefix. */
+export const INTEGRATION_KEY_PATTERN = /^rit_[0-9a-f]{40}$/;
+export const isIntegrationKey = (token: string): boolean => token.startsWith('rit_');
+
+const KEY_AREAS = new Set(['vehicles', 'customers', 'projects', 'trips', 'reports']);
+
+/** An integration key only reads trips, their vehicles, customers and projects, and the reports. */
+export function integrationKeyAllows(method: string, area: string | undefined): boolean {
+  return method === 'GET' && area !== undefined && KEY_AREAS.has(area);
+}
+
 export const vehicleSchema = z.object({
   id,
   manufacturer: text(200).optional(),

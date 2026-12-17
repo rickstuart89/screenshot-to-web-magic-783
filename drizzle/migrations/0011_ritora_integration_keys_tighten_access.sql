@@ -1,0 +1,2 @@
+REVOKE ALL ON public.ritora_integration_keys FROM anon, authenticated;
+GRANT SELECT (id, user_id, name, key_prefix, created_at, last_used_at, revoked_at) ON public.ritora_integration_keys TO authenticated;

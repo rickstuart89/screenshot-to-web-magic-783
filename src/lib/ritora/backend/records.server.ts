@@ -201,8 +201,8 @@ export async function classifyTrip(caller: Caller, id: string, input: ClassifyIn
 }
 
 export async function mileageReport(caller: Caller, year: number, month: number | null): Promise<Row> {
-  const args = month === null ? { p_year: year } : { p_year: year, p_month: month };
-  const rows = check(await caller.db.rpc('ritora_mileage_report', args), 'mileage report') as Row[] | null;
+  const args = month === null ? { p_user: caller.userId, p_year: year } : { p_user: caller.userId, p_year: year, p_month: month };
+  const rows = check(await caller.db.rpc('ritora_mileage_report_for', args), 'mileage report') as Row[] | null;
   const totals = rows?.[0] ?? {};
   return {
     period: month === null ? String(year) : `${year}-${String(month).padStart(2, '0')}`,

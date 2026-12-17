@@ -3,7 +3,7 @@
 De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website en de iPhone-app gebruiken dezelfde API en dezelfde accounts.
 
 ## Leidend contract
-`docs/ritora-openapi.json` is het gedeelde contract (OpenAPI 3.1.0, contractversie 1.1.0). Op 2026-12-17 zijn vier iPhone-acties toegevoegd op verzoek van de gebruiker. Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
+`docs/ritora-openapi.json` is het gedeelde contract (OpenAPI 3.1.0, contractversie 1.2.0). Op 2026-12-17 zijn vier iPhone-acties toegevoegd op verzoek van de gebruiker. Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
 
 ## Onderdelen
 - API: `src/lib/ritora/backend/` — `router.server.ts` (adressen), `auth.server.ts` (accounts), `records.server.ts` (voertuigen, klanten, projecten, ritten, rapporten), `schemas.ts` (invoerregels, getest).
@@ -45,6 +45,15 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - Website getest op desktop en mobiel, met nagebootste iPhone-aanroepen: bevestigen, afscherming tussen accounts, ongeldige/verlopen/hergebruikte code, nieuwe code, ontkoppelen, herladen en accountverwijdering. Testaccounts opgeruimd.
 - `docs/ritora-xcode-briefing.md` bevat de opdracht voor de iPhone-app. De iOS-broncode is hier niet aanwezig; echte iPhone-test wacht op uitvoering in Xcode en opnieuw publiceren van deze API-versie.
 
+## Integraties en sleutels (2026-12-17)
+- Instellingen → Integraties · RITORA API toont het API-adres, de authenticatie, de status en de routes; de routes komen rechtstreeks uit het contract (`src/lib/ritora/openapi.ts`). De iPhone-app toont deze informatie niet meer.
+- Het contract is zonder inloggen op te halen op `/api/public/ritora-openapi.json`; het bevat geen accountgegevens.
+- `GET/POST /integrations/keys` en `DELETE /integrations/keys/{key_id}` (alleen met een sessie) beheren alleen-lezen sleutels voor externe systemen. Een sleutel begint met `rit_`, wordt eenmaal getoond en alleen als hash bewaard; hooguit 10 actieve sleutels per account.
+- Een sleutel werkt als `Authorization: Bearer rit_…` en alleen op `GET` voor ritten, voertuigen, klanten, projecten en rapporten. Al het andere geeft 403; een ingetrokken of onbekende sleutel 401. Intrekken werkt direct; account verwijderen ruimt de sleutels op.
+- Een sleutel heeft geen gebruikerssessie: de server leest dan met eigen rechten, en elke leesactie filtert op het account van de sleutel (`requireReader` in `keys.server.ts`).
+- Status: er is geen statusroute in het contract. Een 401 op een beveiligde route betekent dat de API antwoordt. De website controleert de accountdienst achter de API.
+- Getest met twee proefaccounts in website en API: aanmaken, eenmalig tonen, lezen, geweigerde schrijfacties, afscherming, intrekken, limiet, accountverwijdering. Proefaccounts opgeruimd. Extern bruikbaar pas na opnieuw publiceren.
+
 ## Keuzes waar het contract niets over zegt
 - `POST` op voertuigen, klanten en projecten met een bestaand id werkt dat record bij, zodat een herhaalde synchronisatie geen fout geeft.
 - `POST /trips` met een bestaand id geeft de opgeslagen rit ongewijzigd terug met 200; een nieuwe rit geeft 201.
@@ -73,3 +82,4 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - Accountverificatie bestaat niet; de website belooft die dan ook niet.
 - Werkuren, bedrijfsleden en rollen, auto koppelen.
 - `GET /auth/me`.
+- Een publieke statusroute (health).

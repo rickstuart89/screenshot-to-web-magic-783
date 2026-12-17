@@ -15,6 +15,26 @@ import type {
   Vehicle,
 } from '@/lib/ritora/types';
 import type { IphoneLink, IphonePairingCode } from '@/lib/ritora/iphone';
+import { contractGuide } from '@/lib/ritora/openapi.server';
+import type { ApiGuide } from '@/lib/ritora/openapi';
+import type { IntegrationKey, NewIntegrationKey } from '@/lib/ritora/integrations';
+
+export const integrationKeysFn = createServerFn({ method: 'GET' }).handler(async (): Promise<IntegrationKey[]> => {
+  const result = await apiCall<IntegrationKey[]>('/integrations/keys');
+  if (!result.ok) throw new Error(result.message);
+  return result.data;
+});
+
+export const createIntegrationKeyFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ name: z.string().trim().min(1, 'Geef de koppeling een naam.').max(100) }))
+  .handler(async ({ data }) => apiCall<NewIntegrationKey>('/integrations/keys', { method: 'POST', body: data }));
+
+export const revokeIntegrationKeyFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ id: z.string().uuid() }))
+  .handler(async ({ data }) => apiCall<JsonValue>(`/integrations/keys/${encodeURIComponent(data.id)}`, { method: 'DELETE' }));
+
+/** The contract is public documentation, so this needs no session. */
+export const apiGuideFn = createServerFn({ method: 'GET' }).handler(async (): Promise<ApiGuide> => contractGuide());
 
 export const iphoneFn = createServerFn({ method: 'GET' }).handler(async (): Promise<IphoneLink> => {
   const result = await apiCall<IphoneLink>('/devices/iphone');

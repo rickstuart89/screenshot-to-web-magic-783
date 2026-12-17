@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { isIntegrationKey } from './schemas';
 
 /** Thrown anywhere in the API to answer with a status and a `detail` body. */
 export class ApiError extends Error {
@@ -39,10 +40,18 @@ export function anonClient(): SupabaseClient {
 
 export type Caller = { db: SupabaseClient; userId: string; email: string; fullName: string };
 
-/** Verify the bearer token and return a client that reads and writes as that user only. */
-export async function requireCaller(request: Request): Promise<Caller> {
+export function bearerToken(request: Request): string {
   const header = request.headers.get('authorization') ?? '';
-  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+}
+
+/**
+ * Verify the bearer token and return a client that reads and writes as that user only.
+ * Integration keys are refused here; read-only routes accept them through requireReader.
+ */
+export async function requireCaller(request: Request): Promise<Caller> {
+  const token = bearerToken(request);
+  if (isIntegrationKey(token)) throw fail(403, 'Een sleutel voor externe systemen mag alleen ritten, voertuigen, klanten, projecten en rapporten lezen.');
   if (!token || token.split('.').length !== 3) throw fail(401, 'Niet ingelogd.');
 
   const { url, key } = settings();
