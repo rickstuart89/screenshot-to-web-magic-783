@@ -1,6 +1,8 @@
 # RITORA
 
 ## Nu
+- [x] Prijssectie op de landingspagina (Persoonlijk € 4,95, Zakelijk € 8,95 per maand; door de agent voorgesteld op verzoek, 2026-12-18).
+- [ ] Betaalsysteem: Paddle aanbevolen door de controle — wacht op akkoord van de gebruiker; daarna abonnementen aanmaken, afrekenen bouwen en de pakketten in de app afdwingen.
 - [x] Instellingen → Integraties · RITORA API: adres, OpenAPI-contract, authenticatie, status en routes (verslag Xcode-AI 2026-12-17).
 - [x] Alleen-lezen sleutels per koppeling voor externe systemen (keuze gebruiker 2026-12-17): aanmaken, eenmalig tonen, intrekken; alleen ritten, stamgegevens en rapporten lezen.
 - [x] iPhone-koppeling via een eenmalige code toevoegen en testen (website en API).
@@ -9,7 +11,6 @@
 - [x] Besluit gebruiker 2026-12-16: de RITORA-API wordt in dit project gebouwd.
 - [x] API gebouwd volgens `docs/ritora-openapi.json` op `/api/public/v1`, met eigen opslag per gebruiker; doorlopen met een testaccount en in de website.
 - [ ] Publiceren zodat de iPhone-app en externe systemen (sleutels, contract-download) de API kunnen bereiken — alleen op aparte opdracht van de gebruiker.
-- [ ] Achtergebleven testaccount `webtest-8eb96921@example.com` (één testvoertuig) — wachtwoord is niet bewaard; de gebruiker beslist over verwijderen.
 - [x] Besluit gebruiker 2026-12-16: oude Cloud-opslag (accounts, ritten, voertuigen, koppelingen, ingebouwde /v1-API) wordt helemaal verwijderd.
 - [x] Besluit gebruiker 2026-12-16: werkuren, bedrijfsleden en auto koppelen komen later in de API; pagina's gaan nu weg.
 - [x] Webdashboard omgebouwd naar de RITORA REST API via een server-side proxy (tokens in httpOnly cookies).

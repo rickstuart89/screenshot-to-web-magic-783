@@ -73,6 +73,31 @@ const audiences = [
   { icon: Gauge, title: 'Iedereen die wil bijhouden', text: 'Gewoon weten hoeveel je rijdt, per maand en per jaar.' },
 ] as const;
 
+const plans = [
+  {
+    name: 'Persoonlijk',
+    forWhom: 'Voor wie zijn eigen ritten wil bijhouden.',
+    month: '4,95',
+    year: '49',
+    featured: false,
+    items: ['Eén voertuig', 'Onbeperkt ritten vastleggen', 'Zakelijk en privé gescheiden', 'Maand- en jaaroverzichten', 'Website en iPhone-app'],
+  },
+  {
+    name: 'Zakelijk',
+    forWhom: 'Voor ondernemers en kleine teams.',
+    month: '8,95',
+    year: '89',
+    featured: true,
+    items: [
+      'Alles van Persoonlijk',
+      'Meerdere voertuigen',
+      'Klanten en projecten',
+      'Overzicht van alle wijzigingen',
+      'Sleutels voor je boekhouding of andere systemen',
+    ],
+  },
+] as const;
+
 const previewTrips = [
   { from: 'Utrecht', to: 'Amersfoort', km: '24,6', tag: 'Zakelijk', tone: 'tag-green' },
   { from: 'Amersfoort', to: 'Zwolle', km: '68,2', tag: 'Zakelijk', tone: 'tag-green' },
@@ -90,6 +115,7 @@ export function Landing() {
           <a href="#functies">Functies</a>
           <a href="#zo-werkt-het">Zo werkt het</a>
           <a href="#voor-wie">Voor wie</a>
+          <a href="#prijzen">Prijzen</a>
         </nav>
         <div className="landing-nav-actions">
           <Button variant="ghost" size="sm" asChild>
@@ -267,6 +293,45 @@ export function Landing() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section id="prijzen" className="landing-section">
+          <div className="landing-section-head">
+            <div className="landing-kicker">PRIJZEN</div>
+            <h2>Eén duidelijke prijs per maand</h2>
+            <p>Kies wat bij je past. Je kunt per maand of per jaar betalen; per jaar is voordeliger.</p>
+          </div>
+          <div className="landing-plans">
+            {plans.map((plan) => (
+              <article key={plan.name} className={plan.featured ? 'landing-plan landing-plan-featured' : 'landing-plan'}>
+                <div className="landing-plan-head">
+                  <h3>{plan.name}</h3>
+                  {plan.featured ? <span className="tag tag-green">Meest gekozen</span> : null}
+                </div>
+                <p className="landing-plan-for">{plan.forWhom}</p>
+                <div className="landing-plan-price">
+                  <strong>€ {plan.month}</strong>
+                  <span>per maand</span>
+                </div>
+                <p className="landing-plan-year">of € {plan.year} per jaar</p>
+                <ul>
+                  {plan.items.map((item) => (
+                    <li key={item}>
+                      <Check /> {item}
+                    </li>
+                  ))}
+                </ul>
+                <Button size="lg" variant={plan.featured ? 'default' : 'outline'} asChild>
+                  <Link to="/auth">
+                    Kies {plan.name} <ArrowRight />
+                  </Link>
+                </Button>
+              </article>
+            ))}
+          </div>
+          <p className="landing-plans-note">
+            Prijzen zijn inclusief btw. Online betalen is nog niet beschikbaar; een account aanmaken kan al.
+          </p>
         </section>
 
         <section className="landing-final">
