@@ -1,6 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { AuthForm } from '@/features/ritora/auth-form';
-import { ConnectionBanner } from '@/features/ritora/shell';
 
 export const Route = createFileRoute('/auth')({
   ssr: false,
@@ -17,11 +16,10 @@ export const Route = createFileRoute('/auth')({
   }),
   component: () => (
     <main className="workspace">
-      <div className="brand-word text-center mt-8">
-        RITORA<span className="text-primary">.</span>
-      </div>
-      <div style={{ maxWidth: 440, margin: '24px auto 0' }}>
-        <ConnectionBanner />
+      <div className="text-center mt-8">
+        <Link to="/" className="brand-word" aria-label="Terug naar de startpagina van RITORA">
+          RITORA<span>.</span>
+        </Link>
       </div>
       <section className="panel auth-box">
         <AuthForm />

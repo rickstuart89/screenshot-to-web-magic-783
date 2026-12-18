@@ -35,7 +35,7 @@ use the editor.
 - RITORA data lives in the ritora_* tables of Lovable Cloud, scoped per user by row-level security; accounts are Cloud accounts created and signed in through the API endpoints only. The older tables without the ritora_ prefix are retired and must not be used.
 - Keep request schemas and pure rules in src/lib/ritora/backend/schemas.ts (browser-safe, tested), database and account access in *.server.ts files beside it, contract helpers and formatting in src/lib/ritora, website data access in src/features/ritora/api.functions.ts, and presentation in src/features/ritora.
 - Do not add endpoints or response fields that are not in the contract without the user asking; note gaps in docs/ritora-backend.md instead.
-- Show the live API connection state on every page, and never present unavailable or invented data as if it came from the API.
+- Show the live connection state only on pages behind sign-in (user's choice: the public landing and sign-in pages stay free of it), and never present unavailable or invented data as if it came from the API; illustrative figures on public pages are labelled as an example.
 
 ## RITORA API
 - Setting VITE_RITORA_API_BASE_URL points the website at an external server with the same contract; left empty, the built-in API is used.
