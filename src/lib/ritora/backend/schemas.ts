@@ -132,6 +132,59 @@ export const tripListQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
+/** Empty text means "not known", stored as null. */
+const optionalLabel = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .nullable()
+    .optional()
+    .transform((value) => (value ? value : null));
+
+/**
+ * One visit to a location during a trip, as the iPhone records it. A stay may be sent while it
+ * is still open (no departure yet) and sent again later; every send carries the whole stay.
+ */
+export const locationStaySchema = z
+  .object({
+    id,
+    arrived_at: moment,
+    departed_at: moment.nullable().optional(),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    address: optionalLabel(1000),
+    detection_method: optionalLabel(100),
+    client_updated_at: moment,
+  })
+  .refine((stay) => !stay.departed_at || Date.parse(stay.departed_at) >= Date.parse(stay.arrived_at), {
+    path: ['departed_at'],
+    message: 'Het vertrek kan niet vóór de aankomst liggen.',
+  });
+export type LocationStayInput = z.infer<typeof locationStaySchema>;
+
+export const locationStayListQuerySchema = z.object({
+  arrived_after: moment.optional(),
+  arrived_before: moment.optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type LocationStayListQuery = z.infer<typeof locationStayListQuerySchema>;
+
+/** Whole seconds between arrival and departure; null while the departure is unknown. */
+export function staySeconds(arrivedAt: string, departedAt: string | null | undefined): number | null {
+  if (!departedAt) return null;
+  const seconds = Math.round((Date.parse(departedAt) - Date.parse(arrivedAt)) / 1000);
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+}
+
+/** A stored stay as the API returns it: without the owner, with the duration worked out. */
+export function stayResponse(row: Record<string, unknown>): Record<string, unknown> {
+  const { user_id: _owner, ...rest } = row;
+  const departed = typeof rest['departed_at'] === 'string' ? rest['departed_at'] : null;
+  return { ...rest, duration_seconds: staySeconds(String(rest['arrived_at']), departed) };
+}
+
 export const monthlyQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2200),
   month: z.coerce.number().int().min(1).max(12),

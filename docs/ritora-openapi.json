@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RITORA API",
-    "version": "1.3.0",
-    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling, alleen-lezen sleutels voor externe systemen en App Store-abonnementen op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
+    "version": "1.4.0",
+    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling, alleen-lezen sleutels voor externe systemen, App Store-abonnementen en locatiebezoeken (tijd op locatie) op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
   },
   "servers": [
     {
@@ -26,6 +26,9 @@
     },
     {
       "name": "subscription"
+    },
+    {
+      "name": "location-stays"
     }
   ],
   "security": [
@@ -2150,6 +2153,339 @@
           }
         }
       }
+    },
+    "/api/v1/trips/{trip_id}/location-stays": {
+      "get": {
+        "summary": "Locatiebezoeken van één rit, in volgorde van aankomst",
+        "tags": [
+          "location-stays"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bezoeken van de rit (bare array, hoogstens 1000).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocationStayResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rit niet gevonden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/trip_id"
+          }
+        ]
+      }
+    },
+    "/api/v1/trips/{trip_id}/location-stays/{stay_id}": {
+      "put": {
+        "summary": "Sla een locatiebezoek op of werk het bij (herhaalbaar)",
+        "tags": [
+          "location-stays"
+        ],
+        "description": "Stuurt het hele bezoek. Bestaat het bezoek-ID nog niet, dan wordt het aangemaakt (201); anders bijgewerkt (200). Herhalen met dezelfde inhoud verandert niets. Een open bezoek heeft departed_at null en wordt later met dezelfde stay_id en een vertrektijd opnieuw gestuurd. Een exemplaar met een oudere client_updated_at dan de server al heeft wordt genegeerd: het antwoord is dan 200 met het bezoek zoals de server het bewaart.",
+        "responses": {
+          "200": {
+            "description": "Bezoek bijgewerkt, of het bewaarde nieuwere bezoek.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationStayResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Bezoek aangemaakt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationStayResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rit niet gevonden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dit bezoek-ID hoort al bij een andere rit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/trip_id"
+          },
+          {
+            "$ref": "#/components/parameters/stay_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocationStayPayload"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Verwijder een locatiebezoek (herhaalbaar)",
+        "tags": [
+          "location-stays"
+        ],
+        "description": "Voor een bezoek dat op de iPhone is verwijderd of onterecht was herkend. Geeft ook 204 als het bezoek al weg is.",
+        "responses": {
+          "204": {
+            "description": "Bezoek is weg; geen antwoordbody."
+          },
+          "401": {
+            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/trip_id"
+          },
+          {
+            "$ref": "#/components/parameters/stay_id"
+          }
+        ]
+      }
+    },
+    "/api/v1/location-stays": {
+      "get": {
+        "summary": "Lijst met locatiebezoeken over alle ritten (bare array; geen total-count veld)",
+        "tags": [
+          "location-stays"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bezoeken in aflopende aankomsttijd.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LocationStayResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "arrived_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Aankomst op of na dit moment."
+          },
+          {
+            "name": "arrived_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Exclusieve bovengrens voor de aankomst."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2201,6 +2537,17 @@
           "type": "string"
         },
         "description": "Project-ID."
+      },
+      "stay_id": {
+        "name": "stay_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": "Bezoek-ID, gekozen door de iPhone-app en stabiel voor dit bezoek."
       }
     },
     "schemas": {
@@ -3313,7 +3660,8 @@
           "vehicles",
           "customers",
           "projects",
-          "trips"
+          "trips",
+          "location_stays"
         ],
         "properties": {
           "exported_at": {
@@ -3345,6 +3693,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TripResponse"
+            }
+          },
+          "location_stays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationStayResponse"
             }
           }
         }
@@ -3623,6 +3977,142 @@
           "signed_renewal_info": {
             "type": "string",
             "description": "Optioneel: jwsRepresentation van de bijbehorende renewalInfo."
+          }
+        }
+      },
+      "LocationStayPayload": {
+        "type": "object",
+        "description": "Eén bezoek aan een locatie tijdens een rit. Bezoeken aan het ingestelde thuisadres worden door de iPhone-app niet geregistreerd en dus niet verstuurd.",
+        "required": [
+          "id",
+          "arrived_at",
+          "latitude",
+          "longitude",
+          "client_updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Gelijk aan stay_id in het adres."
+          },
+          "arrived_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "departed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Null of weggelaten zolang het vertrek niet bekend is. Niet vóór arrived_at."
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "Null, leeg of weggelaten als het adres niet kon worden bepaald."
+          },
+          "detection_method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100,
+            "description": "Vrije tekst: hoe het bezoek is herkend (bijvoorbeeld bezoekdetectie of werklocatie)."
+          },
+          "client_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment waarop de iPhone dit bezoek het laatst wijzigde. Bepaalt welk exemplaar wint."
+          }
+        }
+      },
+      "LocationStayResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "trip_id",
+          "arrived_at",
+          "departed_at",
+          "duration_seconds",
+          "latitude",
+          "longitude",
+          "address",
+          "detection_method",
+          "client_updated_at",
+          "updated_at",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "trip_id": {
+            "type": "string"
+          },
+          "arrived_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "departed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Door de server berekend: seconden tussen aankomst en vertrek; null zolang het bezoek open is."
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detection_method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "client_updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }

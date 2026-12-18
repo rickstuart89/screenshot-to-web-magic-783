@@ -1,4 +1,4 @@
-import type { Trip, TripFilters, TripList, Vehicle } from './types';
+import type { LocationStay, Trip, TripFilters, TripList, Vehicle } from './types';
 
 /** The four classifications the API accepts. `pending` is the starting state. */
 export const CLASSIFICATIONS = ['pending', 'business', 'private', 'mixed'] as const;
@@ -158,4 +158,52 @@ export function auditSummary(entry: unknown): string {
     .filter(([, value]) => typeof value === 'string' || typeof value === 'number')
     .map(([key, value]) => `${key}: ${String(value)}`);
   return parts.join(' · ') || 'Wijziging';
+}
+
+/** "2 u 05 min", "45 min" or "minder dan 1 min": time on location is shown in hours and minutes. */
+export function formatDuration(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 1) return 'minder dan 1 min';
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours === 0 ? `${rest} min` : `${hours} u ${String(rest).padStart(2, '0')} min`;
+}
+
+/**
+ * Time on location only counts stays with a known departure. Open stays are counted
+ * separately and never add time, so a missing departure is not read as zero or as "still there".
+ */
+export function stayTotals(stays: readonly LocationStay[]): { seconds: number; closed: number; open: number } {
+  let seconds = 0;
+  let closed = 0;
+  let open = 0;
+  for (const stay of stays) {
+    if (stay.duration_seconds === null) open += 1;
+    else {
+      closed += 1;
+      seconds += stay.duration_seconds;
+    }
+  }
+  return { seconds, closed, open };
+}
+
+const amsterdamHour = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', hour: '2-digit', hourCycle: 'h23' });
+
+/** The moment a calendar day starts in the Netherlands, where the clock is one or two hours ahead of UTC. */
+function dutchMidnight(year: number, month: number): Date {
+  const utc = Date.UTC(year, month - 1, 1);
+  const summer = new Date(utc - 2 * 3_600_000);
+  return amsterdamHour.format(summer) === '00' ? summer : new Date(utc - 3_600_000);
+}
+
+/** A Dutch calendar month as the bounds GET /location-stays expects; the upper bound is exclusive. */
+export function monthBounds(year: number, month: number): { after: string; before: string } {
+  const next = month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 };
+  return { after: dutchMidnight(year, month).toISOString(), before: dutchMidnight(next.year, next.month).toISOString() };
+}
+
+/** The month before or after, for the month switcher. */
+export function shiftMonth(year: number, month: number, by: -1 | 1): { year: number; month: number } {
+  const index = year * 12 + (month - 1) + by;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
 }

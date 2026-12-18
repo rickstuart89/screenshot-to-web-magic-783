@@ -68,6 +68,17 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - De pakketten beperken nog geen functies: er is nog geen iPhone-app die kan verkopen, dus afdwingen zou iedereen buitensluiten.
 - Getest met een nagemaakte certificaatketen en twee proefaccounts (kopen, herstellen, ander account, andere app, onbekend product, opzeggen, upgrade, terugbetaling, respijtperiode, verlopen, vervalste melding, rechtstreeks schrijven) en met Apple's echte tussencertificaat tegen de ingebouwde root. Niet getest met een echte App Store-aankoop.
 
+## Locatiebezoeken – tijd op locatie (2026-12-18)
+Op verzoek van de gebruiker, naar de briefing van de iPhone-kant. Contractversie 1.4.0. Briefing voor Xcode: `docs/ritora-ios-locatiebezoeken.md`.
+- Routes: `PUT` en `DELETE /trips/{trip_id}/location-stays/{stay_id}`, `GET /trips/{trip_id}/location-stays`, `GET /location-stays` (`arrived_after`, `arrived_before` exclusief, `limit`, `offset`; kale lijst zonder totaal).
+- Velden: `id`, `trip_id`, `arrived_at`, `departed_at` (null zolang open), `latitude`, `longitude`, `address` (null als onbekend), `detection_method`, `client_updated_at`, en in het antwoord `duration_seconds` (door de server berekend; null zolang open).
+- Een `PUT` stuurt het hele bezoek en is herhaalbaar: 201 bij aanmaken, 200 daarna. Er is geen `expected_version`: alleen de iPhone schrijft, en een exemplaar met een oudere `client_updated_at` wordt door de database zelf genegeerd. Een bezoek kan niet naar een andere rit verhuizen (409).
+- Alleen een ingelogde sessie; sleutels voor externe systemen krijgen 403.
+- Bezoeken staan in de accountexport (`location_stays`) en verdwijnen met de rit of het account.
+- Het thuisadres kent de server niet; de iPhone-app stuurt thuisbezoeken niet mee.
+- Website: ritdetails tonen de bezoeken van de rit; `/tijd-op-locatie` toont per Nederlandse kalendermaand de bezoeken en het totaal van de bezoeken met een vertrektijd. Open bezoeken tellen niet mee.
+- Stand: met proefaccounts doorlopen (API en website). De iPhone-app verstuurt nog geen bezoeken; er is dus nog geen echt bezoek binnengekomen.
+
 ## Keuzes waar het contract niets over zegt
 - `POST` op voertuigen, klanten en projecten met een bestaand id werkt dat record bij, zodat een herhaalde synchronisatie geen fout geeft.
 - `POST /trips` met een bestaand id geeft de opgeslagen rit ongewijzigd terug met 200; een nieuwe rit geeft 201.

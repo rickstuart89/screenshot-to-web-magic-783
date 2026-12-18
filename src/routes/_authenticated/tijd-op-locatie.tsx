@@ -1,8 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { Clock, MapPin } from 'lucide-react';
-import { PageHeading, Shell } from '@/features/ritora/shell';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+import { Shell } from '@/features/ritora/shell';
+import { LocationTimePage } from '@/features/ritora/location-stays';
+import { monthStaysQuery } from '@/features/ritora/queries';
+
+const now = new Date();
+
+const searchSchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100).default(now.getFullYear()).catch(now.getFullYear()),
+  month: z.coerce.number().int().min(1).max(12).default(now.getMonth() + 1).catch(now.getMonth() + 1),
+});
 
 export const Route = createFileRoute('/_authenticated/tijd-op-locatie')({
+  validateSearch: searchSchema,
   head: () => ({
     meta: [
       { title: 'Tijd op locatie · RITORA' },
@@ -14,26 +25,24 @@ export const Route = createFileRoute('/_authenticated/tijd-op-locatie')({
       { name: 'robots', content: 'noindex' },
     ],
   }),
+  loaderDeps: ({ search }) => ({ year: search.year, month: search.month }),
+  loader: ({ context, deps }) => context.queryClient.ensureQueryData(monthStaysQuery(deps.year, deps.month)),
   component: Page,
+  errorComponent: ({ error }) => (
+    <div className="workspace">
+      <h1>Tijd op locatie kon niet laden</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+    </div>
+  ),
+  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
 });
 
 function Page() {
+  const search = Route.useSearch();
+  const { data } = useSuspenseQuery(monthStaysQuery(search.year, search.month));
   return (
     <Shell title="Tijd op locatie">
-      <PageHeading title="Tijd op locatie" subtitle="Hoe lang je op een locatie bent geweest, apart van je rijtijd." />
-      <section className="panel activity-panel" aria-label="Locatiebezoeken">
-        <div className="panel-header">
-          <div className="panel-heading"><Clock />Locatiebezoeken</div>
-          <span className="tag tag-peach">Nog niet gekoppeld</span>
-        </div>
-        <div className="empty-state">
-          <MapPin />
-          <strong>Locatietijden nog niet beschikbaar op de website</strong>
-          <p>De iPhone-app houdt tijd op locatie bij. Deze gegevens zijn nog niet via de gedeelde RITORA-API beschikbaar.</p>
-          <p>Er wordt daarom geen totaal getoond. Ontbrekende tijden betekenen niet dat je nul uur op locatie bent geweest.</p>
-        </div>
-        <div className="trip-bottom">Rijtijd telt niet mee als tijd op locatie. Pauzes tussen ritten worden niet als locatiebezoek ingevuld.</div>
-      </section>
+      <LocationTimePage month={data} state={search} />
     </Shell>
   );
 }

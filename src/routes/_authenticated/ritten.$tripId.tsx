@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Shell } from '@/features/ritora/shell';
 import { TripDetailPage } from '@/features/ritora/trip-detail';
-import { customersQuery, projectsQuery, tripQuery, vehiclesQuery } from '@/features/ritora/queries';
+import { customersQuery, projectsQuery, tripQuery, tripStaysQuery, vehiclesQuery } from '@/features/ritora/queries';
 
 export const Route = createFileRoute('/_authenticated/ritten/$tripId')({
   head: () => ({
@@ -19,6 +19,7 @@ export const Route = createFileRoute('/_authenticated/ritten/$tripId')({
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.ensureQueryData(tripQuery(params.tripId)),
+      context.queryClient.ensureQueryData(tripStaysQuery(params.tripId)),
       context.queryClient.ensureQueryData(vehiclesQuery),
       context.queryClient.ensureQueryData(customersQuery),
       context.queryClient.ensureQueryData(projectsQuery),
@@ -36,10 +37,11 @@ export const Route = createFileRoute('/_authenticated/ritten/$tripId')({
 function Page() {
   const { tripId } = Route.useParams();
   const { data } = useSuspenseQuery(tripQuery(tripId));
+  const { data: stays } = useSuspenseQuery(tripStaysQuery(tripId));
   if (!data) throw notFound();
   return (
     <Shell title="Ritten">
-      <TripDetailPage trip={data} />
+      <TripDetailPage trip={data} stays={stays} />
     </Shell>
   );
 }

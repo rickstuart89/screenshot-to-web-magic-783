@@ -9,6 +9,7 @@ import { apiGuideQuery, connectionQuery } from './queries';
 const GROUPS: { tag: string; title: string }[] = [
   { tag: 'authentication', title: 'Account en inloggen' },
   { tag: 'mileage', title: 'Ritten, voertuigen, klanten, projecten en rapporten' },
+  { tag: 'location-stays', title: 'Tijd op locatie' },
   { tag: 'devices', title: 'iPhone-koppeling' },
   { tag: 'integrations', title: 'Sleutels voor externe systemen' },
   { tag: 'subscription', title: 'Abonnement via de App Store' },

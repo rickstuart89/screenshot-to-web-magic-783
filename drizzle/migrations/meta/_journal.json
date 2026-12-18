@@ -99,6 +99,13 @@
       "when": 1797602787694,
       "tag": "0013_ritora_app_store_subscription_policy_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797606176434,
+      "tag": "0014_ritora_location_stays",
+      "breakpoints": true
     }
   ]
 }

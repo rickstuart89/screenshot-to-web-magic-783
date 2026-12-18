@@ -1,12 +1,14 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { apiCall, checkConnection, clearTokens, storeTokens, storedTokens } from '@/lib/ritora/api.server';
-import { asArray, asObject, asReport, asTripList, tripQuery } from '@/lib/ritora/contract';
+import { asArray, asObject, asReport, asTripList, monthBounds, tripQuery } from '@/lib/ritora/contract';
 import type {
   ApiCall,
   Connection,
   Customer,
   JsonValue,
+  LocationStay,
+  LocationStayMonth,
   MileageReport,
   Project,
   Session,
@@ -249,6 +251,27 @@ export const tripsFn = createServerFn({ method: 'GET' })
 export const tripFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ id: z.string().min(1).max(100) }))
   .handler(async ({ data }) => asObject<Trip>(await unwrap(await apiCall<JsonValue>(`/trips/${encodeURIComponent(data.id)}`))));
+
+export const tripStaysFn = createServerFn({ method: 'GET' })
+  .inputValidator(z.object({ tripId: z.string().min(1).max(100) }))
+  .handler(async ({ data }) =>
+    asArray<LocationStay>(await unwrap(await apiCall<JsonValue>(`/trips/${encodeURIComponent(data.tripId)}/location-stays`))),
+  );
+
+/** The endpoint answers in pages without a total, so the month is read page by page until a short page comes back. */
+export const monthStaysFn = createServerFn({ method: 'GET' })
+  .inputValidator(z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12) }))
+  .handler(async ({ data }): Promise<LocationStayMonth> => {
+    const { after, before } = monthBounds(data.year, data.month);
+    const items: LocationStay[] = [];
+    for (let page = 0; page < 20; page += 1) {
+      const result = await apiCall<JsonValue>('/location-stays', { query: { arrived_after: after, arrived_before: before, limit: 500, offset: items.length } });
+      const rows = asArray<LocationStay>(await unwrap(result));
+      items.push(...rows);
+      if (rows.length < 500) return { items, complete: true };
+    }
+    return { items, complete: false };
+  });
 
 export const monthlyFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12) }))

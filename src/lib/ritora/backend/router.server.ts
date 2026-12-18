@@ -4,10 +4,13 @@ import * as records from './records.server';
 import * as iphone from './iphone.server';
 import * as keys from './keys.server';
 import * as subscription from './subscription.server';
+import * as stays from './stays.server';
 import { appStoreNotificationSchema, appStoreSubmitSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
+  locationStayListQuerySchema,
+  locationStaySchema,
   loginSchema,
   monthlyQuerySchema,
   passwordResetConfirmSchema,
@@ -139,6 +142,30 @@ async function route(request: Request, method: string, parts: string[], url: URL
       }
     }
     throw fail(parts.length <= 2 ? 405 : 404, parts.length <= 2 ? 'Method Not Allowed' : 'Not Found');
+  }
+
+  // Location stays are private location data: a signed-in session only, never an integration key.
+  if (area === 'location-stays') {
+    const caller = await requireCaller(request);
+    if (at('location-stays') && method === 'GET') return json(await stays.listStays(caller, query(url, locationStayListQuerySchema)));
+    throw fail(parts.length === 1 ? 405 : 404, parts.length === 1 ? 'Method Not Allowed' : 'Not Found');
+  }
+
+  if (area === 'trips' && third === 'location-stays' && second) {
+    const caller = await requireCaller(request);
+    const stayId = parts[3];
+    if (parts.length === 3 && method === 'GET') return json(await stays.listTripStays(caller, second));
+    if (parts.length === 4 && stayId) {
+      if (method === 'PUT') {
+        const result = await stays.putStay(caller, second, stayId, await body(request, locationStaySchema));
+        return json(result.row, result.created ? 201 : 200);
+      }
+      if (method === 'DELETE') {
+        await stays.deleteStay(caller, second, stayId);
+        return empty();
+      }
+    }
+    throw fail(parts.length <= 4 ? 405 : 404, parts.length <= 4 ? 'Method Not Allowed' : 'Not Found');
   }
 
   if (area === 'trips') {

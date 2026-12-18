@@ -78,6 +78,31 @@ export interface Trip {
   created_at: string;
 }
 
+/** One visit to a location during a trip, recorded by the iPhone app. */
+export interface LocationStay {
+  id: string;
+  trip_id: string;
+  arrived_at: string;
+  /** Null while the iPhone has not reported the departure yet. */
+  departed_at: string | null;
+  /** Worked out by the server; null while the stay is open. */
+  duration_seconds: number | null;
+  latitude: number;
+  longitude: number;
+  /** Null when the iPhone could not turn the position into an address. */
+  address: string | null;
+  detection_method: string | null;
+  client_updated_at: string;
+  updated_at: string;
+  created_at: string;
+}
+
+/** The stays of one month; `complete` is false when not every page could be read. */
+export interface LocationStayMonth {
+  items: LocationStay[];
+  complete: boolean;
+}
+
 /**
  * The API returns a bare page with no total. One extra row is requested so the
  * interface can tell whether a next page exists.

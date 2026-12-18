@@ -490,6 +490,60 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_location_stays: {
+        Row: {
+          address: string | null
+          arrived_at: string
+          client_updated_at: string
+          created_at: string
+          departed_at: string | null
+          detection_method: string | null
+          id: string
+          latitude: number
+          longitude: number
+          trip_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          arrived_at: string
+          client_updated_at: string
+          created_at?: string
+          departed_at?: string | null
+          detection_method?: string | null
+          id: string
+          latitude: number
+          longitude: number
+          trip_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          arrived_at?: string
+          client_updated_at?: string
+          created_at?: string
+          departed_at?: string | null
+          detection_method?: string | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          trip_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ritora_location_stays_trip_fk"
+            columns: ["user_id", "trip_id"]
+            isOneToOne: false
+            referencedRelation: "ritora_trips"
+            referencedColumns: ["user_id", "id"]
+          },
+        ]
+      }
       ritora_projects: {
         Row: {
           address: string

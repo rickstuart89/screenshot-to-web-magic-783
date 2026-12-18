@@ -6,11 +6,13 @@ import {
   iphoneFn,
   customersFn,
   monthlyFn,
+  monthStaysFn,
   overviewFn,
   projectsFn,
   sessionFn,
   subscriptionFn,
   tripFn,
+  tripStaysFn,
   tripsFn,
   vehiclesFn,
   yearlyFn,
@@ -46,6 +48,12 @@ export const tripsQuery = (filters: TripFilters) =>
 
 export const tripQuery = (id: string) =>
   queryOptions({ queryKey: ['ritora', 'trip', id], queryFn: () => tripFn({ data: { id } }), staleTime: 15_000 });
+
+export const tripStaysQuery = (tripId: string) =>
+  queryOptions({ queryKey: ['ritora', 'trip', tripId, 'location-stays'], queryFn: () => tripStaysFn({ data: { tripId } }), staleTime: 15_000 });
+
+export const monthStaysQuery = (year: number, month: number) =>
+  queryOptions({ queryKey: ['ritora', 'location-stays', year, month], queryFn: () => monthStaysFn({ data: { year, month } }), staleTime: 15_000 });
 
 export const monthlyQuery = (year: number, month: number) =>
   queryOptions({ queryKey: ['ritora', 'report', 'monthly', year, month], queryFn: () => monthlyFn({ data: { year, month } }), staleTime: 60_000 });

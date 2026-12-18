@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Route as RouteIcon } from 'lucide-react';
+import { ArrowLeft, Clock, Route as RouteIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, tripDistance, tripSplit } from '@/lib/ritora/contract';
 import { classifyTripFn } from './api.functions';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
-import type { Trip } from '@/lib/ritora/types';
+import { StayList, StaySummary } from './location-stays';
+import type { LocationStay, Trip } from '@/lib/ritora/types';
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -22,7 +23,7 @@ function show(value: number | null): string {
   return value === null ? '—' : `${formatKm(value)} km`;
 }
 
-export function TripDetailPage({ trip }: { trip: Trip }) {
+export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationStay[] }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -137,6 +138,26 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
           )}
         </section>
       </div>
+
+      <section className="panel activity-panel" aria-label="Tijd op locatie">
+        <div className="panel-header">
+          <div className="panel-heading">
+            <Clock />
+            Tijd op locatie
+          </div>
+          <StaySummary stays={stays} />
+        </div>
+        {stays.length > 0 ? (
+          <StayList stays={stays} />
+        ) : (
+          <div className="empty-state">
+            <Clock />
+            <strong>Geen locatiebezoeken ontvangen voor deze rit</strong>
+            De iPhone-app stuurt locatiebezoeken pas mee na een update van de app. Een lege lijst betekent niet dat je nergens bent gestopt.
+          </div>
+        )}
+        <div className="trip-bottom">Tijd op locatie staat los van de rijtijd en wordt niet uit pauzes tussen ritten afgeleid.</div>
+      </section>
 
       <section className="panel activity-panel">
         <div className="panel-header">
