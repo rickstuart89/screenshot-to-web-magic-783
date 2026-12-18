@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { CarFront, Gauge, Route as RouteIcon, ShieldAlert, Users } from 'lucide-react';
-import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, tripDistance, tripSplit, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
+import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, formatWholeKm, tripDistance, tripSplit, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
 import type { Customer, Project, Trip, TripList, Vehicle } from '@/lib/ritora/types';
 
@@ -150,7 +150,7 @@ export function Dashboard({ data }: { data: Overview }) {
                       {vehicle.vehicle_type} {vehicle.fuel_type ? `· ${vehicle.fuel_type}` : ''}
                     </small>
                   </span>
-                  <strong>{vehicleOdometer(vehicle) === null ? '—' : `${formatKm(vehicleOdometer(vehicle))} km`}</strong>
+                  <strong>{vehicleOdometer(vehicle) === null ? '—' : `${formatWholeKm(vehicleOdometer(vehicle))} km`}</strong>
                 </div>
               ))}
             </div>

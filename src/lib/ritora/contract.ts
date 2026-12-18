@@ -124,6 +124,11 @@ export function formatKm(value: number | null | undefined): string {
   return new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value ?? 0);
 }
 
+/** An odometer is read in whole kilometres, so it never shows decimals like "310.000,0". */
+export function formatWholeKm(value: number | null | undefined): string {
+  return new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 }).format(value ?? 0);
+}
+
 export function formatDate(value: string | null): string {
   if (!value) return '—';
   return new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date(value));

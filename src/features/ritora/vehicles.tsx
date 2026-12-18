@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CarFront, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatKm, odometerRunsBackwards, vehicleLabel } from '@/lib/ritora/contract';
+import { formatWholeKm, odometerRunsBackwards, vehicleLabel } from '@/lib/ritora/contract';
 import { deleteVehicleFn, saveVehicleFn } from './api.functions';
 import { PageHeading } from './shell';
 import type { Vehicle } from '@/lib/ritora/types';
@@ -184,9 +184,9 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
                     </td>
                     <td>{vehicle.vehicle_type || '—'}</td>
                     <td>{vehicle.fuel_type || '—'}</td>
-                    <td>{vehicle.initial_odometer === null ? '—' : `${formatKm(vehicle.initial_odometer)} km`}</td>
+                    <td>{vehicle.initial_odometer === null ? '—' : `${formatWholeKm(vehicle.initial_odometer)} km`}</td>
                     <td>
-                      {vehicle.current_odometer === null ? '—' : `${formatKm(vehicle.current_odometer)} km`}
+                      {vehicle.current_odometer === null ? '—' : `${formatWholeKm(vehicle.current_odometer)} km`}
                       {odometerRunsBackwards(vehicle) ? <small role="alert">Lager dan de beginstand. Controleer beide standen.</small> : null}
                     </td>
                     <td>

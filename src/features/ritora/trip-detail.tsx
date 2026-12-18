@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Clock, Route as RouteIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, tripDistance, tripSplit } from '@/lib/ritora/contract';
+import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, formatWholeKm, tripDistance, tripSplit } from '@/lib/ritora/contract';
 import { classifyTripFn } from './api.functions';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
@@ -21,6 +21,11 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function show(value: number | null): string {
   return value === null ? '—' : `${formatKm(value)} km`;
+}
+
+/** An odometer is read in whole kilometres, so it never shows "310.000,0". */
+function showOdometer(value: number | null): string {
+  return value === null ? '—' : `${formatWholeKm(value)} km`;
 }
 
 export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationStay[] }) {
@@ -83,8 +88,8 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
               <Row label="Bestemming" value={trip.destination_address || '—'} />
               <Row label="GPS-afstand" value={show(trip.gps_distance_kilometers)} />
               <Row label="Gecorrigeerde afstand" value={show(trip.corrected_distance_kilometers)} />
-              <Row label="Kilometerstand begin" value={show(trip.odometer_start)} />
-              <Row label="Kilometerstand eind" value={show(trip.odometer_end)} />
+              <Row label="Kilometerstand begin" value={showOdometer(trip.odometer_start)} />
+              <Row label="Kilometerstand eind" value={showOdometer(trip.odometer_end)} />
               <Row label="Telt mee voor de administratie" value={`${formatKm(tripDistance(trip))} km`} />
               <Row label="Zakelijk doel" value={trip.business_purpose || '—'} />
               <Row label="Zakelijke kilometers" value={show(split.business)} />

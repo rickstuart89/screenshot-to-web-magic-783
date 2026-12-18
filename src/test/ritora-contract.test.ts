@@ -7,6 +7,7 @@ import {
   auditSummary,
   classificationLabel,
   exclusiveUpperBound,
+  formatWholeKm,
   isVersionConflict,
   tripDistance,
   odometerRunsBackwards,
@@ -221,5 +222,12 @@ describe('kilometerstand van een voertuig', () => {
     expect(odometerRunsBackwards(stand(310000, 312138))).toBe(false);
     expect(odometerRunsBackwards(stand(310000, 310000))).toBe(false);
     expect(odometerRunsBackwards(stand(null, 310000))).toBe(false);
+  });
+
+  it('toont een kilometerstand zonder decimalen', () => {
+    expect(formatWholeKm(310000)).toBe('310.000');
+    expect(formatWholeKm(312138)).toBe('312.138');
+    expect(formatWholeKm(310000.4)).toBe('310.000');
+    expect(formatWholeKm(null)).toBe('0');
   });
 });
