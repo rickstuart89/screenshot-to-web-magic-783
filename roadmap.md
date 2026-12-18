@@ -2,7 +2,7 @@
 
 ## Now
 - [x] Kilometres/miles display setting (2026-12-18, contract 1.6.0): `GET` and `PUT /settings`, an account-wide Kilometres (km) / Miles (mi) choice under Settings, conversion in every workspace distance display and form; stored values remain kilometres. Persistence, mile input and mobile checked in the browser.
-- [ ] Use the account's `distance_unit` in the iPhone app — outside this project (Xcode); the API is available externally only after publishing again.
+- [ ] Use the account's `distance_unit` in the iPhone app — outside this project (Xcode); briefing in `docs/ritora-ios-distance-units.md`; the API is available externally only after publishing again.
 - [x] Everything in English (2026-12-18): the web environment, the API messages, the OpenAPI contract and the project documents are English; Dutch is removed and there is no language switch. Web addresses are English too: /trips, /trips/{id}, /time-on-location, /customers, /projects, /vehicles, /reports, /settings.
 - [x] Trips deleted for good (2026-12-18, contract 1.5.0): `DELETE /trips/{id}`, a list of deletions for other devices, 410 for late uploads, a button with confirmation on the trip page; briefing in `docs/ritora-ios-ritten-verwijderen.md`.
 - [ ] Send and fetch deletions in the iPhone app — outside this project (Xcode); only after publishing again. Then check with a real iPhone.
