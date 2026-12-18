@@ -9,6 +9,7 @@ import {
   overviewFn,
   projectsFn,
   sessionFn,
+  subscriptionFn,
   tripFn,
   tripsFn,
   vehiclesFn,
@@ -19,6 +20,8 @@ import type { MileageReport, TripFilters } from '@/lib/ritora/types';
 export const sessionQuery = queryOptions({ queryKey: ['ritora', 'session'], queryFn: () => sessionFn(), staleTime: 30_000 });
 
 export const iphoneQuery = queryOptions({ queryKey: ['ritora', 'iphone'], queryFn: () => iphoneFn(), staleTime: 0, retry: false });
+
+export const subscriptionQuery = queryOptions({ queryKey: ['ritora', 'subscription'], queryFn: () => subscriptionFn(), staleTime: 0, retry: false });
 
 export const apiGuideQuery = queryOptions({ queryKey: ['ritora', 'api-guide'], queryFn: () => apiGuideFn(), staleTime: 300_000 });
 

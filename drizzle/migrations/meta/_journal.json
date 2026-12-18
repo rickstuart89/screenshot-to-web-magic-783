@@ -85,6 +85,20 @@
       "when": 1797517178938,
       "tag": "0011_ritora_integration_keys_tighten_access",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797602776795,
+      "tag": "0012_ritora_app_store_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797602787694,
+      "tag": "0013_ritora_app_store_subscription_policy_perf",
+      "breakpoints": true
     }
   ]
 }

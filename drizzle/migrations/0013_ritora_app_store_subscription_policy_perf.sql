@@ -1,0 +1,1 @@
+ALTER POLICY app_store_subscription_owner_read ON public.ritora_app_store_subscriptions USING (user_id = (select auth.uid()));

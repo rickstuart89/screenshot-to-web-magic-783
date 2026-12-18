@@ -11,6 +11,7 @@ const GROUPS: { tag: string; title: string }[] = [
   { tag: 'mileage', title: 'Ritten, voertuigen, klanten, projecten en rapporten' },
   { tag: 'devices', title: 'iPhone-koppeling' },
   { tag: 'integrations', title: 'Sleutels voor externe systemen' },
+  { tag: 'subscription', title: 'Abonnement via de App Store' },
 ];
 
 function RouteRow({ route }: { route: ApiRoute }) {

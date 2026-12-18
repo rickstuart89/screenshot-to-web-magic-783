@@ -144,6 +144,83 @@ export const iphoneConfirmSchema = z.object({
   device_name: z.string().trim().min(1).max(100),
 });
 
+export const appStoreSubmitSchema = z.object({
+  signed_transaction: z.string().min(20).max(20000),
+  signed_renewal_info: z.string().min(20).max(20000).optional(),
+});
+
+export const appStoreNotificationSchema = z.object({ signedPayload: z.string().min(20).max(200000) });
+
+const millis = z.number().int().positive();
+const appStoreTransactionSchema = z.object({
+  transactionId: z.string().min(1).max(100),
+  originalTransactionId: z.string().min(1).max(100),
+  bundleId: z.string().min(1),
+  productId: z.string().min(1).max(200),
+  type: z.literal('Auto-Renewable Subscription'),
+  environment: z.enum(['Production', 'Sandbox']),
+  purchaseDate: millis,
+  expiresDate: millis,
+  signedDate: millis,
+  revocationDate: millis.nullish(),
+  isUpgraded: z.boolean().nullish(),
+  appAccountToken: z.string().nullish(),
+  inAppOwnershipType: z.string().nullish(),
+});
+
+export interface AppStoreTransaction {
+  transactionId: string;
+  originalTransactionId: string;
+  bundleId: string;
+  productId: string;
+  environment: 'Production' | 'Sandbox';
+  purchaseDate: number;
+  expiresDate: number;
+  signedDate: number;
+  revocationDate: number | null;
+  isUpgraded: boolean;
+  appAccountToken: string | null;
+}
+
+/**
+ * The fields of an Apple transaction that decide access. Null for anything that is not a bought
+ * auto-renewing subscription from the App Store or its sandbox: local Xcode test purchases and
+ * purchases shared through Family Sharing do not count.
+ */
+export function appStoreTransaction(payload: unknown): AppStoreTransaction | null {
+  const parsed = appStoreTransactionSchema.safeParse(payload);
+  if (!parsed.success) return null;
+  const tx = parsed.data;
+  if (tx.inAppOwnershipType && tx.inAppOwnershipType !== 'PURCHASED') return null;
+  return {
+    transactionId: tx.transactionId,
+    originalTransactionId: tx.originalTransactionId,
+    bundleId: tx.bundleId,
+    productId: tx.productId,
+    environment: tx.environment,
+    purchaseDate: tx.purchaseDate,
+    expiresDate: tx.expiresDate,
+    signedDate: tx.signedDate,
+    revocationDate: tx.revocationDate ?? null,
+    isUpgraded: tx.isUpgraded === true,
+    appAccountToken: tx.appAccountToken ?? null,
+  };
+}
+
+const appStoreRenewalSchema = z.object({
+  originalTransactionId: z.string(),
+  autoRenewStatus: z.number().int(),
+  signedDate: millis,
+  gracePeriodExpiresDate: millis.nullish(),
+});
+
+/** Renewal details only count when they belong to the same subscription. */
+export function appStoreRenewal(payload: unknown, originalTransactionId: string): { willRenew: boolean; gracePeriodExpiresDate: number | null; signedDate: number } | null {
+  const parsed = appStoreRenewalSchema.safeParse(payload);
+  if (!parsed.success || parsed.data.originalTransactionId !== originalTransactionId) return null;
+  return { willRenew: parsed.data.autoRenewStatus === 1, gracePeriodExpiresDate: parsed.data.gracePeriodExpiresDate ?? null, signedDate: parsed.data.signedDate };
+}
+
 export type TripCreateInput = z.infer<typeof tripCreateSchema>;
 export type TripUpdateInput = z.infer<typeof tripUpdateSchema>;
 

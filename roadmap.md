@@ -2,7 +2,12 @@
 
 ## Nu
 - [x] Prijssectie op de landingspagina (Persoonlijk € 4,95, Zakelijk € 8,95 per maand; door de agent voorgesteld op verzoek, 2026-12-18).
-- [ ] Abonnementen via de App Store (besluit gebruiker 2026-12-18): geen webkassa of Paddle. Vereist producten in App Store Connect en StoreKit in de iPhone-app (Xcode, buiten dit project), plus servervalidatie, vernieuwingen, opzeggingen en pakketrechten in de RITORA-backend.
+- [x] App Store-abonnementen, RITORA-kant (2026-12-18): controle van Apple's handtekening, koppeling aan het account, meldingen van Apple (verlengen, opzeggen, terugbetalen, verlopen), `GET /subscription`, onderdeel Abonnement bij Instellingen, briefing in `docs/ritora-app-store-abonnementen.md`.
+- [ ] Bundle Identifier van de iPhone-app invullen (`APP_STORE_BUNDLE_ID`) — wacht op de gebruiker; tot dan weigert de API elke aankoop (503).
+- [ ] Producten aanmaken in App Store Connect en StoreKit inbouwen in de iPhone-app — buiten dit project (gebruiker / Xcode).
+- [ ] Echte testaankoop (Sandbox/TestFlight) end-to-end controleren zodra app en publicatie er zijn.
+- [ ] Pakketgrenzen afdwingen (Persoonlijk: één voertuig; Zakelijk: klanten, projecten, sleutels) — pas wanneer kopen in de app werkt, anders is iedereen buitengesloten.
+- [ ] Voorwaarden- en privacypagina op de website — Apple vraagt links daarnaar op het aankoopscherm; inhoud moet van de gebruiker komen.
 - [x] Instellingen → Integraties · RITORA API: adres, OpenAPI-contract, authenticatie, status en routes (verslag Xcode-AI 2026-12-17).
 - [x] Alleen-lezen sleutels per koppeling voor externe systemen (keuze gebruiker 2026-12-17): aanmaken, eenmalig tonen, intrekken; alleen ritten, stamgegevens en rapporten lezen.
 - [x] iPhone-koppeling via een eenmalige code toevoegen en testen (website en API).

@@ -314,6 +314,70 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_app_store_subscriptions: {
+        Row: {
+          created_at: string
+          environment: string
+          expires_at: string
+          grace_expires_at: string | null
+          is_upgraded: boolean
+          last_notification: string | null
+          original_transaction_id: string
+          period: string
+          plan: string
+          product_id: string
+          purchased_at: string
+          renewal_signed_at: string | null
+          revoked_at: string | null
+          signed_at: string
+          transaction_id: string
+          updated_at: string
+          user_id: string | null
+          will_renew: boolean | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          environment: string
+          expires_at: string
+          grace_expires_at?: string | null
+          is_upgraded?: boolean
+          last_notification?: string | null
+          original_transaction_id: string
+          period: string
+          plan: string
+          product_id: string
+          purchased_at: string
+          renewal_signed_at?: string | null
+          revoked_at?: string | null
+          signed_at: string
+          transaction_id: string
+          updated_at?: string
+          user_id?: string | null
+          will_renew?: boolean | null
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          expires_at?: string
+          grace_expires_at?: string | null
+          is_upgraded?: boolean
+          last_notification?: string | null
+          original_transaction_id?: string
+          period?: string
+          plan?: string
+          product_id?: string
+          purchased_at?: string
+          renewal_signed_at?: string | null
+          revoked_at?: string | null
+          signed_at?: string
+          transaction_id?: string
+          updated_at?: string
+          user_id?: string | null
+          will_renew?: boolean | null
+        }
+        Relationships: []
+      }
       ritora_customers: {
         Row: {
           address: string
@@ -1062,6 +1126,29 @@ export type Database = {
       }
       create_tenant: { Args: { p_name: string }; Returns: string }
       default_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      ritora_apply_app_store_transaction: {
+        Args: {
+          p_environment: string
+          p_expires_at: string
+          p_grace_expires_at: string
+          p_has_renewal: boolean
+          p_is_upgraded: boolean
+          p_notification: string
+          p_original_transaction_id: string
+          p_period: string
+          p_plan: string
+          p_product_id: string
+          p_purchased_at: string
+          p_renewal_signed_at: string
+          p_revoked_at: string
+          p_signed_at: string
+          p_strict: boolean
+          p_transaction_id: string
+          p_user: string
+          p_will_renew: boolean
+        }
+        Returns: string
+      }
       ritora_confirm_iphone: {
         Args: {
           p_code_hash: string

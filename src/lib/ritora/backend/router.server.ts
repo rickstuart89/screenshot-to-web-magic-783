@@ -3,7 +3,8 @@ import * as auth from './auth.server';
 import * as records from './records.server';
 import * as iphone from './iphone.server';
 import * as keys from './keys.server';
-import { iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
+import * as subscription from './subscription.server';
+import { appStoreNotificationSchema, appStoreSubmitSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
@@ -68,6 +69,19 @@ async function route(request: Request, method: string, parts: string[], url: URL
       return empty();
     }
     throw fail(404, 'Not Found');
+  }
+
+  if (area === 'subscription') {
+    const caller = await requireCaller(request);
+    if (at('subscription') && method === 'GET') return json(await subscription.getSubscription(caller));
+    if (at('subscription', 'app-store') && method === 'POST') return json(await subscription.submitTransaction(caller, await body(request, appStoreSubmitSchema)));
+    throw fail(404, 'Not Found');
+  }
+
+  // Called by Apple, not by a signed-in user: the proof is Apple's signature inside the body.
+  if (at('app-store', 'notifications') && method === 'POST') {
+    await subscription.receiveNotification((await body(request, appStoreNotificationSchema)).signedPayload);
+    return json({ received: true });
   }
 
   if (area === 'devices') {

@@ -45,6 +45,7 @@ use the editor.
 - GPS distance, corrected distance and odometer readings stay separate fields, and a trip only becomes business when the user says so.
 - iPhone confirmation and code consumption are atomic caller-scoped database functions; authenticated clients cannot write link rows directly, so the one-time-code rule holds outside the web API too.
 - Integration keys (`rit_…`) are read-only: only routes that pass `integrationKeyAllows` accept them through `requireReader`, which runs with the server's own database access, so every read there must filter on `caller.userId`; `requireCaller` refuses keys.
+- App Store purchases count only after the server itself has verified Apple's signature chain, the app's bundle id and a known product; subscription rows are written solely by the server through `ritora_apply_app_store_transaction`, never by a client, and the Apple notification route trusts nothing but that signature.
 
 ## Email
 - Export emails and password-reset emails are parked until the sender domain can be verified; do not promise an email in the interface or the API while sending is unavailable.

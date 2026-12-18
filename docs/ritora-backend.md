@@ -3,7 +3,7 @@
 De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website en de iPhone-app gebruiken dezelfde API en dezelfde accounts.
 
 ## Leidend contract
-`docs/ritora-openapi.json` is het gedeelde contract (OpenAPI 3.1.0, contractversie 1.2.0). Op 2026-12-17 zijn vier iPhone-acties toegevoegd op verzoek van de gebruiker. Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
+`docs/ritora-openapi.json` is het gedeelde contract (OpenAPI 3.1.0, contractversie 1.3.0). Op 2026-12-17 zijn vier iPhone-acties toegevoegd op verzoek van de gebruiker. Veldnamen, classificaties en foutvormen volgen daarin; de website vertaalt die naar de schermwoorden.
 
 ## Onderdelen
 - API: `src/lib/ritora/backend/` — `router.server.ts` (adressen), `auth.server.ts` (accounts), `records.server.ts` (voertuigen, klanten, projecten, ritten, rapporten), `schemas.ts` (invoerregels, getest).
@@ -54,6 +54,20 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - Status: er is geen statusroute in het contract. Een 401 op een beveiligde route betekent dat de API antwoordt. De website controleert de accountdienst achter de API.
 - Getest met twee proefaccounts in website en API: aanmaken, eenmalig tonen, lezen, geweigerde schrijfacties, afscherming, intrekken, limiet, accountverwijdering. Proefaccounts opgeruimd. Extern bruikbaar pas na opnieuw publiceren.
 
+## Abonnementen via de App Store (2026-12-18)
+- Besluit gebruiker: abonnementen worden in de iPhone-app gekocht via de App Store; de website heeft geen betaalroute. Opdracht voor Xcode en de instellingen voor App Store Connect: `docs/ritora-app-store-abonnementen.md`.
+- `GET /subscription` geeft wat nu geldt (`active`, `status`, `plan`, `period`, `expires_at`, `will_renew`, `environment`) en `app_account_token` (het account-id) dat de app als appAccountToken bij de aankoop meegeeft.
+- `POST /subscription/app-store` neemt de door Apple ondertekende transactie aan. `POST /app-store/notifications` is de App Store Server Notifications V2-ontvanger; geen sessie, bewijs is Apple's handtekening.
+- Controle (`backend/apple-jws.ts`): ES256-handtekening, certificaatketen tot de ingebouwde Apple Root CA G3, Apple's kenmerken op tussen- en eindcertificaat, geldigheid op het moment van ondertekenen. Geen live intrekkingscontrole (OCSP) en geen App Store Server API-sleutel nodig.
+- Daarna: bundle-id moet kloppen (`APP_STORE_BUNDLE_ID` in `src/lib/ritora/subscription.ts`; zolang die leeg is antwoorden beide routes 503), het product moet een van de vier in `APP_STORE_PRODUCTS` zijn, alleen `Production` en `Sandbox` tellen (lokale Xcode-aankopen niet), Delen met gezin telt niet.
+- Koppeling aan het account: een aankoop met appAccountToken telt alleen voor dat account (anders 409); een abonnement (`originalTransactionId`) hoort bij het eerste account dat het inlevert en kan niet door een tweede worden geclaimd. Een melding van Apple verplaatst nooit een abonnement.
+- Opslag `ritora_app_store_subscriptions`: één rij per abonnement met de laatste transactie. De nieuwste aankoop wint; van dezelfde aankoop het laatst ondertekende exemplaar. Alleen de server schrijft, via `ritora_apply_app_store_transaction`; ingelogde gebruikers lezen alleen hun eigen rij.
+- De toestand volgt uit de transactie zelf (einddatum, intrekking, vervangen door upgrade) plus de verlengingsgegevens (verlengt wel/niet, respijtperiode); het soort melding wordt alleen genoteerd.
+- Testaankopen (Sandbox: TestFlight, App Review) geven ook toegang, omdat Apple de app zo beoordeelt; `environment` laat het zien.
+- Account verwijderen haalt de abonnementsrijen weg maar stopt het abonnement bij Apple niet.
+- De pakketten beperken nog geen functies: er is nog geen iPhone-app die kan verkopen, dus afdwingen zou iedereen buitensluiten.
+- Getest met een nagemaakte certificaatketen en twee proefaccounts (kopen, herstellen, ander account, andere app, onbekend product, opzeggen, upgrade, terugbetaling, respijtperiode, verlopen, vervalste melding, rechtstreeks schrijven) en met Apple's echte tussencertificaat tegen de ingebouwde root. Niet getest met een echte App Store-aankoop.
+
 ## Keuzes waar het contract niets over zegt
 - `POST` op voertuigen, klanten en projecten met een bestaand id werkt dat record bij, zodat een herhaalde synchronisatie geen fout geeft.
 - `POST /trips` met een bestaand id geeft de opgeslagen rit ongewijzigd terug met 200; een nieuwe rit geeft 201.
@@ -83,6 +97,7 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - Werkuren, bedrijfsleden en rollen, auto koppelen.
 - `GET /auth/me`.
 - Een publieke statusroute (health).
+- Pakketgrenzen (bijvoorbeeld één voertuig bij Persoonlijk) worden nog niet afgedwongen.
 
 ## Stand iPhone-synchronisatie (18 december 2026)
 - De iPhone-app synchroniseert account, voertuigen en de iPhone-koppeling; ritten, routepunten, klanten en projecten nog niet. Livetest en veldvergelijking: `docs/ritora-ios-sync-rapport.md`.

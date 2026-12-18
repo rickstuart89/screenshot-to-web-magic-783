@@ -18,6 +18,13 @@ import type { IphoneLink, IphonePairingCode } from '@/lib/ritora/iphone';
 import { contractGuide } from '@/lib/ritora/openapi.server';
 import type { ApiGuide } from '@/lib/ritora/openapi';
 import type { IntegrationKey, NewIntegrationKey } from '@/lib/ritora/integrations';
+import type { Subscription } from '@/lib/ritora/subscription';
+
+export const subscriptionFn = createServerFn({ method: 'GET' }).handler(async (): Promise<Subscription> => {
+  const result = await apiCall<Subscription>('/subscription');
+  if (!result.ok) throw new Error(result.message);
+  return result.data;
+});
 
 export const integrationKeysFn = createServerFn({ method: 'GET' }).handler(async (): Promise<IntegrationKey[]> => {
   const result = await apiCall<IntegrationKey[]>('/integrations/keys');

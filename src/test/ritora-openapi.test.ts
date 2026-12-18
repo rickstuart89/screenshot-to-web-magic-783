@@ -7,7 +7,7 @@ const find = (method: string, path: string) => guide.routes.find((route) => rout
 
 describe('API guide for integrations', () => {
   it('lists every route of the contract below the API base address', () => {
-    expect(guide.routes).toHaveLength(32);
+    expect(guide.routes).toHaveLength(35);
     expect(guide.routes.every((route) => route.path.startsWith('/') && !route.path.startsWith('/api'))).toBe(true);
   });
   it('marks a route as open only when the contract says no token is needed', () => {
@@ -15,6 +15,9 @@ describe('API guide for integrations', () => {
     expect(find('GET', '/trips')?.requiresSignIn).toBe(true);
     expect(find('GET', '/reports/monthly')?.requiresSignIn).toBe(true);
     expect(find('POST', '/devices/iphone/confirm')?.requiresSignIn).toBe(true);
+    expect(find('GET', '/subscription')?.requiresSignIn).toBe(true);
+    expect(find('POST', '/subscription/app-store')?.requiresSignIn).toBe(true);
+    expect(find('POST', '/app-store/notifications')?.requiresSignIn).toBe(false);
   });
   it('lets an integration key call only the read routes for trips, master data and reports', () => {
     const withKey = guide.routes.filter((route) => route.acceptsKey).map((route) => `${route.method} ${route.path}`);
