@@ -1,26 +1,26 @@
-# RITORA — bevindingen ritten iPhone → website (18 december 2026)
+# RITORA — findings on trips iPhone → website (18 December 2026)
 
-Gemeten in de opslag achter `https://ritora.online/api/public/v1`. De website toont precies wat de server heeft; de punten hieronder moeten in de iPhone-app worden opgelost.
+Measured in the storage behind `https://ritora.online/api/public/v1`. The website shows exactly what the server has; the points below must be solved in the iPhone app.
 
-## Wat de server op dit moment heeft
+## What the server has at the moment
 
-- Eén voertuig: VW Transporter, `initial_odometer` = 312138, `current_odometer` = 310000.
-- Eén rit (`1B227263-549E-401B-8B11-1D482EDB0D8D`), ontvangen 18 december 14:41 (NL-tijd):
-  `classification` = `business`, `gps_distance_kilometers` = 2,233, `odometer_start` = 310000, `odometer_end` = leeg, `corrected_distance_kilometers` = leeg, `business_distance_kilometers` en `private_distance_kilometers` = leeg, 72 routepunten, 3 regels wijzigingshistorie.
-- Geen enkele privérit. Geen klanten, geen projecten.
+- One vehicle: VW Transporter, `initial_odometer` = 312138, `current_odometer` = 310000.
+- One trip (`1B227263-549E-401B-8B11-1D482EDB0D8D`), received 18 December 14:41 (Dutch time):
+  `classification` = `business`, `gps_distance_kilometers` = 2.233, `odometer_start` = 310000, `odometer_end` = empty, `corrected_distance_kilometers` = empty, `business_distance_kilometers` and `private_distance_kilometers` = empty, 72 route points, 3 rows of change history.
+- No private trip at all. No customers, no projects.
 
-## Te herstellen in de iPhone-app
+## To fix in the iPhone app
 
-1. **Niet alle ritten worden verstuurd.** De app toont 4,11 km privé; die rit staat niet op de server. Stuur elke afgeronde rit met `POST /trips`, ook privé- en nog niet geclassificeerde ritten, en markeer een rit lokaal pas als gesynchroniseerd na 200 of 201. Toon of log het antwoord als het geen 200/201 is (422 = veld afgekeurd, 404 = `vehicle_id` onbekend bij dit account).
-2. **Wijzigingen na het eerste versturen komen niet aan.** Een tweede `POST /trips` met hetzelfde `id` verandert niets: de server geeft de bewaarde rit terug met 200. Gebruik voor een wijziging `PUT /trips/{id}` met `expected_version`, of `POST /trips/{id}/classify` voor alleen de classificatie. Verstuur een rit daarom pas als hij is beëindigd, of stuur daarna een `PUT`.
-3. **Kilometerstand eind ontbreekt.** `odometer_end` is leeg. Als de app een eindstand berekent of toont, stuur die mee; anders leeg laten en niet in de app als gemeten tonen.
-4. **Beginstand en huidige stand van het voertuig kloppen niet met elkaar.** `initial_odometer` (312138) is hoger dan `current_odometer` (310000), en de rit begint op 310000. Controleer of de twee velden in de app niet zijn verwisseld en of `current_odometer` na een rit wordt bijgewerkt met `PUT /vehicles/{id}`.
-5. **Verdeling zakelijk/privé.** Bij `business` of `private` hoeven `business_distance_kilometers` en `private_distance_kilometers` niet mee; de server en de website tellen de hele rit dan bij die soort. Alleen bij `mixed` zijn beide velden nodig.
-6. **Automatisch zakelijk.** De rit is door de app zelf op zakelijk gezet ("herkende locatie: werkadres"). De afspraak is dat een rit pas zakelijk wordt als de gebruiker dat zegt: stuur zo'n rit als `pending` met het voorstel in de app, en zet hem pas op `business` na bevestiging.
+1. **Not all trips are sent.** The app shows 4.11 km private; that trip is not on the server. Send every finished trip with `POST /trips`, also private and not yet classified trips, and mark a trip locally as synchronised only after 200 or 201. Show or log the answer when it is not 200/201 (422 = field rejected, 404 = `vehicle_id` unknown to this account).
+2. **Changes after the first send do not arrive.** A second `POST /trips` with the same `id` changes nothing: the server returns the stored trip with 200. Use `PUT /trips/{id}` with `expected_version` for a change, or `POST /trips/{id}/classify` for the classification only. Send a trip therefore only when it has ended, or send a `PUT` afterwards.
+3. **Closing odometer is missing.** `odometer_end` is empty. If the app calculates or shows a closing reading, send it along; otherwise leave it empty and do not show it in the app as measured.
+4. **Opening reading and current reading of the vehicle do not match.** `initial_odometer` (312138) is higher than `current_odometer` (310000), and the trip starts at 310000. Check whether the two fields in the app have been swapped and whether `current_odometer` is updated after a trip with `PUT /vehicles/{id}`.
+5. **Business/private split.** With `business` or `private`, `business_distance_kilometers` and `private_distance_kilometers` do not need to be sent; the server and the website then count the whole trip to that kind. Only with `mixed` are both fields needed.
+6. **Automatically business.** The trip was set to business by the app itself ("recognised location: work address"). The agreement is that a trip only becomes business when the user says so: send such a trip as `pending` with the proposal in the app, and set it to `business` only after confirmation.
 
-## Controle na de aanpassing
+## Check after the adjustment
 
-- Rij een privérit en een zakelijke rit; beide staan binnen een minuut op de website onder Ritten, met dezelfde kilometers als in de app.
-- Het Overzicht toont dezelfde totalen zakelijk en privé als de app.
-- Wijzig de classificatie in de app; de website toont de nieuwe classificatie en een hogere versie.
-- De huidige kilometerstand van het voertuig is op website en app gelijk en niet lager dan de beginstand.
+- Drive a private trip and a business trip; both appear within a minute on the website under Trips, with the same kilometres as in the app.
+- The Dashboard shows the same business and private totals as the app.
+- Change the classification in the app; the website shows the new classification and a higher version.
+- The current odometer reading of the vehicle is the same on website and app and not lower than the opening reading.

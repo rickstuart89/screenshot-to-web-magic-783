@@ -1,39 +1,39 @@
-# RITORA – locatiebezoeken (tijd op locatie): briefing voor de iPhone-app
+# RITORA – location visits (time on location): briefing for the iPhone app
 
-Stand: 18 december 2026 · contractversie **1.4.0** (`docs/ritora-openapi.json`, te downloaden op `/api/public/ritora-openapi.json`).
+State: 18 December 2026 · contract version **1.4.0** (`docs/ritora-openapi.json`, downloadable at `/api/public/ritora-openapi.json`).
 
-De RITORA-API kan nu locatiebezoeken (`TripLocationStay`) per rit opslaan en de website toont ze. De iPhone-app verstuurt ze nog niet; dit document beschrijft wat er in Xcode moet gebeuren.
+The RITORA API can now store location visits (`TripLocationStay`) per trip and the website shows them. The iPhone app does not send them yet; this document describes what must happen in Xcode.
 
-**Belangrijk:** de routes hieronder werken op het publieke adres pas nadat de website opnieuw is gepubliceerd. Controleer vóór het bouwen dat `GET {basis}/location-stays` met een geldige sessie `200` geeft (en geen `404`).
+**Important:** the routes below work at the public address only after the website has been published again. Check before building that `GET {base}/location-stays` with a valid session gives `200` (and not `404`).
 
-Basisadres: `https://ritora.online/api/public/v1`
-Authenticatie: `Authorization: Bearer <access_token>` van de ingelogde gebruiker, zoals bij ritten.
+Base address: `https://ritora.online/api/public/v1`
+Authentication: `Authorization: Bearer <access_token>` of the signed-in user, as with trips.
 
 ## Routes
 
-| Methode | Pad | Doel |
+| Method | Path | Purpose |
 | --- | --- | --- |
-| `PUT` | `/trips/{trip_id}/location-stays/{stay_id}` | Bezoek opslaan of bijwerken (herhaalbaar) |
-| `GET` | `/trips/{trip_id}/location-stays` | Bezoeken van één rit, in volgorde van aankomst |
-| `DELETE` | `/trips/{trip_id}/location-stays/{stay_id}` | Bezoek verwijderen (herhaalbaar) |
-| `GET` | `/location-stays?arrived_after=&arrived_before=&limit=&offset=` | Alle bezoeken, nieuwste eerst |
+| `PUT` | `/trips/{trip_id}/location-stays/{stay_id}` | Store or update a visit (repeatable) |
+| `GET` | `/trips/{trip_id}/location-stays` | Visits of one trip, in order of arrival |
+| `DELETE` | `/trips/{trip_id}/location-stays/{stay_id}` | Delete a visit (repeatable) |
+| `GET` | `/location-stays?arrived_after=&arrived_before=&limit=&offset=` | All visits, newest first |
 
-## Velden bij `PUT`
+## Fields for `PUT`
 
-| Veld | Type | Verplicht | Toelichting |
+| Field | Type | Required | Note |
 | --- | --- | --- | --- |
-| `id` | tekst, 1–100 tekens | ja | Stabiele bezoek-ID uit de app (bijvoorbeeld de UUID van `TripLocationStay`); gelijk aan `stay_id` in het adres |
-| `arrived_at` | ISO 8601 met tijdzone | ja | Aankomsttijd |
-| `departed_at` | ISO 8601 of `null` | nee | `null` of weglaten zolang het vertrek niet bekend is; mag niet vóór `arrived_at` liggen |
-| `latitude` | getal, −90 t/m 90 | ja | |
-| `longitude` | getal, −180 t/m 180 | ja | |
-| `address` | tekst of `null`, max. 1000 | nee | `null`, leeg of weglaten als reverse geocoding niet lukte |
-| `detection_method` | tekst of `null`, max. 100 | nee | Vrije tekst, bijvoorbeeld `CLVisit` of `Werklocatie` |
-| `client_updated_at` | ISO 8601 met tijdzone | ja | Moment waarop de app dit bezoek het laatst wijzigde |
+| `id` | text, 1–100 characters | yes | Stable visit ID from the app (for example the UUID of `TripLocationStay`); equal to `stay_id` in the address |
+| `arrived_at` | ISO 8601 with time zone | yes | Arrival time |
+| `departed_at` | ISO 8601 or `null` | no | `null` or omitted while the departure is not known; may not be before `arrived_at` |
+| `latitude` | number, −90 to 90 | yes | |
+| `longitude` | number, −180 to 180 | yes | |
+| `address` | text or `null`, max. 1000 | no | `null`, empty or omitted when reverse geocoding did not work |
+| `detection_method` | text or `null`, max. 100 | no | Free text, for example `CLVisit` or `Work location` |
+| `client_updated_at` | ISO 8601 with time zone | yes | Moment when the app last changed this visit |
 
-Een `PUT` stuurt altijd het **hele** bezoek. Een veld dat ontbreekt, wordt als onbekend opgeslagen.
+A `PUT` always sends the **whole** visit. A field that is missing is stored as unknown.
 
-Voorbeeld (bezoek nog open):
+Example (visit still open):
 
 ```json
 {
@@ -48,51 +48,51 @@ Voorbeeld (bezoek nog open):
 }
 ```
 
-Het antwoord bevat dezelfde velden plus `trip_id`, `duration_seconds` (door de server berekend, `null` zolang het bezoek open is), `created_at` en `updated_at`.
+The answer contains the same fields plus `trip_id`, `duration_seconds` (calculated by the server, `null` while the visit is open), `created_at` and `updated_at`.
 
-## Regels van de server
+## Rules of the server
 
-- **Eerst de rit, dan het bezoek.** De rit moet al op de server staan (`POST /trips`); anders `404`. Synchroniseer bezoeken daarom na de rit waar ze bij horen.
-- **Herhaalbaar.** Dezelfde `stay_id` nogmaals sturen maakt nooit een tweede bezoek: de eerste keer `201`, daarna `200`.
-- **Vertrek later invullen.** Stuur hetzelfde bezoek opnieuw met `departed_at` en een nieuwere `client_updated_at`.
-- **Nieuwste wint.** Een exemplaar met een oudere `client_updated_at` dan de server al heeft, wordt genegeerd. Het antwoord is dan `200` met het bezoek zoals de server het bewaart; behandel dat als geslaagd. Verhoog `client_updated_at` dus bij elke wijziging en niet bij een herhaalde verzending.
-- **Een bezoek blijft bij zijn rit.** Dezelfde `stay_id` onder een andere `trip_id` geeft `409`.
-- **Verwijderen** geeft `204`, ook als het bezoek al weg was. Verwijderen is definitief: een latere `PUT` met dezelfde `stay_id` geeft `410`, zodat een oude verzending uit de wachtrij het bezoek niet terugzet.
-- **Thuis.** De app registreert het thuisadres niet als bezoek; stuur zulke bezoeken dus ook niet. De server kent het thuisadres niet en kan ze niet wegfilteren.
-- Een rit die wordt verwijderd door het account te verwijderen, neemt zijn bezoeken mee.
+- **First the trip, then the visit.** The trip must already be on the server (`POST /trips`); otherwise `404`. Synchronise visits therefore after the trip they belong to.
+- **Repeatable.** Sending the same `stay_id` again never makes a second visit: the first time `201`, afterwards `200`.
+- **Fill in the departure later.** Send the same visit again with `departed_at` and a newer `client_updated_at`.
+- **Newest wins.** A copy with an older `client_updated_at` than the server already has is ignored. The answer is then `200` with the visit as the server stores it; treat that as successful. So increase `client_updated_at` with every change and not with a repeated send.
+- **A visit stays with its trip.** The same `stay_id` under another `trip_id` gives `409`.
+- **Deleting** gives `204`, also when the visit was already gone. Deleting is final: a later `PUT` with the same `stay_id` gives `410`, so an old send from the queue does not put the visit back.
+- **Home.** The app does not register the home address as a visit; so do not send such visits either. The server does not know the home address and cannot filter them out.
+- A trip that is deleted by deleting the account takes its visits along.
 
-## Antwoorden
+## Answers
 
-| Status | Betekenis | Wat de app doet |
+| Status | Meaning | What the app does |
 | --- | --- | --- |
-| `200` / `201` | Opgeslagen (of nieuwere versie bewaard) | Markeer het bezoek als gesynchroniseerd |
-| `204` | Verwijderd | Markeer de verwijdering als verwerkt |
-| `401` | Sessie verlopen | Vernieuw het token en probeer opnieuw |
-| `403` | Alleen-lezen sleutel gebruikt | Gebruik de sessie van de gebruiker |
-| `404` | Rit staat nog niet op de server | Synchroniseer eerst de rit, daarna het bezoek |
-| `409` | Bezoek-ID hoort bij een andere rit | Niet opnieuw proberen; log het |
-| `410` | Bezoek is eerder verwijderd | Niet opnieuw proberen; haal het uit de wachtrij |
-| `422` | Ongeldige invoer (bijvoorbeeld vertrek vóór aankomst) | Niet opnieuw proberen; log de `detail` |
-| `5xx` / geen verbinding | Tijdelijk | Bewaar in de wachtrij en probeer later opnieuw |
+| `200` / `201` | Stored (or a newer version kept) | Mark the visit as synchronised |
+| `204` | Deleted | Mark the deletion as processed |
+| `401` | Session expired | Refresh the token and try again |
+| `403` | Read-only key used | Use the session of the user |
+| `404` | Trip is not on the server yet | Synchronise the trip first, then the visit |
+| `409` | Visit ID belongs to another trip | Do not try again; log it |
+| `410` | Visit was deleted earlier | Do not try again; take it out of the queue |
+| `422` | Invalid input (for example departure before arrival) | Do not try again; log the `detail` |
+| `5xx` / no connection | Temporary | Keep in the queue and try again later |
 
-## Wachtrij in de app
+## Queue in the app
 
-1. Bewaar per bezoek lokaal of de laatste wijziging is verstuurd (vergelijk met `client_updated_at`).
-2. Na een geslaagde ritsynchronisatie: stuur alle niet-verstuurde bezoeken van die rit met `PUT`.
-3. Stuur een bezoek direct bij aankomst (open) en opnieuw bij vertrek; offline gemaakte bezoeken gaan mee zodra er verbinding is.
-4. Lokaal verwijderde bezoeken: `DELETE`, ook in de wachtrij.
+1. Keep per visit locally whether the last change was sent (compare with `client_updated_at`).
+2. After a successful trip synchronisation: send all unsent visits of that trip with `PUT`.
+3. Send a visit directly on arrival (open) and again on departure; visits made offline go along as soon as there is a connection.
+4. Visits deleted locally: `DELETE`, also in the queue.
 
-## Acceptatietests
+## Acceptance tests
 
-1. Rit met één bezoek zonder vertrek → website toont het bezoek als "Open", zonder duur.
-2. Vertrek gedetecteerd → hetzelfde bezoek toont aankomst, vertrek en duur; er is geen tweede regel bijgekomen.
-3. Dezelfde `PUT` twee keer → nog steeds één bezoek.
-4. Oude open versie na de gesloten versie sturen → het bezoek blijft gesloten.
-5. Bezoek zonder adres → website toont "Adres niet bepaald" met de coördinaten.
-6. Offline rit met twee bezoeken → na verbinding staan rit en beide bezoeken op de website.
-7. Bezoek lokaal verwijderen → verdwijnt van de website.
-8. Tweede account → ziet de bezoeken van het eerste account niet.
+1. Trip with one visit without departure → the website shows the visit as "Open", without a duration.
+2. Departure detected → the same visit shows arrival, departure and duration; no second row has been added.
+3. The same `PUT` twice → still one visit.
+4. Sending an old open version after the closed version → the visit stays closed.
+5. Visit without address → the website shows "Address not determined" with the coordinates.
+6. Offline trip with two visits → after a connection the trip and both visits are on the website.
+7. Delete a visit locally → it disappears from the website.
+8. Second account → does not see the visits of the first account.
 
-## Terugmelden
+## Reporting back
 
-Laat weten welke waarde de app in `detection_method` zet en of `client_updated_at` bij elke wijziging wordt opgehoogd, en stuur van één echte rit de `trip_id` en de `stay_id`'s, zodat de website-kant kan nakijken wat er is aangekomen.
+Let us know what value the app puts in `detection_method` and whether `client_updated_at` is increased with every change, and send the `trip_id` and the `stay_id`s of one real trip, so the website side can check what has arrived.

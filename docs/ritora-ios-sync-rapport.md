@@ -1,115 +1,115 @@
-# RITORA — terugrapportage web/API voor de iPhone-kant (18 december 2026)
+# RITORA — report from web/API for the iPhone side (18 December 2026)
 
-Antwoord op de briefing "iPhone- en web-API weer synchroniseren". Getest op de gepubliceerde website met een tijdelijk testaccount dat na afloop is verwijderd; bestaande accounts, voertuigen en ritten zijn niet aangeraakt.
+Answer to the briefing "Synchronise the iPhone and web API again". Tested on the published website with a temporary test account that was deleted afterwards; existing accounts, vehicles and trips were not touched.
 
-## 1. Productie-base-URL
+## 1. Production base URL
 
 `https://ritora.online/api/public/v1`
 
-Paden komen hier rechtstreeks achter. Hetzelfde antwoord komt ook van `/api/v1`. Het contract (OpenAPI 3.1, versie 1.2.0) staat zonder inloggen op `https://ritora.online/api/public/ritora-openapi.json`. `api.manandcam.nl` is niet in gebruik.
+Paths come directly behind this. The same answer also comes from `/api/v1`. The contract (OpenAPI 3.1, version 1.2.0) stands without signing in at `https://ritora.online/api/public/ritora-openapi.json`. `api.manandcam.nl` is not in use.
 
-## 2. Live routes en gemeten statussen
+## 2. Live routes and measured statuses
 
-| Route | Gemeten | Opmerking |
+| Route | Measured | Note |
 | --- | --- | --- |
-| `POST /auth/register` | 201 | Antwoord: `id`, `email`, `full_name`. Wachtwoord minimaal 12 tekens. |
-| `POST /auth/login` | 200 | `access_token`, `refresh_token`, `token_type` = `bearer`, `expires_in` = 3600. Fout wachtwoord: 401. |
-| `POST /auth/refresh` | 200 | Body `{ "refresh_token": … }`; geeft een nieuw tokenpaar, bewaar beide. |
-| `POST /auth/logout` | 204, lege body | Body `{ "refresh_token": … }`. Verwijdert de iPhone-koppeling niet. |
+| `POST /auth/register` | 201 | Answer: `id`, `email`, `full_name`. Password at least 12 characters. |
+| `POST /auth/login` | 200 | `access_token`, `refresh_token`, `token_type` = `bearer`, `expires_in` = 3600. Wrong password: 401. |
+| `POST /auth/refresh` | 200 | Body `{ "refresh_token": … }`; gives a new token pair, keep both. |
+| `POST /auth/logout` | 204, empty body | Body `{ "refresh_token": … }`. Does not remove the iPhone pairing. |
 | `GET /vehicles` | 200 | Array. |
-| `POST /vehicles` | 201 | Zelfde `id` opnieuw sturen werkt het voertuig bij en maakt geen tweede aan. |
-| `PUT /vehicles/{id}` | in contract | Niet nodig voor de huidige iOS-client. |
-| `DELETE /vehicles/{id}` | 204, lege body | Tweede keer: 404 `{"detail":"Voertuig niet gevonden."}` — behandel als "al weg". |
-| `GET /devices/iphone` | 200 | `linked`, `device_id`, `device_name`, `paired_at` (null als niet gekoppeld). |
-| `POST /devices/iphone/confirm` | 200 | Code met of zonder koppeltekens. Verbruikte, verlopen of foute code: 400. |
-| `DELETE /devices/iphone` | 204, lege body | |
-| `POST /devices/iphone/pairing` | 201 | Alleen door de website gebruikt. |
-| `GET/POST /trips`, `GET/PUT /trips/{id}`, `POST /trips/{id}/classify` | 200/201, conflict 409 | Live, maar de iOS-client gebruikt ze nog niet. |
-| `GET/POST /customers`, `/projects`, `GET /reports/monthly`, `/reports/yearly` | live | Nog niet door iOS gebruikt. |
-| Beveiligde route zonder of met ongeldig token | 401 `{"detail":"Niet ingelogd."}` | Eén keer vernieuwen, daarna opnieuw inloggen. |
-| Onbekend pad | 404 | Toon als "API-versie of route niet gepubliceerd", niet als "niet gekoppeld". |
+| `POST /vehicles` | 201 | Sending the same `id` again updates the vehicle and does not create a second one. |
+| `PUT /vehicles/{id}` | in contract | Not needed for the current iOS client. |
+| `DELETE /vehicles/{id}` | 204, empty body | Second time: 404 `{"detail":"Vehicle not found."}` — treat as "already gone". |
+| `GET /devices/iphone` | 200 | `linked`, `device_id`, `device_name`, `paired_at` (null when not paired). |
+| `POST /devices/iphone/confirm` | 200 | Code with or without hyphens. Consumed, expired or wrong code: 400. |
+| `DELETE /devices/iphone` | 204, empty body | |
+| `POST /devices/iphone/pairing` | 201 | Only used by the website. |
+| `GET/POST /trips`, `GET/PUT /trips/{id}`, `POST /trips/{id}/classify` | 200/201, conflict 409 | Live, but the iOS client does not use them yet. |
+| `GET/POST /customers`, `/projects`, `GET /reports/monthly`, `/reports/yearly` | live | Not used by iOS yet. |
+| Protected route without or with an invalid token | 401 `{"detail":"Not signed in."}` | Refresh once, then sign in again. |
+| Unknown path | 404 | Show as "API version or route not published", not as "not paired". |
 
-Fouten hebben de vorm `{"detail": "tekst"}`; bij invoerfouten (422) is `detail` een lijst, bij een versieconflict (409) een object met `code`, `server_version` en `message`.
+Errors have the shape `{"detail": "text"}`; for input errors (422) `detail` is a list, for a version conflict (409) an object with `code`, `server_version` and `message`.
 
-## 3. Verschillen iOS – API – database – website
+## 3. Differences iOS – API – database – website
 
-### Voertuigen: geen verschillen
+### Vehicles: no differences
 
-| Veld | iOS | API (verzoek en antwoord) | Website |
+| Field | iOS | API (request and answer) | Website |
 | --- | --- | --- | --- |
-| `id` | ja | tekst, exact bewaard zoals gestuurd (ook hoofdletter-UUID) | website maakt zelf een UUID in kleine letters |
-| `manufacturer`, `model_name`, `registration_number` | ja | tekst, standaard leeg | Merk, Model, Kenteken |
-| `vehicle_type`, `fuel_type` | ja | tekst; standaard `Personenauto`, `Elektrisch` | vrij tekstveld |
-| `initial_odometer`, `current_odometer` | ja | getal ≥ 0 of null, in kilometers | Beginstand, Huidige stand |
-| `bluetooth_identifier` | optioneel, legacy | tekst of null, mag ontbreken | niet getoond, blijft behouden bij bewerken |
-| `is_default` | ja | boolean | Standaardvoertuig |
-| `created_at` | ja | alleen in het antwoord, ISO 8601 met tijdzone | niet getoond |
+| `id` | yes | text, kept exactly as sent (also uppercase UUID) | the website makes its own UUID in lowercase |
+| `manufacturer`, `model_name`, `registration_number` | yes | text, default empty | Make, Model, Registration |
+| `vehicle_type`, `fuel_type` | yes | text; default `Car`, `Electric` | free text field |
+| `initial_odometer`, `current_odometer` | yes | number ≥ 0 or null, in kilometres | Opening reading, Current reading |
+| `bluetooth_identifier` | optional, legacy | text or null, may be missing | not shown, kept when editing |
+| `is_default` | yes | boolean | Default vehicle |
+| `created_at` | yes | only in the answer, ISO 8601 with time zone | not shown |
 
-Aandachtspunt voor iOS: de website maakt voertuig-ID's in kleine letters. Vergelijk ID's als tekst precies zoals de server ze geeft, of hoofdletterongevoelig; stuur een bestaand ID niet in andere schrijfwijze terug, want dan ontstaat een tweede voertuig.
+Point of attention for iOS: the website makes vehicle IDs in lowercase. Compare IDs as text exactly as the server gives them, or case-insensitively; do not send an existing ID back in another spelling, because that creates a second vehicle.
 
-### iPhone-koppeling: geen verschillen
+### iPhone pairing: no differences
 
-Velden en gedrag komen overeen met de briefing. De website toont een toestel pas na een geslaagde bevestiging; de status is geen live verbinding en start geen GPS, Bluetooth of achtergrondtracking.
+Fields and behaviour match the briefing. The website shows a device only after a successful confirmation; the status is not a live connection and starts no GPS, Bluetooth or background tracking.
 
-### Ritten: route bestaat, iOS-client ontbreekt
+### Trips: route exists, iOS client missing
 
-| iOS-ritgegeven | API-veld | Status |
+| iOS trip datum | API field | Status |
 | --- | --- | --- |
-| Rit-ID, voertuig-ID | `id`, `vehicle_id` | aanwezig; `vehicle_id` moet een bestaand voertuig van het account zijn |
-| Start- en eindtijd | `started_at`, `ended_at` | aanwezig |
-| Vertrek- en bestemmingsadres | `origin_address`, `destination_address` | aanwezig |
-| GPS-coördinaten en nauwkeurigheid | `start_latitude`, `start_longitude`, `start_accuracy_meters`, `end_…` | aanwezig |
-| GPS-afstand, gecorrigeerde afstand, kilometerstanden | `gps_distance_kilometers`, `corrected_distance_kilometers`, `odometer_start`, `odometer_end` | aanwezig, gescheiden velden, kilometers |
-| Classificatie | `classification`: `pending`, `business`, `private`, `mixed` | aanwezig; de API kent ook `mixed` |
-| Reden van classificatie | `business_purpose` (zakelijk doel), `detour_reason` (omweg) | geen algemeen redenveld — ontbreekt |
-| Klant- en projectreferentie | `customer_id`, `project_id` | aanwezig; klant en project moeten eerst bestaan |
-| Zakelijke en privéafstand | `business_distance_kilometers`, `private_distance_kilometers` | aanwezig |
-| Detectiemethode | `detection_method` (vrije tekst, standaard `Handmatig`) | aanwezig |
-| Bevestigingsstatus | — | ontbreekt; `pending` is het enige signaal |
-| Serverversie en wijzigingstijd | `version`, `updated_at`, `created_at`; client stuurt `client_updated_at` en bij wijzigen `expected_version` | aanwezig |
-| Synchronisatiestatus | — | lokaal begrip, hoort niet in de API |
-| GPS-routepunten | `route_points[]`: `latitude`, `longitude`, `recorded_at`, `accuracy_meters`, `speed_meters_per_second` | aanwezig als onderdeel van de rit |
-| Wijzigingshistorie | `audit_entries[]` (vrije objecten, alleen toevoegen) | aanwezig, vorm niet vastgelegd |
-| Locatiebezoeken | — | ontbreekt |
-| Herkende zakelijke en privéadressen, thuisadres | — | ontbreekt |
-| Weergave in mijlen | — | alleen weergave; de API bewaart kilometers |
+| Trip ID, vehicle ID | `id`, `vehicle_id` | present; `vehicle_id` must be an existing vehicle of the account |
+| Start and end time | `started_at`, `ended_at` | present |
+| Departure and destination address | `origin_address`, `destination_address` | present |
+| GPS coordinates and accuracy | `start_latitude`, `start_longitude`, `start_accuracy_meters`, `end_…` | present |
+| GPS distance, corrected distance, odometer readings | `gps_distance_kilometers`, `corrected_distance_kilometers`, `odometer_start`, `odometer_end` | present, separate fields, kilometres |
+| Classification | `classification`: `pending`, `business`, `private`, `mixed` | present; the API also knows `mixed` |
+| Reason for classification | `business_purpose` (business purpose), `detour_reason` (detour) | no general reason field — missing |
+| Customer and project reference | `customer_id`, `project_id` | present; customer and project must exist first |
+| Business and private distance | `business_distance_kilometers`, `private_distance_kilometers` | present |
+| Detection method | `detection_method` (free text, default `Manual`) | present |
+| Confirmation status | — | missing; `pending` is the only signal |
+| Server version and change time | `version`, `updated_at`, `created_at`; client sends `client_updated_at` and on change `expected_version` | present |
+| Synchronisation status | — | local concept, does not belong in the API |
+| GPS route points | `route_points[]`: `latitude`, `longitude`, `recorded_at`, `accuracy_meters`, `speed_meters_per_second` | present as part of the trip |
+| Change history | `audit_entries[]` (free objects, add only) | present, shape not fixed |
+| Location visits | — | missing |
+| Recognised business and private addresses, home address | — | missing |
+| Display in miles | — | display only; the API stores kilometres |
 
-Bestaand ritgedrag, gemeten: `POST /trips` met een bestaand `id` maakt geen dubbele rit; `PUT /trips/{id}` met een verouderde `expected_version` geeft 409 en overschrijft niets; een rit wordt alleen zakelijk via `classification` of `POST /trips/{id}/classify`.
+Existing trip behaviour, measured: `POST /trips` with an existing `id` makes no duplicate trip; `PUT /trips/{id}` with an outdated `expected_version` gives 409 and overwrites nothing; a trip only becomes business via `classification` or `POST /trips/{id}/classify`.
 
-## 4. Wat nu wel en niet synchroniseert
+## 4. What does and does not synchronise
 
-Wel, in beide richtingen getest: account en inloggen, token vernieuwen, uitloggen, voertuigen (toevoegen, kilometerstand, verwijderen) en de iPhone-koppeling.
+Yes, tested in both directions: account and signing in, refreshing the token, signing out, vehicles (adding, odometer reading, deleting) and the iPhone pairing.
 
-Niet: ritten, GPS-routepunten, klanten, projecten, locatiebezoeken, herkende adressen en wijzigingshistorie. De website zegt dat nu ook zo.
+Not: trips, GPS route points, customers, projects, location visits, recognised addresses and change history. The website now says that too.
 
-## 5. Voorstel voor rittensynchronisatie
+## 5. Proposal for trip synchronisation
 
-Er is geen nieuwe route of databasewijziging nodig om te beginnen; gebruik het bestaande contract:
+No new route or database change is needed to start; use the existing contract:
 
-1. Stuur eerst voertuigen, dan klanten en projecten (`POST` met eigen `id`), daarna ritten.
-2. Nieuwe of offline rit: `POST /trips` met het lokale rit-ID. Herhalen is veilig.
-3. Wijziging: `PUT /trips/{id}` met `expected_version` = laatst bekende `version`. Bewaar de `version` uit elk antwoord.
-4. Bij 409: haal de rit op met `GET /trips/{id}`, laat de gebruiker kiezen en stuur opnieuw met de nieuwe versie. Markeer de rit lokaal pas als gesynchroniseerd na 200 of 201.
-5. Ophalen: `GET /trips` met `started_after`, `started_before`, `vehicle_id`, `classification`, `limit`, `offset`.
-6. Classificeren: `POST /trips/{id}/classify` met `expected_version`.
+1. Send vehicles first, then customers and projects (`POST` with your own `id`), then trips.
+2. New or offline trip: `POST /trips` with the local trip ID. Repeating is safe.
+3. Change: `PUT /trips/{id}` with `expected_version` = last known `version`. Keep the `version` from every answer.
+4. On 409: fetch the trip with `GET /trips/{id}`, let the user choose and send again with the new version. Mark the trip locally as synchronised only after 200 or 201.
+5. Fetching: `GET /trips` with `started_after`, `started_before`, `vehicle_id`, `classification`, `limit`, `offset`.
+6. Classifying: `POST /trips/{id}/classify` with `expected_version`.
 
-Nog te beslissen door de eigenaar voordat er iets bij komt: een algemeen redenveld voor de classificatie, een bevestigingsstatus, en of locatiebezoeken en herkende adressen naar de server moeten.
+Still to be decided by the owner before anything is added: a general reason field for the classification, a confirmation status, and whether location visits and recognised addresses should go to the server.
 
-## 6. Gewijzigd aan de webkant
+## 6. Changed on the web side
 
-Geen wijzigingen aan API, database of contract: voertuigen en koppeling werkten al volgens afspraak. Alleen teksten: de startpagina, de zijbalk, de pagina Ritten en het onderdeel iPhone-koppeling zeggen nu dat account en voertuigen worden gedeeld en dat ritten uit de iPhone-app nog niet binnenkomen. Deze tekstwijziging staat pas live na opnieuw publiceren.
+No changes to API, database or contract: vehicles and pairing already worked as agreed. Only texts: the home page, the sidebar, the Trips page and the iPhone pairing part now say that the account and vehicles are shared and that trips from the iPhone app do not arrive yet. This text change only goes live after publishing again.
 
-## 7. Uitgevoerde acceptatiecontroles
+## 7. Acceptance checks performed
 
-| Controle | Resultaat |
+| Check | Result |
 | --- | --- |
-| Inloggen met hetzelfde account via API en website | geslaagd |
-| Koppelstatus uit `GET /devices/iphone`; alleen een code is geen koppeling | geslaagd |
-| Bevestigde iPhone verschijnt op de website; code is eenmalig | geslaagd |
-| Uitloggen laat de koppeling staan; ontkoppelen geeft 204 zonder body | geslaagd |
-| Voertuig via API zichtbaar op website, met gelijke kilometerstand en ID | geslaagd |
-| Voertuig via website zichtbaar via API | geslaagd |
-| Kilometerstand gewijzigd op website, teruggelezen via API | geslaagd |
-| Verwijderd voertuig komt niet terug, aan beide kanten | geslaagd |
-| 401, 404 en 204 zonder body | geslaagd |
-| Echte iPhone met de huidige app | niet getest; de iPhone-aanroepen zijn nagebootst |
+| Signing in with the same account via API and website | passed |
+| Pairing status from `GET /devices/iphone`; only a code is no pairing | passed |
+| Confirmed iPhone appears on the website; the code is one-time | passed |
+| Signing out keeps the pairing; unpairing gives 204 without body | passed |
+| Vehicle via API visible on the website, with the same odometer reading and ID | passed |
+| Vehicle via website visible via API | passed |
+| Odometer reading changed on the website, read back via API | passed |
+| Deleted vehicle does not come back, on both sides | passed |
+| 401, 404 and 204 without body | passed |
+| Real iPhone with the current app | not tested; the iPhone calls were imitated |

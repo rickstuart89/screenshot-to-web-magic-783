@@ -1,66 +1,66 @@
-# RITORA – ritten definitief verwijderen: briefing voor de iPhone-app
+# RITORA – deleting trips permanently: briefing for the iPhone app
 
-Contract: `docs/ritora-openapi.json` versie **1.5.0**. Basisadres: `https://ritora.online/api/public/v1`.
-De routes werken op dat adres pas nadat de website opnieuw is gepubliceerd.
+Contract: `docs/ritora-openapi.json` version **1.5.0**. Base address: `https://ritora.online/api/public/v1`.
+The routes work at that address only after the website has been published again.
 
-## Wat er in het contract is gewijzigd
+## What changed in the contract
 
-| Wijziging | Soort |
+| Change | Kind |
 |---|---|
-| `DELETE /trips/{trip_id}` | nieuw |
-| `GET /trips/deletions` | nieuw |
-| `410 Gone` op `POST /trips`, `PUT /trips/{trip_id}`, `POST /trips/{trip_id}/classify` | nieuw antwoord op bestaande routes |
-| `410 Gone` op `PUT /trips/{trip_id}/location-stays/{stay_id}` als de rit is verwijderd (was 404) | gewijzigd antwoord |
+| `DELETE /trips/{trip_id}` | new |
+| `GET /trips/deletions` | new |
+| `410 Gone` on `POST /trips`, `PUT /trips/{trip_id}`, `POST /trips/{trip_id}/classify` | new answer on existing routes |
+| `410 Gone` on `PUT /trips/{trip_id}/location-stays/{stay_id}` when the trip is deleted (was 404) | changed answer |
 
-Bestaande velden van ritten zijn **niet** gewijzigd: er is geen `deleted_at` op `TripResponse` bijgekomen, en `GET /trips` en `GET /trips/{trip_id}` geven dezelfde vorm als voorheen. Een verwijderde rit komt daar gewoon niet meer in voor (`GET /trips/{trip_id}` geeft 404).
+Existing fields of trips are **not** changed: no `deleted_at` was added to `TripResponse`, and `GET /trips` and `GET /trips/{trip_id}` give the same shape as before. A deleted trip simply no longer appears there (`GET /trips/{trip_id}` gives 404).
 
 ## `DELETE /trips/{trip_id}`
 
-- Inloggen met het gewone access token. Geen body, geen `expected_version`: verwijderen wint altijd.
-- Antwoord: **204 zonder body**. Ook bij herhalen, ook als de rit al weg was, en ook als de server de rit nooit heeft ontvangen.
-- Een rit van een ander account wordt nooit geraakt: de server zoekt alleen binnen het ingelogde account. Het antwoord is ook dan 204, zodat het niets verraadt over het bestaan van een ID.
-- De GPS-routepunten en de locatiebezoeken van de rit verdwijnen mee.
-- Het rit-ID wordt onthouden. Elke latere `POST /trips`, `PUT /trips/{id}`, `POST /trips/{id}/classify` of `PUT` van een locatiebezoek met dat rit-ID geeft **410**.
-- Overige antwoorden: 401 (niet ingelogd of token verlopen → vernieuwen en opnieuw), 403 (een sleutel voor externe systemen), 5xx/geen verbinding (in de wachtrij laten en later opnieuw).
+- Sign in with the normal access token. No body, no `expected_version`: deleting always wins.
+- Answer: **204 without body**. Also when repeated, also when the trip was already gone, and also when the server never received the trip.
+- A trip of another account is never touched: the server searches only within the signed-in account. The answer is 204 then too, so it reveals nothing about whether an ID exists.
+- The GPS route points and the location visits of the trip disappear with it.
+- The trip ID is remembered. Every later `POST /trips`, `PUT /trips/{id}`, `POST /trips/{id}/classify` or `PUT` of a location visit with that trip ID gives **410**.
+- Other answers: 401 (not signed in or token expired → refresh and try again), 403 (a key for external systems), 5xx/no connection (keep in the queue and try again later).
 
 ## `GET /trips/deletions`
 
-Voor verwijderingen die elders zijn gedaan (website of een ander toestel).
+For deletions done elsewhere (website or another device).
 
-- Parameters: `deleted_after` (ISO 8601 met tijdzone, **inclusief**), `limit` (1–500, standaard 100), `offset`.
-- Antwoord: kale lijst `[{ "id": "…", "deleted_at": "2026-12-18T17:20:31.123456+00:00" }]`, oudste verwijdering eerst.
-- `deleted_at` heeft microseconden. Gebruik een datumlezer die fracties van seconden accepteert, of bewaar de waarde als tekst en stuur hem ongewijzigd terug.
+- Parameters: `deleted_after` (ISO 8601 with time zone, **inclusive**), `limit` (1–500, default 100), `offset`.
+- Answer: bare list `[{ "id": "…", "deleted_at": "2026-12-18T17:20:31.123456+00:00" }]`, oldest deletion first.
+- `deleted_at` has microseconds. Use a date reader that accepts fractions of seconds, or keep the value as text and send it back unchanged.
 
-### Zo synchroniseer je
+### How you synchronise
 
-1. Bewaar lokaal één waarde: de `deleted_at` van het laatst verwerkte item (`lastDeletionCursor`). Eerste keer: leeg.
-2. Vraag `GET /trips/deletions?deleted_after=<cursor>&limit=500&offset=0`. Lees door met `offset += aantal ontvangen` tot een pagina minder dan `limit` items heeft.
-3. Verwijder elke genoemde rit lokaal, met routepunten en locatiebezoeken, en haal openstaande uploads voor die rit uit de wachtrij. Een ID dat lokaal niet bestaat sla je over.
-4. Trek bij het opvragen een marge van een minuut van de cursor af, zodat een verwijdering die net iets later is vastgelegd niet wordt gemist; dubbele items zijn onschadelijk.
-5. Zet de cursor pas vooruit nadat de hele reeks pagina's is verwerkt. Omdat de grens inclusief is, komt het laatste item de volgende keer nog eens terug; dat is onschadelijk.
-6. Doe dit **vóór** het ophalen van `GET /trips` en vóór het versturen van de eigen wachtrij.
+1. Keep one value locally: the `deleted_at` of the last processed item (`lastDeletionCursor`). First time: empty.
+2. Ask `GET /trips/deletions?deleted_after=<cursor>&limit=500&offset=0`. Continue with `offset += number received` until a page has fewer than `limit` items.
+3. Delete every named trip locally, with route points and location visits, and take outstanding uploads for that trip out of the queue. Skip an ID that does not exist locally.
+4. When fetching, subtract a margin of one minute from the cursor, so a deletion that was recorded just slightly later is not missed; duplicate items are harmless.
+5. Only move the cursor forward after the whole series of pages has been processed. Because the bound is inclusive, the last item comes back once next time; that is harmless.
+6. Do this **before** fetching `GET /trips` and before sending your own queue.
 
-De server ruimt deze lijst niet op zolang het account bestaat. Een toestel dat maanden offline was haalt dus alles in; een nieuwe installatie laat `deleted_after` weg.
+The server does not clean up this list while the account exists. A device that was offline for months therefore catches up; a new installation leaves `deleted_after` out.
 
-## Wachtrij in de app
+## Queue in the app
 
-- Lokaal verwijderen → item "verwijder rit X" in de wachtrij, ook offline. Openstaande uploads en wijzigingen voor rit X mogen meteen uit de wachtrij.
-- Verbinding terug → `DELETE /trips/X`. Bij **204**: markeer als gesynchroniseerd.
-- **410** op een upload of wijziging betekent: de rit is elders verwijderd. Verwijder hem lokaal, haal het item uit de wachtrij en probeer het niet opnieuw. Toon dit niet als fout.
-- 401 → token vernieuwen en opnieuw. 5xx of geen verbinding → later opnieuw.
+- Deleting locally → item "delete trip X" in the queue, also offline. Outstanding uploads and changes for trip X may leave the queue right away.
+- Connection back → `DELETE /trips/X`. On **204**: mark as synchronised.
+- **410** on an upload or change means: the trip was deleted elsewhere. Delete it locally, take the item out of the queue and do not try again. Do not show this as an error.
+- 401 → refresh the token and try again. 5xx or no connection → try again later.
 
-## Acceptatiecontroles
+## Acceptance checks
 
-Aan de RITORA-kant doorlopen op 2026-12-18 met twee proefaccounts (daarna verwijderd), tegen de API in de preview. Controles 1–3 hebben ook een iPhone-deel dat alleen in Xcode kan worden nagekeken.
+Walked through on the RITORA side on 2026-12-18 with two test accounts (then deleted), against the API in the preview. Checks 1–3 also have an iPhone part that can only be reviewed in Xcode.
 
-| # | Controle | Uitkomst RITORA-kant | HTTP |
+| # | Check | Outcome on the RITORA side | HTTP |
 |---|---|---|---|
-| 1 | Verwijderen via de API (zoals de iPhone) | rit weg uit lijst, rapport en export | 204 |
-| 2 | Verwijderen via de website | rit weg; ID staat in `GET /trips/deletions` | 204 / 200 |
-| 3 | Offline verwijdering later versturen | zelfde route; ook goed als de rit de server nooit bereikte | 204 |
-| 4 | Herhaald `DELETE` | geen fout | 204 |
-| 5 | Vertraagde upload zet de rit niet terug | `POST`, `PUT`, classify en locatiebezoek geweigerd | 410 |
-| 6 | Rit van een ander account | blijft staan; antwoord verraadt niets | 204 |
-| 7 | Routepunten en locatiebezoeken | mee verwijderd | – |
+| 1 | Deleting via the API (as the iPhone would) | trip gone from list, report and export | 204 |
+| 2 | Deleting via the website | trip gone; ID is in `GET /trips/deletions` | 204 / 200 |
+| 3 | Offline deletion sent later | same route; also fine when the trip never reached the server | 204 |
+| 4 | Repeated `DELETE` | no error | 204 |
+| 5 | Delayed upload does not put the trip back | `POST`, `PUT`, classify and location visit refused | 410 |
+| 6 | Trip of another account | stays in place; answer reveals nothing | 204 |
+| 7 | Route points and location visits | deleted along with it | – |
 
-Nog te doen in Xcode: `DELETE` versturen vanuit de wachtrij, `GET /trips/deletions` verwerken, en 410 afhandelen. Daarna controles 1–3 met een echte iPhone en de gepubliceerde site.
+Still to do in Xcode: send `DELETE` from the queue, handle `GET /trips/deletions`, and handle 410. Then checks 1–3 with a real iPhone and the published site.

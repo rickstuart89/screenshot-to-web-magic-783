@@ -1,110 +1,110 @@
-# RITORA — App Store-abonnementen
+# RITORA — App Store subscriptions
 
-Stand 18 december 2026. Deel A is voor de eigenaar (App Store Connect), deel B is de opdracht voor de Xcode-AI. De RITORA-server is hiervoor klaar, met twee voorbehouden:
+State 18 December 2026. Part A is for the owner (App Store Connect), part B is the assignment for the Xcode-AI. The RITORA server is ready for this, with two reservations:
 
-1. **De Bundle Identifier `nl.manandcam.ritora` staat op de server (18 december 2026).** Aankopen van een andere app worden geweigerd met HTTP 400. Op het publieke adres geldt dit pas na opnieuw publiceren; tot dan antwoordt dat adres 503.
-2. Deze versie staat nog niet op het gepubliceerde adres. Na opnieuw publiceren zijn de adressen hieronder bereikbaar.
+1. **The Bundle Identifier `nl.manandcam.ritora` is set on the server (18 December 2026).** Purchases from another app are refused with HTTP 400. At the public address this only applies after publishing again; until then that address answers 503.
+2. This version is not yet at the published address. After publishing again the addresses below are reachable.
 
-Er is nog geen echte App Store-aankoop mee getest; de server is getest met nagemaakte, op dezelfde manier ondertekende aankopen.
+No real App Store purchase has been tested with it yet; the server was tested with faked purchases signed in the same way.
 
 ---
 
-## Deel A — Instellingen in App Store Connect
+## Part A — Settings in App Store Connect
 
-### 1. Vooraf (eenmalig)
-- **Zakelijk → Overeenkomsten**: de overeenkomst *Betaalde apps* ondertekenen en bank- en belastinggegevens invullen. Zonder dit kunnen producten niet worden getest of verkocht.
-- De app bestaat in App Store Connect met de definitieve **Bundle Identifier**. Die is na de eerste upload niet meer te wijzigen.
-- In Xcode bij het app-target de capability **In-App Purchase** aanzetten.
+### 1. Beforehand (one-time)
+- **Business → Agreements**: sign the *Paid Applications* agreement and fill in bank and tax information. Without this, products cannot be tested or sold.
+- The app exists in App Store Connect with the final **Bundle Identifier**. That one can no longer be changed after the first upload.
+- In Xcode, on the app target, turn on the **In-App Purchase** capability.
 
-### 2. Abonnementsgroep
-App → **Abonnementen** → nieuwe groep.
+### 2. Subscription group
+App → **Subscriptions** → new group.
 
-| Veld | Waarde |
+| Field | Value |
 | --- | --- |
-| Referentienaam groep | `RITORA` |
-| Weergavenaam groep (Nederlands) | `RITORA` |
+| Group reference name | `RITORA` |
+| Group display name (English) | `RITORA` |
 
-Eén groep, zodat iemand nooit twee pakketten tegelijk heeft en kan wisselen tussen pakketten.
+One group, so someone never has two plans at the same time and can switch between plans.
 
-### 3. De vier abonnementen
-De product-ID's moeten **letterlijk** zo worden ingevoerd; de server kent alleen deze vier. Een product-ID kan na aanmaken niet meer worden gewijzigd of hergebruikt.
+### 3. The four subscriptions
+The product IDs must be entered **literally** like this; the server only knows these four. A product ID can no longer be changed or reused after creation.
 
-| Niveau in de groep | Referentienaam | Product-ID | Duur | Prijs Nederland (incl. btw) |
+| Tier in the group | Reference name | Product ID | Duration | Price Netherlands (incl. VAT) |
 | --- | --- | --- | --- | --- |
-| 1 | Zakelijk jaar | `ritora.zakelijk.jaar` | 1 jaar | € 89,00 |
-| 1 | Zakelijk maand | `ritora.zakelijk.maand` | 1 maand | € 8,95 |
-| 2 | Persoonlijk jaar | `ritora.persoonlijk.jaar` | 1 jaar | € 49,00 |
-| 2 | Persoonlijk maand | `ritora.persoonlijk.maand` | 1 maand | € 4,95 |
+| 1 | Business year | `ritora.zakelijk.jaar` | 1 year | € 89.00 |
+| 1 | Business month | `ritora.zakelijk.maand` | 1 month | € 8.95 |
+| 2 | Personal year | `ritora.persoonlijk.jaar` | 1 year | € 49.00 |
+| 2 | Personal month | `ritora.persoonlijk.maand` | 1 month | € 4.95 |
 
-- **Niveaus**: Zakelijk staat boven Persoonlijk. Van Persoonlijk naar Zakelijk is dan een upgrade (gaat direct in), andersom een downgrade (gaat in bij de volgende verlenging). Maand en jaar van hetzelfde pakket staan op hetzelfde niveau.
-- **Prijs**: kies Nederland als basisland en laat Apple de andere landen omrekenen. Staat een van deze bedragen niet in Apple's prijslijst, kies dan het dichtstbijzijnde bedrag en meld dat aan Lovable, zodat de prijzen op de website gelijk blijven.
-- **Beschikbaarheid**: minimaal Nederland; andere landen naar keuze.
-- **Introductieaanbieding / gratis proefperiode**: geen (er is geen proefperiode afgesproken).
-- **Delen met gezin**: uit. De server telt gedeelde aankopen niet mee.
+- **Tiers**: Business sits above Personal. From Personal to Business is then an upgrade (takes effect directly), the other way around a downgrade (takes effect at the next renewal). Month and year of the same plan sit at the same tier.
+- **Price**: choose the Netherlands as the base country and let Apple convert the other countries. If one of these amounts is not in Apple's price list, choose the closest amount and report that to Lovable, so the prices on the website stay the same.
+- **Availability**: at least the Netherlands; other countries by choice.
+- **Introductory offer / free trial**: none (no trial period has been agreed).
+- **Family Sharing**: off. The server does not count shared purchases.
 
-Lokalisatie per abonnement (Nederlands):
+Localisation per subscription (English):
 
-| Product-ID | Weergavenaam | Beschrijving |
+| Product ID | Display name | Description |
 | --- | --- | --- |
-| `ritora.persoonlijk.maand` | Persoonlijk – maand | Eén voertuig, onbeperkt ritten, zakelijk en privé gescheiden. |
-| `ritora.persoonlijk.jaar` | Persoonlijk – jaar | Eén voertuig, onbeperkt ritten, zakelijk en privé gescheiden. |
-| `ritora.zakelijk.maand` | Zakelijk – maand | Meerdere voertuigen, klanten, projecten en koppelingen. |
-| `ritora.zakelijk.jaar` | Zakelijk – jaar | Meerdere voertuigen, klanten, projecten en koppelingen. |
+| `ritora.persoonlijk.maand` | Personal – month | One vehicle, unlimited trips, business and private apart. |
+| `ritora.persoonlijk.jaar` | Personal – year | One vehicle, unlimited trips, business and private apart. |
+| `ritora.zakelijk.maand` | Business – month | Several vehicles, customers, projects and connections. |
+| `ritora.zakelijk.jaar` | Business – year | Several vehicles, customers, projects and connections. |
 
-Per abonnement vraagt Apple ook een **schermafbeelding voor beoordeling** (het aankoopscherm in de app) en een korte **opmerking voor de beoordelaar**.
+Per subscription Apple also asks for a **screenshot for review** (the purchase screen in the app) and a short **note for the reviewer**.
 
-### 4. Respijtperiode bij mislukte betaling
-Abonnementen → **Respijtperiode voor facturering** → aanzetten.
+### 4. Grace period after a failed payment
+Subscriptions → **Billing Grace Period** → turn on.
 
-| Veld | Waarde |
+| Field | Value |
 | --- | --- |
-| Duur | 16 dagen |
-| Geldt voor | Alle verlengingen |
-| Omgeving | Productie en Sandbox |
+| Duration | 16 days |
+| Applies to | All renewals |
+| Environment | Production and Sandbox |
 
-De server houdt de toegang tijdens deze periode open.
+The server keeps access open during this period.
 
-### 5. Servermeldingen van Apple
-App → **App-informatie** → *App Store-servermeldingen*.
+### 5. Server notifications from Apple
+App → **App Information** → *App Store Server Notifications*.
 
-| Veld | Waarde |
+| Field | Value |
 | --- | --- |
-| Productie-URL | `https://ritora.online/api/public/v1/app-store/notifications` |
-| Sandbox-URL | dezelfde URL |
-| Versie | **Versie 2** |
+| Production URL | `https://ritora.online/api/public/v1/app-store/notifications` |
+| Sandbox URL | the same URL |
+| Version | **Version 2** |
 
-Via deze meldingen hoort RITORA van verlengingen, opzeggingen, mislukte betalingen en terugbetalingen. Verhuist RITORA later naar een eigen domein, pas dan deze twee URL's aan; het huidige adres blijft werken.
+Through these notifications RITORA hears about renewals, cancellations, failed payments and refunds. If RITORA later moves to its own domain, adjust these two URLs then; the current address keeps working.
 
-Er is **geen** sleutel voor de App Store Server API en **geen** gedeeld geheim (shared secret) nodig: de server controleert Apple's handtekening zelf.
+**No** key for the App Store Server API and **no** shared secret are needed: the server checks Apple's signature itself.
 
-### 6. Testen
-- **Gebruikers en toegang → Sandbox → Testaccounts**: maak een testaccount aan voor aankopen zonder echte betaling.
-- Testaankopen (Sandbox en TestFlight) geven op RITORA gewoon toegang; bij Instellingen → Abonnement staat er dan bij dat het een testaankoop is.
+### 6. Testing
+- **Users and Access → Sandbox → Test Accounts**: create a test account for purchases without a real payment.
+- Test purchases (Sandbox and TestFlight) give access on RITORA as normal; under Settings → Subscription it then says that it is a test purchase.
 
-### 7. Wat Apple op het aankoopscherm eist
-Naam en duur van het abonnement, de prijs per periode, en werkende links naar **gebruiksvoorwaarden** en **privacybeleid**; dezelfde links horen in App Store Connect (privacybeleid-URL en licentieovereenkomst). **De RITORA-website heeft die twee pagina's nog niet**; ze zijn nodig vóór indiening.
+### 7. What Apple requires on the purchase screen
+Name and duration of the subscription, the price per period, and working links to the **terms of use** and the **privacy policy**; the same links belong in App Store Connect (privacy policy URL and licence agreement). **The RITORA website does not have those two pages yet**; they are needed before submission.
 
 ---
 
-## Deel B — Briefing voor de Xcode-AI
+## Part B — Briefing for the Xcode-AI
 
-### Opdracht
-Bouw in de bestaande RITORA iPhone-app de aankoop van abonnementen met **StoreKit 2**. Werk in de bestaande architectuur; laat login, voertuigen en de iPhone-koppeling ongemoeid. De RITORA-server is de waarheid over wat een account mag: de app koopt bij Apple, levert het ondertekende bewijs in bij RITORA en leest daarna de status van RITORA. Gebruik geen eigen betaalroute, geen externe kooplink en geen licentiesleutels.
+### Assignment
+Build the purchase of subscriptions with **StoreKit 2** into the existing RITORA iPhone app. Work in the existing architecture; leave login, vehicles and the iPhone pairing alone. The RITORA server is the truth about what an account may do: the app buys at Apple, submits the signed proof to RITORA and then reads the status from RITORA. Use no payment route of your own, no external purchase link and no licence keys.
 
 ### Server
-- Base-URL: `https://ritora.online/api/public/v1` (dezelfde als nu).
-- Contract: `https://ritora.online/api/public/ritora-openapi.json`, versie 1.3.0, tag `subscription`.
-- Beide app-routes vragen `Authorization: Bearer <access_token>` van het ingelogde account, met de bestaande tokenverversing bij 401.
-- Een 404 op deze routes betekent dat de nieuwe API-versie nog niet is gepubliceerd; een 503 dat de Bundle Identifier nog niet op de server staat. Toon in beide gevallen "Abonnementen zijn nog niet beschikbaar", niet "geen abonnement".
+- Base URL: `https://ritora.online/api/public/v1` (the same as now).
+- Contract: `https://ritora.online/api/public/ritora-openapi.json`, version 1.3.0, tag `subscription`.
+- Both app routes ask for `Authorization: Bearer <access_token>` of the signed-in account, with the existing token refresh on 401.
+- A 404 on these routes means the new API version is not published yet; a 503 means the Bundle Identifier is not on the server yet. In both cases show "Subscriptions are not available yet", not "no subscription".
 
-### Producten
+### Products
 ```
-ritora.persoonlijk.maand   Persoonlijk, per maand
-ritora.persoonlijk.jaar    Persoonlijk, per jaar
-ritora.zakelijk.maand      Zakelijk, per maand
-ritora.zakelijk.jaar       Zakelijk, per jaar
+ritora.persoonlijk.maand   Personal, per month
+ritora.persoonlijk.jaar    Personal, per year
+ritora.zakelijk.maand      Business, per month
+ritora.zakelijk.jaar       Business, per year
 ```
-Eén abonnementsgroep `RITORA`; Zakelijk staat boven Persoonlijk. Haal namen en prijzen op met `Product.products(for:)` en toon `displayPrice`; zet geen bedragen vast in de app.
+One subscription group `RITORA`; Business sits above Personal. Fetch names and prices with `Product.products(for:)` and show `displayPrice`; do not fix any amounts in the app.
 
 ### 1. GET `/subscription`
 ```json
@@ -120,89 +120,89 @@ Eén abonnementsgroep `RITORA`; Zakelijk staat boven Persoonlijk. Haal namen en 
   "app_account_token": "3f0c9a52-6c1e-4b7a-9a0e-2f6d1c8b7e55"
 }
 ```
-- Alle velden zijn altijd aanwezig. Zonder aankoop: `active:false`, `status:"none"` en de overige velden `null`, behalve `app_account_token`.
-- `active` beslist over toegang. `plan` is `personal` of `business` en blijft gevuld bij een verlopen abonnement; gebruik het alleen samen met `active`.
-- `status`: `none`, `active`, `grace_period` (betaling mislukt, toegang loopt door tot `expires_at`), `expired`, `revoked` (terugbetaald of ingetrokken).
-- `will_renew` kan `null` zijn zolang Apple het nog niet heeft gemeld.
-- `environment`: `Production` of `Sandbox`.
-- `app_account_token` is het account-id als UUID. **Haal dit op vóór een aankoop.**
+- All fields are always present. Without a purchase: `active:false`, `status:"none"` and the other fields `null`, except `app_account_token`.
+- `active` decides about access. `plan` is `personal` or `business` and stays filled in for an expired subscription; use it only together with `active`.
+- `status`: `none`, `active`, `grace_period` (payment failed, access continues until `expires_at`), `expired`, `revoked` (refunded or revoked).
+- `will_renew` can be `null` while Apple has not reported it yet.
+- `environment`: `Production` or `Sandbox`.
+- `app_account_token` is the account id as a UUID. **Fetch this before a purchase.**
 
-### 2. Kopen
+### 2. Buying
 ```swift
 let token = UUID(uuidString: subscription.appAccountToken)!
 let result = try await product.purchase(options: [.appAccountToken(token)])
 ```
-- Geef `appAccountToken` altijd mee. Zo hoort de aankoop bij het ingelogde RITORA-account, ook als de app daarna crasht en Apple de server eerder bereikt dan de app.
-- Verwerk alleen `.success(.verified(transaction))`. Bij `.unverified` niets insturen; bij `.pending` (bijvoorbeeld Vraag om te kopen) melden dat de aankoop nog wacht; bij `.userCancelled` niets tonen.
-- Koop alleen wanneer de gebruiker is ingelogd.
+- Always pass `appAccountToken`. That way the purchase belongs to the signed-in RITORA account, also when the app crashes afterwards and Apple reaches the server before the app does.
+- Only process `.success(.verified(transaction))`. With `.unverified` submit nothing; with `.pending` (for example Ask to Buy) report that the purchase is still waiting; with `.userCancelled` show nothing.
+- Only buy when the user is signed in.
 
 ### 3. POST `/subscription/app-store`
 Body:
 ```json
 {
-  "signed_transaction": "<jwsRepresentation van de VerificationResult>",
-  "signed_renewal_info": "<optioneel: jwsRepresentation van renewalInfo>"
+  "signed_transaction": "<jwsRepresentation of the VerificationResult>",
+  "signed_renewal_info": "<optional: jwsRepresentation of renewalInfo>"
 }
 ```
-- `signed_transaction` is `verificationResult.jwsRepresentation` — de JWS van Apple, niet de JSON van de transactie en niet de oude receipt.
-- `signed_renewal_info` is optioneel en komt uit `Product.SubscriptionInfo.Status.renewalInfo.jwsRepresentation`.
-- 200: dezelfde body als GET `/subscription`, met de status die nu geldt.
-- Insturen is herhaalbaar: dezelfde transactie nogmaals sturen geeft opnieuw 200.
+- `signed_transaction` is `verificationResult.jwsRepresentation` — the JWS from Apple, not the JSON of the transaction and not the old receipt.
+- `signed_renewal_info` is optional and comes from `Product.SubscriptionInfo.Status.renewalInfo.jwsRepresentation`.
+- 200: the same body as GET `/subscription`, with the status that now applies.
+- Submitting is repeatable: sending the same transaction again gives 200 again.
 
-Roep `transaction.finish()` aan **na** een 200. Ook na een 400 of 409 afronden (opnieuw sturen verandert het antwoord niet) en de melding tonen. Bij een netwerkfout, 401 na mislukte verversing, 5xx of 503: **niet** afronden; StoreKit biedt de transactie later opnieuw aan.
+Call `transaction.finish()` **after** a 200. Also finish after a 400 or 409 (sending again does not change the answer) and show the message. On a network error, 401 after a failed refresh, 5xx or 503: do **not** finish; StoreKit offers the transaction again later.
 
-| Status | Betekenis | In de app |
+| Status | Meaning | In the app |
 | --- | --- | --- |
-| 200 | Verwerkt | Status uit het antwoord tonen |
-| 400 | Niet door de App Store ondertekend, andere app, onbekend product, lokale Xcode-aankoop of gedeeld via gezin | `detail` tonen, geen toegang |
-| 401 | Sessie verlopen | Verversen, één keer opnieuw, anders inloggen |
-| 409 | De aankoop hoort bij een ander RITORA-account | Uitleggen: log in met het account waarmee is gekocht |
-| 422 | Ongeldige invoer (`detail` is een lijst) | Programmeerfout; loggen zonder de JWS |
-| 503 | Server nog niet ingesteld | "Abonnementen zijn nog niet beschikbaar"; niet afronden |
+| 200 | Processed | Show the status from the answer |
+| 400 | Not signed by the App Store, another app, unknown product, local Xcode purchase or shared through Family Sharing | Show `detail`, no access |
+| 401 | Session expired | Refresh, try once more, otherwise sign in |
+| 409 | The purchase belongs to another RITORA account | Explain: sign in with the account that bought it |
+| 422 | Invalid input (`detail` is a list) | Programming error; log without the JWS |
+| 503 | Server not set up yet | "Subscriptions are not available yet"; do not finish |
 
-Fouten hebben de vorm `{"detail":"…"}`; bij 422 is `detail` een lijst met `loc`, `msg`, `type`.
+Errors have the shape `{"detail":"…"}`; with 422 `detail` is a list with `loc`, `msg`, `type`.
 
-### 4. Bijhouden
-- Start bij het opstarten één langlopende taak op `Transaction.updates` en stuur elke geverifieerde transactie in (verlengingen, aankopen op een ander toestel, afgeronde wachtende aankopen).
-- Stuur na het opstarten en na het inloggen alle `Transaction.currentEntitlements` in, en lees daarna GET `/subscription`.
-- Lees GET `/subscription` ook wanneer de app naar de voorgrond komt. Verlengen, opzeggen, mislukte betalingen en terugbetalingen bereiken de server rechtstreeks van Apple; de app hoeft die niet zelf te melden.
-- Offline: toon de laatst bekende serverstatus met het tijdstip; ontgrendel niets op grond van alleen lokale StoreKit-gegevens wanneer de server eerder "niet actief" zei.
+### 4. Keeping up
+- At start-up, start one long-running task on `Transaction.updates` and submit every verified transaction (renewals, purchases on another device, finished pending purchases).
+- After start-up and after signing in, submit all `Transaction.currentEntitlements`, then read GET `/subscription`.
+- Also read GET `/subscription` when the app comes to the foreground. Renewals, cancellations, failed payments and refunds reach the server directly from Apple; the app does not have to report those itself.
+- Offline: show the last known server status with the time; do not unlock anything on the basis of local StoreKit data only when the server earlier said "not active".
 
-### 5. Aankopen herstellen
-Knop **Aankopen herstellen** op het aankoopscherm en bij de instellingen: `try await AppStore.sync()`, daarna alle `Transaction.currentEntitlements` insturen en GET `/subscription` lezen. Komt er 409 terug, dan is het abonnement al aan een ander RITORA-account gekoppeld; zeg dat duidelijk.
+### 5. Restoring purchases
+**Restore Purchases** button on the purchase screen and in the settings: `try await AppStore.sync()`, then submit all `Transaction.currentEntitlements` and read GET `/subscription`. If a 409 comes back, the subscription is already linked to another RITORA account; say that clearly.
 
-### 6. Beheren en opzeggen
-Knop **Abonnement beheren**: `AppStore.showManageSubscriptions(in:)`. De app zegt zelf niets op en biedt geen terugbetaling aan. Toon bij `will_renew:false` "Opgezegd, toegang tot <datum>" en bij `grace_period` een oproep om de betaalgegevens te controleren.
+### 6. Managing and cancelling
+**Manage Subscription** button: `AppStore.showManageSubscriptions(in:)`. The app itself cancels nothing and offers no refund. With `will_renew:false` show "Cancelled, access until <date>" and with `grace_period` a prompt to check the payment details.
 
-### 7. Account en Apple ID
-- Een abonnement hoort bij één RITORA-account. Logt iemand met dezelfde Apple ID in op een ander RITORA-account, dan geeft insturen 409; bied dan geen tweede aankoop aan zonder uitleg.
-- Uitloggen verandert het abonnement niet.
-- **Account verwijderen stopt het abonnement bij Apple niet.** Toon vóór het verwijderen een waarschuwing met een knop naar Abonnement beheren wanneer `active` waar is.
+### 7. Account and Apple ID
+- A subscription belongs to one RITORA account. If someone signs in with the same Apple ID on another RITORA account, submitting gives 409; then do not offer a second purchase without an explanation.
+- Signing out does not change the subscription.
+- **Deleting the account does not stop the subscription at Apple.** Show a warning before deleting with a button to Manage Subscription when `active` is true.
 
-### 8. Aankoopscherm (eisen van Apple)
-Per product: naam, duur, prijs per periode (`displayPrice`), dat het automatisch verlengt tot opzegging, en links naar gebruiksvoorwaarden en privacybeleid. Verder Aankopen herstellen. Geen verwijzing naar kopen buiten de app. De pakketinhoud:
-- Persoonlijk: één voertuig, onbeperkt ritten, zakelijk en privé gescheiden, maand- en jaaroverzichten, website en iPhone-app.
-- Zakelijk: alles van Persoonlijk plus meerdere voertuigen, klanten en projecten, wijzigingsgeschiedenis en alleen-lezen sleutels voor externe systemen.
+### 8. Purchase screen (requirements from Apple)
+Per product: name, duration, price per period (`displayPrice`), that it renews automatically until cancelled, and links to the terms of use and the privacy policy. Also Restore Purchases. No reference to buying outside the app. The plan content:
+- Personal: one vehicle, unlimited trips, business and private apart, monthly and yearly overviews, website and iPhone app.
+- Business: everything in Personal plus several vehicles, customers and projects, change history and read-only keys for external systems.
 
-De server dwingt deze grenzen nog niet af. Verberg of blokkeer in de app dus nog geen bestaande functies op grond van het pakket zonder overleg met de eigenaar.
+The server does not enforce these limits yet. So do not hide or block any existing features in the app on the basis of the plan without consulting the owner.
 
-### 9. Testen
-- Een **StoreKit-configuratiebestand in Xcode** is bruikbaar voor het scherm, maar die aankopen zijn lokaal ondertekend: de server weigert ze met 400. Dat is bedoeld.
-- De serverkoppeling test je met een **Sandbox-testaccount** op een echt toestel of via **TestFlight**. De server accepteert `Sandbox` en `Production`.
-- In Sandbox verlengt een maandabonnement elke paar minuten en stopt het na een aantal verlengingen; handig om verlopen te zien.
+### 9. Testing
+- A **StoreKit configuration file in Xcode** is usable for the screen, but those purchases are signed locally: the server refuses them with 400. That is intentional.
+- You test the server link with a **Sandbox test account** on a real device or via **TestFlight**. The server accepts `Sandbox` and `Production`.
+- In Sandbox a monthly subscription renews every few minutes and stops after a number of renewals; useful to see expiring.
 
-### Acceptatietests
-- Zonder sessie is kopen niet mogelijk.
-- GET `/subscription` vóór een aankoop: `active:false`, `status:"none"`, `app_account_token` gevuld.
-- Sandbox-aankoop Persoonlijk maand → POST 200 → GET toont `active:true`, `plan:"personal"`, `period:"monthly"`, `environment:"Sandbox"`; de website toont hetzelfde bij Instellingen → Abonnement.
-- App afsluiten direct na de aankoop, vóór het insturen: na opnieuw starten wordt de transactie alsnog ingestuurd en afgerond.
-- Upgrade naar Zakelijk: GET toont `plan:"business"`.
-- Opzeggen in Sandbox: `will_renew:false`, `active` blijft waar tot `expires_at`, daarna `expired`.
-- Aankopen herstellen na opnieuw installeren: toegang terug zonder nieuwe aankoop.
-- Zelfde Apple ID, ander RITORA-account: 409 en een begrijpelijke melding, geen toegang.
-- Lokale Xcode-aankoop: 400, geen toegang.
-- Netwerk uit tijdens het insturen: transactie blijft openstaan en wordt later verwerkt.
-- Geen JWS, tokens of wachtwoorden in logs of analytics.
+### Acceptance tests
+- Without a session buying is not possible.
+- GET `/subscription` before a purchase: `active:false`, `status:"none"`, `app_account_token` filled in.
+- Sandbox purchase Personal month → POST 200 → GET shows `active:true`, `plan:"personal"`, `period:"monthly"`, `environment:"Sandbox"`; the website shows the same under Settings → Subscription.
+- Close the app directly after the purchase, before submitting: after restarting, the transaction is still submitted and finished.
+- Upgrade to Business: GET shows `plan:"business"`.
+- Cancelling in Sandbox: `will_renew:false`, `active` stays true until `expires_at`, then `expired`.
+- Restoring purchases after reinstalling: access back without a new purchase.
+- Same Apple ID, another RITORA account: 409 and an understandable message, no access.
+- Local Xcode purchase: 400, no access.
+- Network off while submitting: the transaction stays open and is processed later.
+- No JWS, tokens or passwords in logs or analytics.
 
-### Terugrapportage
-Meld welke schermen zijn toegevoegd, de gebruikte Bundle Identifier, en per acceptatietest de uitkomst met de exacte HTTP-status. Wijzig het contract niet stilzwijgend; meld een ontbrekend veld of endpoint eerst.
+### Reporting back
+Report which screens were added, the Bundle Identifier used, and per acceptance test the outcome with the exact HTTP status. Do not change the contract silently; report a missing field or endpoint first.

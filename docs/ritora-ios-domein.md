@@ -1,52 +1,52 @@
-# Briefing voor de Xcode-AI — RITORA verhuist naar ritora.online
+# Briefing for the Xcode-AI — RITORA moves to ritora.online
 
-Datum: 2026-12-18. Contract: `docs/ritora-openapi.json` versie **1.5.0** (ongewijzigd; alleen het adres van de server is anders).
+Date: 2026-12-18. Contract: `docs/ritora-openapi.json` version **1.5.0** (unchanged; only the address of the server is different).
 
-## Wat is er veranderd
-RITORA heeft een eigen domein. Website en API staan op hetzelfde adres.
+## What has changed
+RITORA has its own domain. Website and API sit at the same address.
 
-| | Oud | Nieuw |
+| | Old | New |
 |---|---|---|
 | Website | `https://screenshot-to-web-magic-783.lovable.app` | `https://ritora.online` |
-| API-basisadres | `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` | `https://ritora.online/api/public/v1` |
+| API base address | `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` | `https://ritora.online/api/public/v1` |
 | Contract | `…lovable.app/api/public/ritora-openapi.json` | `https://ritora.online/api/public/ritora-openapi.json` |
-| App Store-meldingen | `…lovable.app/api/public/v1/app-store/notifications` | `https://ritora.online/api/public/v1/app-store/notifications` |
+| App Store notifications | `…lovable.app/api/public/v1/app-store/notifications` | `https://ritora.online/api/public/v1/app-store/notifications` |
 
-Niet veranderd: alle paden, velden, statuscodes, accounts, wachtwoorden, tokens, product-ID's en de Bundle Identifier (`nl.manandcam.ritora`). Het is dezelfde server en dezelfde opslag; alleen de hostnaam is anders.
+Not changed: all paths, fields, status codes, accounts, passwords, tokens, product IDs and the Bundle Identifier (`nl.manandcam.ritora`). It is the same server and the same storage; only the host name is different.
 
-## Waarom de app moet worden aangepast
-`ritora.online` is het hoofdadres. Zodra het domein actief is, verwijzen het oude adres en `www.ritora.online` door naar `https://ritora.online`. Reken er **niet** op dat de app die doorverwijzing goed volgt:
+## Why the app must be adjusted
+`ritora.online` is the main address. As soon as the domain is active, the old address and `www.ritora.online` redirect to `https://ritora.online`. Do **not** count on the app following that redirect correctly:
 
-- `URLSession` maakt van een `POST`, `PUT` of `DELETE` bij een 301/302 een `GET` zonder body: de rit wordt dan niet opgeslagen terwijl het antwoord er goed uit kan zien.
-- `URLSession` stuurt de `Authorization`-header niet mee naar een andere host: het verzoek eindigt in 401.
+- `URLSession` turns a `POST`, `PUT` or `DELETE` into a `GET` without body on a 301/302: the trip is then not stored while the answer can look fine.
+- `URLSession` does not send the `Authorization` header to another host: the request ends in 401.
 
-Gebruik dus rechtstreeks `https://ritora.online`, zonder `www`.
+So use `https://ritora.online` directly, without `www`.
 
-## Opdracht
-1. Zet het productie-basisadres op `https://ritora.online/api/public/v1`. Houd het op één plek (configuratie of build setting), niet verspreid door de code.
-2. Zoek in het hele project naar `screenshot-to-web-magic-783.lovable.app` en `lovable.app` en vervang elk voorkomen: netwerkcode, tests, previews, `Info.plist`, `.xcconfig`, StoreKit-configuratie, links naar de website in de app.
-3. Volg geen doorverwijzingen voor API-verzoeken. Implementeer `urlSession(_:task:willPerformHTTPRedirection:newRequest:completionHandler:)` en geef `nil` terug; behandel een 3xx als fout met een duidelijke logregel (host en statuscode, nooit tokens). Zo kan een verkeerd adres nooit meer stil een `POST` in een `GET` veranderen.
-4. Laat de gebruiker ingelogd. Access- en refresh-token in de Keychain blijven geldig, want ze horen bij het account en niet bij de hostnaam. Forceer geen uitloggen en wis geen lokale ritten of wachtrij.
-5. Laat de wachtrij met nog niet verstuurde ritten, locatiebezoeken en verwijderingen intact en verstuur die naar het nieuwe adres. Sla in de wachtrij alleen paden op, geen volledige URL's; staat er wel een volledige URL in, herschrijf dan de host bij het versturen.
-6. Bewaar cursors (zoals `deleted_after` voor `GET /trips/deletions`) ongewijzigd; ze blijven kloppen.
-7. Controleer of de app ergens op de hostnaam vertrouwt: App Transport Security-uitzonderingen, certificate pinning, een lijst met toegestane hosts, Associated Domains. Vervang de oude host door `ritora.online`. Er is geen ATS-uitzondering nodig: het nieuwe adres is gewoon HTTPS.
-8. Links in de app naar de website (inloggen op de website, voorwaarden, privacy, hulp) wijzen naar `https://ritora.online`.
+## Assignment
+1. Set the production base address to `https://ritora.online/api/public/v1`. Keep it in one place (configuration or build setting), not spread through the code.
+2. Search the whole project for `screenshot-to-web-magic-783.lovable.app` and `lovable.app` and replace every occurrence: network code, tests, previews, `Info.plist`, `.xcconfig`, StoreKit configuration, links to the website inside the app.
+3. Do not follow redirects for API requests. Implement `urlSession(_:task:willPerformHTTPRedirection:newRequest:completionHandler:)` and return `nil`; treat a 3xx as an error with a clear log line (host and status code, never tokens). That way a wrong address can no longer silently turn a `POST` into a `GET`.
+4. Keep the user signed in. Access and refresh tokens in the Keychain stay valid, because they belong to the account and not to the host name. Do not force a sign-out and do not clear local trips or the queue.
+5. Keep the queue with trips, location visits and deletions that have not been sent yet intact, and send those to the new address. Store only paths in the queue, not full URLs; if a full URL is in there, rewrite the host when sending.
+6. Keep cursors (such as `deleted_after` for `GET /trips/deletions`) unchanged; they stay correct.
+7. Check whether the app relies on the host name anywhere: App Transport Security exceptions, certificate pinning, a list of allowed hosts, Associated Domains. Replace the old host with `ritora.online`. No ATS exception is needed: the new address is simply HTTPS.
+8. Links in the app to the website (signing in on the website, terms, privacy, help) point to `https://ritora.online`.
 
-## Buiten Xcode (door de eigenaar in App Store Connect)
-- **App Store Server Notifications V2**, productie én sandbox: zet de URL op `https://ritora.online/api/public/v1/app-store/notifications`. Reken er niet op dat Apple een doorverwijzing volgt (niet getest); met het oude adres kunnen verlengingen en opzeggingen wegblijven.
-- Marketing-URL, ondersteunings-URL en privacybeleid-URL: gebruik `https://ritora.online/…` zodra die pagina's bestaan.
+## Outside Xcode (by the owner in App Store Connect)
+- **App Store Server Notifications V2**, production and sandbox: set the URL to `https://ritora.online/api/public/v1/app-store/notifications`. Do not count on Apple following a redirect (not tested); with the old address renewals and cancellations can be missed.
+- Marketing URL, support URL and privacy policy URL: use `https://ritora.online/…` as soon as those pages exist.
 
-## Volgorde
-Het domein wordt op dit moment nog ingesteld. Lever de aangepaste app pas uit als de eerste controle hieronder slaagt. Tot dat moment werkt het oude adres nog zoals voorheen.
+## Order
+The domain is still being set up at the moment. Only ship the adjusted app when the first check below succeeds. Until then the old address still works as before.
 
-## Acceptatiecontroles
-| # | Controle | Verwacht |
+## Acceptance checks
+| # | Check | Expected |
 |---|---|---|
-| 1 | `GET https://ritora.online/api/public/v1/vehicles` zonder token | 401 met JSON, geen 3xx |
+| 1 | `GET https://ritora.online/api/public/v1/vehicles` without token | 401 with JSON, no 3xx |
 | 2 | `GET https://ritora.online/api/public/ritora-openapi.json` | 200, `info.version` = 1.5.0, `servers[0].url` = `https://ritora.online` |
-| 3 | App bijwerken terwijl de gebruiker is ingelogd | blijft ingelogd, geen nieuw wachtwoord nodig |
-| 4 | Rit die vóór de update in de wachtrij stond | komt na de update op de website te staan |
-| 5 | Nieuwe rit, wijziging, classificatie en verwijdering | 201 / 200 / 200 / 204 van host `ritora.online` |
-| 6 | Zoeken in het project naar `lovable.app` | geen treffers |
-| 7 | Basisadres tijdelijk op `https://www.ritora.online/...` zetten | de app meldt een fout en stuurt niets stil door |
-| 8 | Sandbox-aankoop of testmelding vanuit App Store Connect | melding komt aan op het nieuwe adres (200) |
+| 3 | Update the app while the user is signed in | stays signed in, no new password needed |
+| 4 | Trip that was in the queue before the update | appears on the website after the update |
+| 5 | New trip, change, classification and deletion | 201 / 200 / 200 / 204 from host `ritora.online` |
+| 6 | Searching the project for `lovable.app` | no hits |
+| 7 | Temporarily set the base address to `https://www.ritora.online/...` | the app reports an error and silently sends nothing on |
+| 8 | Sandbox purchase or test notification from App Store Connect | notification arrives at the new address (200) |
