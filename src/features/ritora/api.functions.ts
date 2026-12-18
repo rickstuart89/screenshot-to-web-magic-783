@@ -35,7 +35,7 @@ export const integrationKeysFn = createServerFn({ method: 'GET' }).handler(async
 });
 
 export const createIntegrationKeyFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ name: z.string().trim().min(1, 'Geef de koppeling een naam.').max(100) }))
+  .inputValidator(z.object({ name: z.string().trim().min(1, 'Give the connection a name.').max(100) }))
   .handler(async ({ data }) => apiCall<NewIntegrationKey>('/integrations/keys', { method: 'POST', body: data }));
 
 export const revokeIntegrationKeyFn = createServerFn({ method: 'POST' })
@@ -62,15 +62,15 @@ export const unlinkIphoneFn = createServerFn({ method: 'POST' }).handler(async (
 export type AuthResult = { ok: true; email: string; signedIn: boolean } | { ok: false; message: string };
 
 const loginCredentials = z.object({
-  email: z.string().trim().email('Vul een geldig e-mailadres in.'),
-  password: z.string().min(1, 'Vul je wachtwoord in.'),
+  email: z.string().trim().email('Enter a valid email address.'),
+  password: z.string().min(1, 'Enter your password.'),
 });
 
 /** The API asks for a name at registration and a password of at least 12 characters. */
 const registerCredentials = z.object({
-  email: z.string().trim().email('Vul een geldig e-mailadres in.'),
-  full_name: z.string().trim().min(1, 'Vul je naam in.').max(200),
-  password: z.string().min(12, 'Het wachtwoord moet minstens 12 tekens hebben.'),
+  email: z.string().trim().email('Enter a valid email address.'),
+  full_name: z.string().trim().min(1, 'Enter your name.').max(200),
+  password: z.string().min(12, 'The password must be at least 12 characters long.'),
 });
 
 export const tripInputSchema = z
@@ -95,7 +95,7 @@ export const tripInputSchema = z
     expected_version: z.number().int().positive().optional(),
   })
   .refine((value) => !value.ended_at || Date.parse(value.ended_at) > Date.parse(value.started_at), {
-    message: 'De eindtijd moet na de starttijd liggen.',
+    message: 'The end time must be after the start time.',
   })
   .refine(
     (value) => {
@@ -104,7 +104,7 @@ export const tripInputSchema = z
       if (start === undefined || start === null || end === undefined || end === null) return true;
       return end >= start;
     },
-    { message: 'De eindstand mag niet lager zijn dan de beginstand.' },
+    { message: 'The closing reading may not be lower than the opening reading.' },
   );
 
 export const vehicleInputSchema = z
@@ -113,20 +113,20 @@ export const vehicleInputSchema = z
     manufacturer: z.string().trim().max(100).default(''),
     model_name: z.string().trim().max(100).default(''),
     registration_number: z.string().trim().max(20).default(''),
-    vehicle_type: z.string().trim().max(60).default('Personenauto'),
-    fuel_type: z.string().trim().max(40).default('Elektrisch'),
+    vehicle_type: z.string().trim().max(60).default('Car'),
+    fuel_type: z.string().trim().max(40).default('Electric'),
     initial_odometer: z.number().nonnegative().nullable().optional(),
     current_odometer: z.number().nonnegative().nullable().optional(),
     bluetooth_identifier: z.string().trim().max(100).nullable().optional(),
     is_default: z.boolean().default(false),
   })
   .refine((value) => value.manufacturer !== '' || value.model_name !== '', {
-    message: 'Geef minstens het merk of het model op.',
+    message: 'Give at least the make or the model.',
   });
 
 export const customerInputSchema = z.object({
   id: z.string().min(1).max(100).optional(),
-  name: z.string().trim().min(1, 'Geef de klant een naam.').max(200),
+  name: z.string().trim().min(1, 'Give the customer a name.').max(200),
   company_name: z.string().trim().max(200).default(''),
   address: z.string().trim().max(500).default(''),
   contact_information: z.string().trim().max(500).default(''),
@@ -135,7 +135,7 @@ export const customerInputSchema = z.object({
 
 export const projectInputSchema = z.object({
   id: z.string().min(1).max(100).optional(),
-  name: z.string().trim().min(1, 'Geef het project een naam.').max(200),
+  name: z.string().trim().min(1, 'Give the project a name.').max(200),
   project_number: z.string().trim().max(60).default(''),
   customer_id: z.string().min(1).max(100).nullable().optional(),
   address: z.string().trim().max(500).default(''),
@@ -186,10 +186,10 @@ export const loginFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }): Promise<AuthResult> => {
     const result = await apiCall<JsonValue>('/auth/login', { method: 'POST', body: data, auth: false });
     if (!result.ok) {
-      return { ok: false, message: result.status === 401 ? 'E-mailadres of wachtwoord is onjuist.' : result.message };
+      return { ok: false, message: result.status === 401 ? 'Email address or password is incorrect.' : result.message };
     }
     const access = stringField(result.data, 'access_token');
-    if (!access) return { ok: false, message: 'De API gaf geen geldige sessie terug.' };
+    if (!access) return { ok: false, message: 'The API did not return a valid session.' };
     storeTokens({ access, refresh: stringField(result.data, 'refresh_token'), email: data.email });
     return { ok: true, email: data.email, signedIn: true };
   });
@@ -199,7 +199,7 @@ export const registerFn = createServerFn({ method: 'POST' })
   .handler(async ({ data }): Promise<AuthResult> => {
     const created = await apiCall<JsonValue>('/auth/register', { method: 'POST', body: data, auth: false });
     if (!created.ok) {
-      return { ok: false, message: created.status === 409 ? 'Dit e-mailadres is al in gebruik.' : created.message };
+      return { ok: false, message: created.status === 409 ? 'This email address is already in use.' : created.message };
     }
     return { ok: true, email: data.email, signedIn: await openSession(data.email, data.password) };
   });
@@ -289,7 +289,7 @@ export const saveTripFn = createServerFn({ method: 'POST' })
     const { id, expected_version, ...values } = data;
     if (id) {
       if (expected_version === undefined) {
-        return { ok: false, status: 422, code: 'invalid', message: 'De versie van deze rit ontbreekt. Vernieuw de pagina en probeer opnieuw.' };
+        return { ok: false, status: 422, code: 'invalid', message: 'The version of this trip is missing. Refresh the page and try again.' };
       }
       return apiCall<Trip>(`/trips/${encodeURIComponent(id)}`, { method: 'PUT', body: { ...values, id, expected_version } });
     }
@@ -357,10 +357,10 @@ export const exportAccountFn = createServerFn({ method: 'GET' }).handler(async (
 
 /** Deleting the account only works with the account password; a wrong one keeps the session. */
 export const deleteAccountFn = createServerFn({ method: 'POST' })
-  .inputValidator(z.object({ password: z.string().min(1, 'Vul je wachtwoord in.') }))
+  .inputValidator(z.object({ password: z.string().min(1, 'Enter your password.') }))
   .handler(async ({ data }): Promise<ApiCall<JsonValue>> => {
     const result = await apiCall<JsonValue>('/auth/account/delete', { method: 'POST', body: { password: data.password } });
     if (result.ok) clearTokens();
     if (result.ok) return result;
-    return { ok: false, status: result.status, code: result.code, message: result.status === 401 ? 'Het wachtwoord is niet correct.' : result.message };
+    return { ok: false, status: result.status, code: result.code, message: result.status === 401 ? 'The password is not correct.' : result.message };
   });

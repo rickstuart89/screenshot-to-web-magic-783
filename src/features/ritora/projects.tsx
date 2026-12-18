@@ -47,8 +47,8 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
   return (
     <>
       <PageHeading
-        title="Projecten"
-        subtitle="Projecten die je aan een rit kunt koppelen."
+        title="Projects"
+        subtitle="Projects you can link to a trip."
         action={
           <Button
             size="sm"
@@ -58,7 +58,7 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
             }}
           >
             <Plus className="mr-2 size-4" />
-            Nieuw project
+            New project
           </Button>
         }
       />
@@ -74,22 +74,22 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
           <div className="panel-header">
             <div className="panel-heading">
               <FolderOpen />
-              {editing ? `Bewerk ${editing.name}` : 'Nieuw project'}
+              {editing ? `Edit ${editing.name}` : 'New project'}
             </div>
             <Button variant="ghost" size="sm" onClick={() => { setShowForm(false); setEditing(null); }}>
-              Sluiten
+              Close
             </Button>
           </div>
           <form onSubmit={submit} className="trip-body">
             <div className="form-grid">
               <label className="form-field">
-                Naam
-                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="Bijvoorbeeld Werk aan de Wage" />
+                Name
+                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="For example Northside depot" />
               </label>
               <label className="form-field">
-                Klant
+                Customer
                 <select name="customer_id" defaultValue={editing?.customer_id ?? ''}>
-                  <option value="">Geen klant</option>
+                  <option value="">No customer</option>
                   {customers.map((customer) => (
                     <option key={customer.id} value={customer.id}>
                       {customer.name}
@@ -98,17 +98,17 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
                 </select>
               </label>
               <label className="form-field">
-                Projectnummer
+                Project number
                 <input name="project_number" defaultValue={editing?.project_number ?? ''} />
               </label>
               <label className="form-field">
-                Adres
+                Address
                 <input name="address" defaultValue={editing?.address ?? ''} />
               </label>
             </div>
             <div className="form-submit">
               <Button disabled={busy} type="submit">
-                {busy ? 'Opslaan…' : 'Opslaan'}
+                {busy ? 'Saving…' : 'Save'}
               </Button>
             </div>
           </form>
@@ -119,24 +119,24 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
         <div className="panel-header">
           <div className="panel-heading">
             <FolderOpen />
-            {projects.length} projecten
+            {projects.length} projects
           </div>
         </div>
         {projects.length === 0 ? (
           <div className="empty-state">
             <FolderOpen />
-            <strong>Nog geen projecten</strong>
-            Voeg er een toe om ritten aan een project te koppelen.
+            <strong>No projects yet</strong>
+            Add one to link trips to a project.
           </div>
         ) : (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Naam</th>
-                  <th>Klant</th>
-                  <th>Projectnummer</th>
-                  <th>Adres</th>
+                  <th>Name</th>
+                  <th>Customer</th>
+                  <th>Project number</th>
+                  <th>Address</th>
                   <th />
                 </tr>
               </thead>
@@ -151,7 +151,7 @@ export function ProjectsPage({ projects, customers }: { projects: Project[]; cus
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`${project.name} bewerken`}
+                        aria-label={`Edit ${project.name}`}
                         onClick={() => {
                           setEditing(project);
                           setShowForm(true);

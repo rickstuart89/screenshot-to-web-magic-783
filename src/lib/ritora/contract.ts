@@ -4,13 +4,13 @@ import type { LocationStay, Trip, TripFilters, TripList, Vehicle } from './types
 export const CLASSIFICATIONS = ['pending', 'business', 'private', 'mixed'] as const;
 
 export function classificationLabel(value: string): string {
-  if (value === 'business') return 'Zakelijk';
-  if (value === 'private') return 'Privé';
-  if (value === 'mixed') return 'Gemengd';
-  return 'Niet geclassificeerd';
+  if (value === 'business') return 'Business';
+  if (value === 'private') return 'Private';
+  if (value === 'mixed') return 'Mixed';
+  return 'Unclassified';
 }
 
-/** Starting point for the ritten filter state, used by links that jump to the list. */
+/** Starting point for the trips filter state, used by links that jump to the list. */
 export const defaultTripSearch = { started_after: '', started_before: '', vehicle_id: '', classification: '', page: 1 };
 
 /**
@@ -108,11 +108,11 @@ export function odometerRunsBackwards(vehicle: Vehicle): boolean {
   return vehicle.initial_odometer !== null && vehicle.current_odometer !== null && vehicle.current_odometer < vehicle.initial_odometer;
 }
 
-/** A vehicle has no name field; lists show "merk model · kenteken". */
+/** A vehicle has no name field; lists show "make model · registration". */
 export function vehicleLabel(vehicle: Vehicle): string {
   const name = [vehicle.manufacturer, vehicle.model_name].filter(Boolean).join(' ');
   if (name && vehicle.registration_number) return `${name} · ${vehicle.registration_number}`;
-  return name || vehicle.registration_number || 'Voertuig';
+  return name || vehicle.registration_number || 'Vehicle';
 }
 
 /** The odometer to show: the latest reading, falling back to the opening one. */
@@ -121,22 +121,22 @@ export function vehicleOdometer(vehicle: Vehicle): number | null {
 }
 
 export function formatKm(value: number | null | undefined): string {
-  return new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value ?? 0);
+  return new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value ?? 0);
 }
 
-/** An odometer is read in whole kilometres, so it never shows decimals like "310.000,0". */
+/** An odometer is read in whole kilometres, so it never shows decimals like "310,000.0". */
 export function formatWholeKm(value: number | null | undefined): string {
-  return new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 }).format(value ?? 0);
+  return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value ?? 0);
 }
 
 export function formatDate(value: string | null): string {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date(value));
 }
 
 export function formatTime(value: string | null): string {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }).format(new Date(value));
 }
 
 export function formatDateTime(value: string | null): string {
@@ -145,7 +145,7 @@ export function formatDateTime(value: string | null): string {
 }
 
 export function monthLabel(year: number, month: number): string {
-  return new Intl.DateTimeFormat('nl-NL', { month: 'long', year: 'numeric' }).format(new Date(Date.UTC(year, month - 1, 1)));
+  return new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
 export function isVersionConflict(result: { ok: boolean; status: number }): boolean {
@@ -157,21 +157,21 @@ export function isVersionConflict(result: { ok: boolean; status: number }): bool
  * the interface shows whatever plain values it carries instead of guessing keys.
  */
 export function auditSummary(entry: unknown): string {
-  if (entry === null || typeof entry !== 'object') return String(entry ?? 'Wijziging');
+  if (entry === null || typeof entry !== 'object') return String(entry ?? 'Change');
   if (Array.isArray(entry)) return entry.map((item) => auditSummary(item)).join(' · ');
   const parts = Object.entries(entry as Record<string, unknown>)
     .filter(([, value]) => typeof value === 'string' || typeof value === 'number')
     .map(([key, value]) => `${key}: ${String(value)}`);
-  return parts.join(' · ') || 'Wijziging';
+  return parts.join(' · ') || 'Change';
 }
 
-/** "2 u 05 min", "45 min" or "minder dan 1 min": time on location is shown in hours and minutes. */
+/** "2 h 05 min", "45 min" or "under 1 min": time on location is shown in hours and minutes. */
 export function formatDuration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 1) return 'minder dan 1 min';
+  if (minutes < 1) return 'under 1 min';
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  return hours === 0 ? `${rest} min` : `${hours} u ${String(rest).padStart(2, '0')} min`;
+  return hours === 0 ? `${rest} min` : `${hours} h ${String(rest).padStart(2, '0')} min`;
 }
 
 /**

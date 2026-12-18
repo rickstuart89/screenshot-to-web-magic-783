@@ -43,7 +43,7 @@ function trip(overrides: Partial<Trip>): Trip {
     business_distance_kilometers: null,
     private_distance_kilometers: null,
     detour_reason: null,
-    detection_method: 'Handmatig',
+    detection_method: 'Manual',
     route_points: [],
     audit_entries: [],
     version: 1,
@@ -59,8 +59,8 @@ function vehicle(overrides: Partial<Vehicle>): Vehicle {
     manufacturer: '',
     model_name: '',
     registration_number: '',
-    vehicle_type: 'Personenauto',
-    fuel_type: 'Elektrisch',
+    vehicle_type: 'Car',
+    fuel_type: 'Electric',
     initial_odometer: null,
     current_odometer: null,
     bluetooth_identifier: null,
@@ -144,11 +144,11 @@ describe('API response shapes', () => {
 });
 
 describe('classification and distance', () => {
-  it('labels every classification in Dutch', () => {
-    expect(classificationLabel('business')).toBe('Zakelijk');
-    expect(classificationLabel('private')).toBe('Privé');
-    expect(classificationLabel('mixed')).toBe('Gemengd');
-    expect(classificationLabel('pending')).toBe('Niet geclassificeerd');
+  it('labels every classification in English', () => {
+    expect(classificationLabel('business')).toBe('Business');
+    expect(classificationLabel('private')).toBe('Private');
+    expect(classificationLabel('mixed')).toBe('Mixed');
+    expect(classificationLabel('pending')).toBe('Unclassified');
   });
 
   it('lets a manual correction win over the GPS measurement', () => {
@@ -174,7 +174,7 @@ describe('vehicles and audit entries', () => {
 
   it('summarises a free-form audit entry without guessing its keys', () => {
     expect(auditSummary({ action: 'classification', reason: 'klantbezoek' })).toBe('action: classification · reason: klantbezoek');
-    expect(auditSummary({})).toBe('Wijziging');
+    expect(auditSummary({})).toBe('Change');
   });
 });
 
@@ -186,48 +186,48 @@ describe('conflicts', () => {
   });
 });
 
-describe('zakelijk en privé per rit', () => {
-  it('telt een zakelijke rit volledig als zakelijk, ook als de app geen verdeling meestuurt', () => {
+describe('business and private per trip', () => {
+  it('counts a business trip fully as business, even when the app sends no split', () => {
     expect(tripSplit(trip({ classification: 'business', gps_distance_kilometers: 2.23 }))).toEqual({ business: 2.23, private: 0 });
   });
 
-  it('telt een privérit volledig als privé', () => {
+  it('counts a private trip fully as private', () => {
     expect(tripSplit(trip({ classification: 'private', gps_distance_kilometers: 4.11 }))).toEqual({ business: 0, private: 4.11 });
   });
 
-  it('gebruikt de gecorrigeerde afstand boven de GPS-afstand', () => {
+  it('uses the corrected distance above the GPS distance', () => {
     expect(tripSplit(trip({ classification: 'private', gps_distance_kilometers: 4.11, corrected_distance_kilometers: 5 })).private).toBe(5);
   });
 
-  it('neemt bij een gemengde rit de ingevulde verdeling over', () => {
+  it('takes the entered split for a mixed trip', () => {
     expect(
       tripSplit(trip({ classification: 'mixed', gps_distance_kilometers: 10, business_distance_kilometers: 6, private_distance_kilometers: 4 })),
     ).toEqual({ business: 6, private: 4 });
   });
 
-  it('telt een niet-geclassificeerde rit nergens bij', () => {
+  it('counts an unclassified trip nowhere', () => {
     expect(tripSplit(trip({ classification: 'pending', gps_distance_kilometers: 3 }))).toEqual({ business: null, private: null });
   });
 });
 
-describe('kilometerstand van een voertuig', () => {
-  const stand = (initial: number | null, current: number | null) =>
+describe('a vehicle odometer', () => {
+  const reading = (initial: number | null, current: number | null) =>
     ({ initial_odometer: initial, current_odometer: current }) as Vehicle;
 
-  it('meldt een huidige stand die lager is dan de beginstand', () => {
-    expect(odometerRunsBackwards(stand(312138, 310000))).toBe(true);
+  it('reports a current reading lower than the opening one', () => {
+    expect(odometerRunsBackwards(reading(312138, 310000))).toBe(true);
   });
 
-  it('meldt niets bij een oplopende of onbekende stand', () => {
-    expect(odometerRunsBackwards(stand(310000, 312138))).toBe(false);
-    expect(odometerRunsBackwards(stand(310000, 310000))).toBe(false);
-    expect(odometerRunsBackwards(stand(null, 310000))).toBe(false);
+  it('reports nothing for a rising or unknown reading', () => {
+    expect(odometerRunsBackwards(reading(310000, 312138))).toBe(false);
+    expect(odometerRunsBackwards(reading(310000, 310000))).toBe(false);
+    expect(odometerRunsBackwards(reading(null, 310000))).toBe(false);
   });
 
-  it('toont een kilometerstand zonder decimalen', () => {
-    expect(formatWholeKm(310000)).toBe('310.000');
-    expect(formatWholeKm(312138)).toBe('312.138');
-    expect(formatWholeKm(310000.4)).toBe('310.000');
+  it('shows an odometer without decimals', () => {
+    expect(formatWholeKm(310000)).toBe('310,000');
+    expect(formatWholeKm(312138)).toBe('312,138');
+    expect(formatWholeKm(310000.4)).toBe('310,000');
     expect(formatWholeKm(null)).toBe('0');
   });
 });

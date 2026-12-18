@@ -18,23 +18,23 @@ export async function register(input: Credentials & { full_name: string }) {
     user_metadata: { full_name: input.full_name },
   });
   if (error || !data.user) {
-    if (error?.code === 'email_exists' || error?.code === 'user_already_exists') throw fail(409, 'Dit e-mailadres is al in gebruik.');
-    if (error?.code === 'weak_password') throw fail(422, 'Dit wachtwoord is te zwak of komt voor in een bekend datalek. Kies een ander wachtwoord.');
+    if (error?.code === 'email_exists' || error?.code === 'user_already_exists') throw fail(409, 'This email address is already in use.');
+    if (error?.code === 'weak_password') throw fail(422, 'This password is too weak or appears in a known data leak. Choose another password.');
     console.error('[ritora] register failed', error?.code, error?.message);
-    throw fail(500, 'Het account kon niet worden aangemaakt.');
+    throw fail(500, 'The account could not be created.');
   }
   return { id: data.user.id, email: data.user.email ?? input.email, full_name: input.full_name };
 }
 
 export async function login(input: Credentials) {
   const { data, error } = await anonClient().auth.signInWithPassword(input);
-  if (error || !data.session) throw fail(401, 'E-mailadres of wachtwoord is onjuist.');
+  if (error || !data.session) throw fail(401, 'Email address or password is incorrect.');
   return tokenBody(data.session);
 }
 
 export async function refresh(refreshToken: string) {
   const { data, error } = await anonClient().auth.refreshSession({ refresh_token: refreshToken });
-  if (error || !data.session) throw fail(401, 'De sessie is verlopen. Log opnieuw in.');
+  if (error || !data.session) throw fail(401, 'The session has expired. Sign in again.');
   return tokenBody(data.session);
 }
 
@@ -59,9 +59,9 @@ export async function exportAccount(request: Request) {
 /** Removes every record of the caller and then the account itself; needs the account password. */
 export async function deleteAccount(request: Request, password: string): Promise<void> {
   const caller = await requireCaller(request);
-  if (!caller.email) throw fail(401, 'Sessie is ongeldig of verlopen.');
+  if (!caller.email) throw fail(401, 'Session is invalid or expired.');
   const check = await anonClient().auth.signInWithPassword({ email: caller.email, password });
-  if (check.error || !check.data.user || check.data.user.id !== caller.userId) throw fail(401, 'Het wachtwoord is niet correct.');
+  if (check.error || !check.data.user || check.data.user.id !== caller.userId) throw fail(401, 'The password is not correct.');
 
   // From here on nothing can be stored for this account any more, so a sync that is
   // still running cannot leave records behind.

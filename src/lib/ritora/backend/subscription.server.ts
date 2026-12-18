@@ -19,7 +19,7 @@ export interface Trust {
 /** Until the app's bundle id is known, no purchase is accepted: a purchase from another app must never count. */
 function bundleId(trust: Trust): string {
   const id = trust.bundleId ?? APP_STORE_BUNDLE_ID;
-  if (id === '') throw fail(503, 'Abonnementen via de App Store zijn nog niet ingesteld.');
+  if (id === '') throw fail(503, 'Subscriptions through the App Store are not set up yet.');
   return id;
 }
 
@@ -33,7 +33,7 @@ async function verified(jws: string, trust: Trust): Promise<Record<string, unkno
   try {
     return await verifyAppleJws(jws, trust.root ? { root: trust.root } : {});
   } catch (error) {
-    if (error instanceof AppleSignatureError) throw fail(400, 'Deze aankoop is niet door de App Store ondertekend en is niet verwerkt.');
+    if (error instanceof AppleSignatureError) throw fail(400, 'This purchase is not signed by the App Store and has not been processed.');
     throw error;
   }
 }
@@ -41,8 +41,8 @@ async function verified(jws: string, trust: Trust): Promise<Record<string, unkno
 /** Reads a verified transaction and refuses everything that is not one of this app's subscriptions. */
 function transaction(payload: Record<string, unknown>, expectedBundle: string): AppStoreTransaction {
   const parsed = appStoreTransaction(payload);
-  if (!parsed) throw fail(400, 'Deze aankoop is geen RITORA-abonnement uit de App Store.');
-  if (parsed.bundleId !== expectedBundle) throw fail(400, 'Deze aankoop hoort bij een andere app.');
+  if (!parsed) throw fail(400, 'This purchase is not a RITORA subscription from the App Store.');
+  if (parsed.bundleId !== expectedBundle) throw fail(400, 'This purchase belongs to another app.');
   return parsed;
 }
 
@@ -55,7 +55,7 @@ async function apply(
   trust: Trust,
 ): Promise<string | null> {
   const product = APP_STORE_PRODUCTS[tx.productId];
-  if (!product) throw fail(400, 'Dit App Store-product is geen RITORA-abonnement.');
+  if (!product) throw fail(400, 'This App Store product is not a RITORA subscription.');
   // Renewal details are optional extras: when they do not belong to this purchase they are left out.
   const renewal = renewalJws ? appStoreRenewal(await verified(renewalJws, trust), tx.originalTransactionId) : null;
   const iso = (ms: number | null): string | null => (ms === null ? null : new Date(ms).toISOString());
@@ -81,8 +81,8 @@ async function apply(
     p_notification: notification as string,
   });
   if (error) {
-    if (error.message.includes('owned by another account')) throw fail(409, 'Dit App Store-abonnement is al gekoppeld aan een ander RITORA-account.');
-    if (error.message.includes('account is deleted')) throw fail(401, 'Dit account bestaat niet meer.');
+    if (error.message.includes('owned by another account')) throw fail(409, 'This App Store subscription is already linked to another RITORA account.');
+    if (error.message.includes('account is deleted')) throw fail(401, 'This account no longer exists.');
     throw new Error(`apply app store transaction: ${error.message}`);
   }
   return typeof data === 'string' ? data : null;
@@ -93,7 +93,7 @@ export async function submitTransaction(caller: Caller, input: { signed_transact
   const expectedBundle = bundleId(trust);
   const tx = transaction(await verified(input.signed_transaction, trust), expectedBundle);
   if (tx.appAccountToken && tx.appAccountToken.toLowerCase() !== caller.userId.toLowerCase()) {
-    throw fail(409, 'Deze aankoop is gedaan voor een ander RITORA-account.');
+    throw fail(409, 'This purchase was made for another RITORA account.');
   }
   await apply(caller.userId, true, tx, input.signed_renewal_info, null, trust);
   return getSubscription(caller);
@@ -120,7 +120,7 @@ export async function receiveNotification(signedPayload: string, trust: Trust = 
   const data = (typeof payload['data'] === 'object' && payload['data'] !== null ? payload['data'] : {}) as Record<string, unknown>;
   const type = typeof payload['notificationType'] === 'string' ? payload['notificationType'] : 'UNKNOWN';
   const subtype = typeof payload['subtype'] === 'string' ? `/${payload['subtype']}` : '';
-  if (data['bundleId'] !== expectedBundle) throw fail(400, 'Deze melding hoort bij een andere app.');
+  if (data['bundleId'] !== expectedBundle) throw fail(400, 'This notification belongs to another app.');
   const signedTransaction = data['signedTransactionInfo'];
   if (typeof signedTransaction !== 'string') return; // a TEST notification carries no purchase
 

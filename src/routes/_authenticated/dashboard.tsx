@@ -8,9 +8,9 @@ export const Route = createFileRoute('/_authenticated/dashboard')({
   head: () => ({
     meta: [
       { title: 'Dashboard · RITORA' },
-      { name: 'description', content: 'Overzicht van je ritten, kilometers en wat nog classificatie nodig heeft.' },
+      { name: 'description', content: 'An overview of your trips, kilometres and what still needs a classification.' },
       { property: 'og:title', content: 'Dashboard · RITORA' },
-      { property: 'og:description', content: 'Overzicht van je ritten en kilometers.' },
+      { property: 'og:description', content: 'An overview of your trips and kilometres.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -20,11 +20,11 @@ export const Route = createFileRoute('/_authenticated/dashboard')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Gegevens konden niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>The data could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+  notFoundComponent: () => <div className="workspace">Not found</div>,
 });
 
 function Page() {

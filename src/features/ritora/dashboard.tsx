@@ -25,48 +25,48 @@ export function Dashboard({ data }: { data: Overview }) {
 
   return (
     <>
-      <PageHeading title="Goedemorgen" subtitle="Een overzicht van je ritten, kilometers en wat nog classificatie nodig heeft." />
+      <PageHeading title="Good morning" subtitle="An overview of your trips, kilometres and what still needs a classification." />
 
       <div className="metrics">
         <div className="metric">
           <div className="metric-top">
-            <span>Totale kilometers</span>
+            <span>Total kilometres</span>
             <Gauge />
           </div>
           <div className="metric-value">
             {formatKm(totalKm)} <small>km</small>
           </div>
-          <div className="metric-foot">over de {loaded} meest recente ritten</div>
+          <div className="metric-foot">across the {loaded} most recent trips</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Zakelijk</span>
+            <span>Business</span>
             <RouteIcon />
           </div>
           <div className="metric-value">
             {formatKm(businessKm)} <small>km</small>
           </div>
-          <div className="metric-foot">zakelijke ritten en het zakelijke deel van gemengde ritten</div>
+          <div className="metric-foot">business trips and the business part of mixed trips</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Privé</span>
+            <span>Private</span>
             <CarFront />
           </div>
           <div className="metric-value">
             {formatKm(privateKm)} <small>km</small>
           </div>
-          <div className="metric-foot">privéritten en het privédeel van gemengde ritten</div>
+          <div className="metric-foot">private trips and the private part of mixed trips</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Nog te classificeren</span>
+            <span>Still to classify</span>
             <ShieldAlert />
           </div>
           <div className="metric-value">
-            {unclassified} <small>ritten</small>
+            {unclassified} <small>trips</small>
           </div>
-          <div className="metric-foot">een rit wordt pas zakelijk als jij dat expliciet doet</div>
+          <div className="metric-foot">a trip only becomes business when you explicitly say so</div>
         </div>
       </div>
 
@@ -75,37 +75,37 @@ export function Dashboard({ data }: { data: Overview }) {
           <div className="panel-header">
             <div className="panel-heading">
               <RouteIcon />
-              Recente ritten
+              Recent trips
             </div>
-            <Link to="/ritten" search={defaultTripSearch} className="tag">
-              Alle ritten
+            <Link to="/trips" search={defaultTripSearch} className="tag">
+              All trips
             </Link>
           </div>
           {trips.length === 0 ? (
             <div className="empty-state">
               <RouteIcon />
-              <strong>Nog geen ritten</strong>
-              Zodra de API ritten bevat, verschijnen ze hier.
+              <strong>No trips yet</strong>
+              As soon as the API contains trips, they appear here.
             </div>
           ) : (
             <div className="table-wrap">
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Vertrek</th>
-                    <th>Bestemming</th>
-                    <th>Afstand</th>
-                    <th>Classificatie</th>
+                    <th>Departure</th>
+                    <th>Destination</th>
+                    <th>Distance</th>
+                    <th>Classification</th>
                   </tr>
                 </thead>
                 <tbody>
                   {trips.slice(0, 8).map((trip) => (
                     <tr key={trip.id}>
                       <td>
-                        <Link to="/ritten/$tripId" params={{ tripId: trip.id }}>
+                        <Link to="/trips/$tripId" params={{ tripId: trip.id }}>
                           {formatDateTime(trip.started_at)}
                         </Link>
-                        <small>{trip.origin_address || 'Geen vertreklocatie'}</small>
+                        <small>{trip.origin_address || 'No starting point'}</small>
                       </td>
                       <td>{trip.destination_address || '—'}</td>
                       <td>{formatKm(tripDistance(trip))} km</td>
@@ -128,17 +128,17 @@ export function Dashboard({ data }: { data: Overview }) {
           <div className="panel-header">
             <div className="panel-heading">
               <CarFront />
-              Voertuigen
+              Vehicles
             </div>
-            <Link to="/voertuigen" className="tag">
-              Beheren
+            <Link to="/vehicles" className="tag">
+              Manage
             </Link>
           </div>
           {data.vehicles.length === 0 ? (
             <div className="empty-state">
               <CarFront />
-              <strong>Nog geen voertuigen</strong>
-              Voeg er een toe onder Voertuigen.
+              <strong>No vehicles yet</strong>
+              Add one under Vehicles.
             </div>
           ) : (
             <div className="trip-body">
@@ -157,7 +157,7 @@ export function Dashboard({ data }: { data: Overview }) {
           )}
           <div className="trip-bottom">
             <Users className="size-3" />
-            {data.customers.length} klanten · {data.projects.length} projecten
+            {data.customers.length} customers · {data.projects.length} projects
           </div>
         </section>
       </div>

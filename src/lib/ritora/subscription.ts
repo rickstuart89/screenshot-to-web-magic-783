@@ -32,8 +32,8 @@ export const APP_STORE_PRODUCTS: Readonly<Record<string, { plan: Plan; period: P
   'ritora.zakelijk.jaar': { plan: 'business', period: 'yearly' },
 };
 
-export const PLAN_LABEL: Record<Plan, string> = { personal: 'Persoonlijk', business: 'Zakelijk' };
-export const PERIOD_LABEL: Record<Period, string> = { monthly: 'per maand', yearly: 'per jaar' };
+export const PLAN_LABEL: Record<Plan, string> = { personal: 'Personal', business: 'Business' };
+export const PERIOD_LABEL: Record<Period, string> = { monthly: 'per month', yearly: 'per year' };
 
 export interface SubscriptionRow {
   product_id: string;

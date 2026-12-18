@@ -20,88 +20,88 @@ import { Button } from '@/components/ui/button';
 const features = [
   {
     icon: RouteIcon,
-    title: 'Ritten vastleggen',
-    text: 'Vertrek, bestemming, tijd en afstand per rit. Achteraf invoeren of aanvullen kan altijd.',
+    title: 'Log your trips',
+    text: 'Departure, destination, time and distance per trip. You can always enter or complete them afterwards.',
   },
   {
     icon: Split,
-    title: 'Zakelijk en privé gescheiden',
-    text: 'Elke rit is zakelijk, privé of gemengd. Een rit wordt pas zakelijk als jij dat zegt.',
+    title: 'Business and private apart',
+    text: 'Every trip is business, private or mixed. A trip only becomes business when you say so.',
   },
   {
     icon: Gauge,
-    title: 'Kilometers die kloppen',
-    text: 'GPS-afstand, gecorrigeerde afstand en kilometerstanden blijven apart zichtbaar, zodat je ziet waar een getal vandaan komt.',
+    title: 'Kilometres that add up',
+    text: 'GPS distance, corrected distance and odometer readings stay separately visible, so you can see where a number comes from.',
   },
   {
     icon: CarFront,
-    title: 'Meerdere voertuigen',
-    text: 'Auto, bestelbus of motor: elk voertuig met eigen kenteken, brandstof en kilometerstand.',
+    title: 'Several vehicles',
+    text: 'Car, van or motorcycle: every vehicle with its own registration, fuel type and odometer.',
   },
   {
     icon: Users,
-    title: 'Klanten en projecten',
-    text: 'Koppel ritten aan een klant of project en zie per opdracht hoeveel je hebt gereden.',
+    title: 'Customers and projects',
+    text: 'Link trips to a customer or project and see per assignment how much you have driven.',
   },
   {
     icon: ChartNoAxesColumn,
-    title: 'Maand- en jaaroverzichten',
-    text: 'Totalen per maand en per jaar, uitgesplitst naar zakelijk en privé.',
+    title: 'Monthly and yearly overviews',
+    text: 'Totals per month and per year, split into business and private.',
   },
   {
     icon: History,
-    title: 'Wijzigingen blijven zichtbaar',
-    text: 'Een correctie overschrijft niets ongemerkt: je ziet wat er is aangepast en waarom.',
+    title: 'Changes stay visible',
+    text: 'A correction never silently overwrites anything: you see what was adjusted and why.',
   },
   {
     icon: KeyRound,
-    title: 'Koppelen met andere systemen',
-    text: 'Geef je boekhouding of een ander systeem een eigen sleutel die alleen kan meelezen, en trek die in wanneer je wilt.',
+    title: 'Connect with other systems',
+    text: 'Give your accounting or another system its own key that can only read along, and revoke it whenever you want.',
   },
 ] as const;
 
 const steps = [
-  { title: 'Maak een account', text: 'Eén account voor de website en de iPhone-app. Je bent in een minuut klaar.' },
-  { title: 'Voeg je voertuig toe', text: 'Vul merk, kenteken en de huidige kilometerstand in.' },
-  { title: 'Leg je ritten vast', text: 'Geef per rit aan of die zakelijk of privé was en bekijk je totalen bij Rapporten.' },
+  { title: 'Create an account', text: 'One account for the website and the iPhone app. You are set up in a minute.' },
+  { title: 'Add your vehicle', text: 'Enter the make, the registration and the current odometer reading.' },
+  { title: 'Log your trips', text: 'Say per trip whether it was business or private, and see your totals under Reports.' },
 ] as const;
 
 const audiences = [
-  { icon: Briefcase, title: 'Zzp’ers en ondernemers', text: 'Zakelijke kilometers per klant en project bij elkaar.' },
-  { icon: CarFront, title: 'Rijders met een auto van de zaak', text: 'Zakelijke en privékilometers duidelijk uit elkaar.' },
-  { icon: FolderOpen, title: 'Kleine teams', text: 'Meerdere voertuigen overzichtelijk in één omgeving.' },
-  { icon: Gauge, title: 'Iedereen die wil bijhouden', text: 'Gewoon weten hoeveel je rijdt, per maand en per jaar.' },
+  { icon: Briefcase, title: 'Freelancers and entrepreneurs', text: 'Business kilometres per customer and project, all in one place.' },
+  { icon: CarFront, title: 'Drivers with a company car', text: 'Business and private kilometres clearly kept apart.' },
+  { icon: FolderOpen, title: 'Small teams', text: 'Several vehicles, neatly in one environment.' },
+  { icon: Gauge, title: 'Anyone who wants to keep track', text: 'Just know how much you drive, per month and per year.' },
 ] as const;
 
 const plans = [
   {
-    name: 'Persoonlijk',
-    forWhom: 'Voor wie zijn eigen ritten wil bijhouden.',
-    month: '4,95',
+    name: 'Personal',
+    forWhom: 'For anyone who wants to keep track of their own trips.',
+    month: '4.95',
     year: '49',
     featured: false,
-    items: ['Eén voertuig', 'Onbeperkt ritten vastleggen', 'Zakelijk en privé gescheiden', 'Maand- en jaaroverzichten', 'Website en iPhone-app'],
+    items: ['One vehicle', 'Unlimited trips', 'Business and private apart', 'Monthly and yearly overviews', 'Website and iPhone app'],
   },
   {
-    name: 'Zakelijk',
-    forWhom: 'Voor ondernemers en kleine teams.',
-    month: '8,95',
+    name: 'Business',
+    forWhom: 'For entrepreneurs and small teams.',
+    month: '8.95',
     year: '89',
     featured: true,
     items: [
-      'Alles van Persoonlijk',
-      'Meerdere voertuigen',
-      'Klanten en projecten',
-      'Overzicht van alle wijzigingen',
-      'Sleutels voor je boekhouding of andere systemen',
+      'Everything in Personal',
+      'Several vehicles',
+      'Customers and projects',
+      'Overview of all changes',
+      'Keys for your accounting or other systems',
     ],
   },
 ] as const;
 
 const previewTrips = [
-  { from: 'Utrecht', to: 'Amersfoort', km: '24,6', tag: 'Zakelijk', tone: 'tag-green' },
-  { from: 'Amersfoort', to: 'Zwolle', km: '68,2', tag: 'Zakelijk', tone: 'tag-green' },
-  { from: 'Zwolle', to: 'Utrecht', km: '89,4', tag: 'Privé', tone: 'tag-sky' },
+  { from: 'Utrecht', to: 'Amersfoort', km: '24.6', tag: 'Business', tone: 'tag-green' },
+  { from: 'Amersfoort', to: 'Zwolle', km: '68.2', tag: 'Business', tone: 'tag-green' },
+  { from: 'Zwolle', to: 'Utrecht', km: '89.4', tag: 'Private', tone: 'tag-sky' },
 ] as const;
 
 export function Landing() {
@@ -111,19 +111,19 @@ export function Landing() {
         <Link to="/" className="brand-word" aria-label="RITORA">
           RITORA<span>.</span>
         </Link>
-        <nav className="landing-links" aria-label="Onderdelen van deze pagina">
-          <a href="#functies">Functies</a>
-          <a href="#zo-werkt-het">Zo werkt het</a>
-          <a href="#voor-wie">Voor wie</a>
-          <a href="#prijzen">Prijzen</a>
+        <nav className="landing-links" aria-label="Sections of this page">
+          <a href="#functies">Features</a>
+          <a href="#zo-werkt-het">How it works</a>
+          <a href="#voor-wie">Who it is for</a>
+          <a href="#prijzen">Pricing</a>
         </nav>
         <div className="landing-nav-actions">
           <Button variant="ghost" size="sm" asChild>
-            <Link to="/auth">Inloggen</Link>
+            <Link to="/auth">Sign in</Link>
           </Button>
           <Button size="sm" asChild>
             <Link to="/auth">
-              Aan de slag <ArrowRight />
+              Get started <ArrowRight />
             </Link>
           </Button>
         </div>
@@ -132,59 +132,59 @@ export function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <div className="landing-kicker">RITTENREGISTRATIE VOOR IEDEREEN</div>
+            <div className="landing-kicker">TRIP LOGGING FOR EVERYONE</div>
             <h1>
-              Al je ritten en kilometers. <span>Helder op één plek.</span>
+              All your trips and kilometres. <span>Clear, in one place.</span>
             </h1>
             <p>
-              RITORA houdt bij waar je reed, hoeveel kilometer het was en of het zakelijk of privé was. Voor ondernemers, voor
-              rijders met een auto van de zaak en voor iedereen die grip wil op zijn kilometers.
+              RITORA keeps track of where you drove, how many kilometres it was and whether it was business or private. For
+              entrepreneurs, for drivers with a company car and for anyone who wants a grip on their kilometres.
             </p>
             <div className="landing-cta">
               <Button size="lg" asChild>
                 <Link to="/auth">
-                  Account aanmaken <ArrowRight />
+                  Create an account <ArrowRight />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="#functies">Bekijk de functies</a>
+                <a href="#functies">See the features</a>
               </Button>
             </div>
             <ul className="landing-checks">
               <li>
-                <Check /> Website en iPhone-app met één account
+                <Check /> Website and iPhone app with one account
               </li>
               <li>
-                <Check /> Zakelijk en privé gescheiden
+                <Check /> Business and private apart
               </li>
               <li>
-                <Check /> Jouw gegevens, alleen voor jou zichtbaar
+                <Check /> Your data, visible only to you
               </li>
             </ul>
           </div>
 
-          <div className="landing-preview" aria-label="Voorbeeld van het overzicht in RITORA">
+          <div className="landing-preview" aria-label="Example of the overview in RITORA">
             <div className="landing-preview-head">
               <span>
-                <RouteIcon /> Deze maand
+                <RouteIcon /> This month
               </span>
-              <span className="tag">Voorbeeld</span>
+              <span className="tag">Example</span>
             </div>
             <div className="landing-preview-stats">
               <div>
-                <small>Totaal</small>
+                <small>Total</small>
                 <strong>
-                  1.284 <em>km</em>
+                  1,284 <em>km</em>
                 </strong>
               </div>
               <div>
-                <small>Zakelijk</small>
+                <small>Business</small>
                 <strong className="text-primary">
                   962 <em>km</em>
                 </strong>
               </div>
               <div>
-                <small>Privé</small>
+                <small>Private</small>
                 <strong className="text-sky">
                   322 <em>km</em>
                 </strong>
@@ -209,9 +209,9 @@ export function Landing() {
 
         <section id="functies" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">FUNCTIES</div>
-            <h2>Alles wat je nodig hebt voor een nette rittenadministratie</h2>
-            <p>Geen losse lijstjes of spreadsheets meer. RITORA bewaart het bij elkaar en laat zien hoe elk getal tot stand kwam.</p>
+            <div className="landing-kicker">FEATURES</div>
+            <h2>Everything you need for a tidy trip administration</h2>
+            <p>No more separate lists or spreadsheets. RITORA keeps it together and shows how every number came about.</p>
           </div>
           <div className="landing-features">
             {features.map((feature) => (
@@ -228,8 +228,8 @@ export function Landing() {
 
         <section id="zo-werkt-het" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">ZO WERKT HET</div>
-            <h2>In drie stappen op weg</h2>
+            <div className="landing-kicker">HOW IT WORKS</div>
+            <h2>Up and running in three steps</h2>
           </div>
           <ol className="landing-steps">
             {steps.map((step, index) => (
@@ -244,36 +244,36 @@ export function Landing() {
 
         <section className="landing-section landing-split">
           <div className="landing-split-copy">
-            <div className="landing-kicker">WEBSITE EN IPHONE</div>
-            <h2>Eén account, op je bureau en onderweg</h2>
+            <div className="landing-kicker">WEBSITE AND IPHONE</div>
+            <h2>One account, at your desk and on the road</h2>
             <p>
-              Log in de iPhone-app in met hetzelfde account. Je voertuigen staan dan op beide plekken, en je koppelt je iPhone
-              veilig met een eenmalige code vanuit de website.
+              Sign in to the iPhone app with the same account. Your vehicles then appear in both places, and you pair your iPhone
+              safely with a one-time code from the website.
             </p>
             <p className="landing-note">
-              Ritten die je in de iPhone-app vastlegt verschijnen nog niet op de website. Daar wordt aan gewerkt.
+              Trips you log in the iPhone app do not appear on the website yet. This is being worked on.
             </p>
           </div>
           <ul className="landing-split-list">
             <li>
               <Smartphone />
               <div>
-                <strong>Koppelen met een code</strong>
-                <span>Je iPhone staat pas als gekoppeld vermeld nadat je de code in de app hebt bevestigd.</span>
+                <strong>Pairing with a code</strong>
+                <span>Your iPhone is only listed as paired after you confirm the code in the app.</span>
               </div>
             </li>
             <li>
               <CarFront />
               <div>
-                <strong>Dezelfde voertuigen</strong>
-                <span>Een voertuig dat je op de website toevoegt, staat ook in de app, en andersom.</span>
+                <strong>The same vehicles</strong>
+                <span>A vehicle you add on the website also appears in the app, and the other way around.</span>
               </div>
             </li>
             <li>
               <ShieldCheck />
               <div>
-                <strong>Alleen jouw gegevens</strong>
-                <span>Ritten, voertuigen en rapporten zijn alleen zichtbaar voor je eigen account.</span>
+                <strong>Only your data</strong>
+                <span>Trips, vehicles and reports are visible only to your own account.</span>
               </div>
             </li>
           </ul>
@@ -281,8 +281,8 @@ export function Landing() {
 
         <section id="voor-wie" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">VOOR WIE</div>
-            <h2>Gemaakt voor iedereen die rijdt</h2>
+            <div className="landing-kicker">WHO IT IS FOR</div>
+            <h2>Made for everyone who drives</h2>
           </div>
           <div className="landing-audiences">
             {audiences.map((audience) => (
@@ -297,23 +297,23 @@ export function Landing() {
 
         <section id="prijzen" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">PRIJZEN</div>
-            <h2>Eén duidelijke prijs per maand</h2>
-            <p>Kies wat bij je past. Je abonnement sluit je straks af in de iPhone-app; daarna log je met hetzelfde account in op de website.</p>
+            <div className="landing-kicker">PRICING</div>
+            <h2>One clear price per month</h2>
+            <p>Choose what suits you. You will take out your subscription in the iPhone app; after that you sign in to the website with the same account.</p>
           </div>
           <div className="landing-plans">
             {plans.map((plan) => (
               <article key={plan.name} className={plan.featured ? 'landing-plan landing-plan-featured' : 'landing-plan'}>
                 <div className="landing-plan-head">
                   <h3>{plan.name}</h3>
-                  {plan.featured ? <span className="tag tag-green">Aanbevolen</span> : null}
+                  {plan.featured ? <span className="tag tag-green">Recommended</span> : null}
                 </div>
                 <p className="landing-plan-for">{plan.forWhom}</p>
                 <div className="landing-plan-price">
                   <strong>€ {plan.month}</strong>
-                  <span>per maand</span>
+                  <span>per month</span>
                 </div>
-                <p className="landing-plan-year">of € {plan.year} per jaar</p>
+                <p className="landing-plan-year">or € {plan.year} per year</p>
                 <ul>
                   {plan.items.map((item) => (
                     <li key={item}>
@@ -323,23 +323,23 @@ export function Landing() {
                 </ul>
                 <Button size="lg" variant={plan.featured ? 'default' : 'outline'} asChild>
                   <Link to="/auth">
-                    Maak een account <ArrowRight />
+                    Create an account <ArrowRight />
                   </Link>
                 </Button>
               </article>
             ))}
           </div>
           <p className="landing-plans-note">
-            Prijzen zijn inclusief btw. Betalen en je abonnement beheren doe je straks via de App Store. Dit is nog niet actief; een account aanmaken kan al.
+            Prices include VAT. Paying and managing your subscription will happen through the App Store. This is not active yet; creating an account already works.
           </p>
         </section>
 
         <section className="landing-final">
-          <h2>Begin vandaag met je rittenregistratie</h2>
-          <p>Maak een account aan, voeg je voertuig toe en leg je eerste rit vast.</p>
+          <h2>Start your trip log today</h2>
+          <p>Create an account, add your vehicle and log your first trip.</p>
           <Button size="lg" asChild>
             <Link to="/auth">
-              Aan de slag <ArrowRight />
+              Get started <ArrowRight />
             </Link>
           </Button>
         </section>
@@ -347,7 +347,7 @@ export function Landing() {
 
       <footer className="landing-footer">
         <span>© {new Date().getFullYear()} RITORA</span>
-        <Link to="/auth">Inloggen</Link>
+        <Link to="/auth">Sign in</Link>
       </footer>
     </div>
   );

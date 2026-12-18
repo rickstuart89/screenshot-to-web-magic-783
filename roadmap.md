@@ -1,49 +1,50 @@
 # RITORA
 
-## Nu
-- [x] Ritten definitief verwijderen (2026-12-18, contract 1.5.0): `DELETE /trips/{id}`, lijst van verwijderingen voor andere apparaten, 410 voor late uploads, knop met bevestiging op de ritpagina; briefing in `docs/ritora-ios-ritten-verwijderen.md`.
-- [ ] Verwijderingen versturen en ophalen in de iPhone-app — buiten dit project (Xcode); kan pas na opnieuw publiceren. Daarna met een echte iPhone nakijken.
-- [x] Tijd op locatie: eigen pagina en ingang in de werkomgeving, met eerlijke melding dat de gegevens nog niet beschikbaar zijn.
-- [x] Locatiebezoeken in de API en op de website (2026-12-18, contract 1.4.0): opslaan, later vertrek invullen, herhaalbaar, per rit en per maand getoond; briefing in `docs/ritora-ios-locatiebezoeken.md`.
-- [ ] Locatiebezoeken versturen vanuit de iPhone-app — buiten dit project (Xcode); kan pas na opnieuw publiceren. Daarna één echte rit met bezoeken end-to-end nakijken.
-- [x] Prijssectie op de landingspagina (Persoonlijk € 4,95, Zakelijk € 8,95 per maand; door de agent voorgesteld op verzoek, 2026-12-18).
-- [x] App Store-abonnementen, RITORA-kant (2026-12-18): controle van Apple's handtekening, koppeling aan het account, meldingen van Apple (verlengen, opzeggen, terugbetalen, verlopen), `GET /subscription`, onderdeel Abonnement bij Instellingen, briefing in `docs/ritora-app-store-abonnementen.md`.
-- [x] Bundle Identifier van de iPhone-app ingevuld: `nl.manandcam.ritora` (opgegeven door de iPhone-kant, 2026-12-18). Werkt op het publieke adres pas na opnieuw publiceren.
-- [x] StoreKit 2 is in de iPhone-app gebouwd (melding iPhone-kant 2026-12-18); nog geen Sandbox-aankoop getest.
-- [ ] Producten aanmaken in App Store Connect en StoreKit inbouwen in de iPhone-app — buiten dit project (gebruiker / Xcode).
-- [ ] Echte testaankoop (Sandbox/TestFlight) end-to-end controleren zodra app en publicatie er zijn.
-- [ ] Pakketgrenzen afdwingen (Persoonlijk: één voertuig; Zakelijk: klanten, projecten, sleutels) — pas wanneer kopen in de app werkt, anders is iedereen buitengesloten.
-- [ ] Voorwaarden- en privacypagina op de website — Apple vraagt links daarnaar op het aankoopscherm; inhoud moet van de gebruiker komen.
-- [x] Instellingen → Integraties · RITORA API: adres, OpenAPI-contract, authenticatie, status en routes (verslag Xcode-AI 2026-12-17).
-- [x] Alleen-lezen sleutels per koppeling voor externe systemen (keuze gebruiker 2026-12-17): aanmaken, eenmalig tonen, intrekken; alleen ritten, stamgegevens en rapporten lezen.
-- [x] iPhone-koppeling via een eenmalige code toevoegen en testen (website en API).
-- [x] Briefing voor de Xcode-AI leveren met endpoints, foutafhandeling en acceptatietests.
-- [ ] iPhone-app aanpassen — wacht op uitvoering van de briefing in Xcode; broncode staat niet in dit project.
-- [x] Besluit gebruiker 2026-12-16: de RITORA-API wordt in dit project gebouwd.
-- [x] API gebouwd volgens `docs/ritora-openapi.json` op `/api/public/v1`, met eigen opslag per gebruiker; doorlopen met een testaccount en in de website.
-- [ ] Publiceren zodat de iPhone-app en externe systemen (sleutels, contract-download) de API kunnen bereiken — alleen op aparte opdracht van de gebruiker.
-- [x] Besluit gebruiker 2026-12-16: oude Cloud-opslag (accounts, ritten, voertuigen, koppelingen, ingebouwde /v1-API) wordt helemaal verwijderd.
-- [x] Besluit gebruiker 2026-12-16: werkuren, bedrijfsleden en auto koppelen komen later in de API; pagina's gaan nu weg.
-- [x] Webdashboard omgebouwd naar de RITORA REST API via een server-side proxy (tokens in httpOnly cookies).
-- [x] API-contract vastgelegd in `docs/ritora-openapi.json` en de adapter, types en formulieren daarop gezet (2026-12-16).
-- [x] Volledige flow gelopen tegen een lokale nabootsing van het contract: inloggen, overzicht, rittenfilter, ritdetails, classificeren, rapporten, instellingen, uitloggen.
-- [x] Oude Cloud-tabellen gemarkeerd als niet meer in gebruik; de inhoud staat nog in de database.
-- [ ] Oude Cloud-tabellen en -functies echt verwijderen — wacht op de instelling "Execute backward incompatible database migrations" in Settings → Agent permissions.
+## Now
+- [x] Everything in English (2026-12-18): the web environment, the API messages, the OpenAPI contract and the project documents are English; Dutch is removed and there is no language switch. Web addresses are English too: /trips, /trips/{id}, /time-on-location, /customers, /projects, /vehicles, /reports, /settings.
+- [x] Trips deleted for good (2026-12-18, contract 1.5.0): `DELETE /trips/{id}`, a list of deletions for other devices, 410 for late uploads, a button with confirmation on the trip page; briefing in `docs/ritora-ios-ritten-verwijderen.md`.
+- [ ] Send and fetch deletions in the iPhone app — outside this project (Xcode); only after publishing again. Then check with a real iPhone.
+- [x] Time on location: own page and entry in the workspace, with an honest note that the data is not available yet.
+- [x] Location visits in the API and on the website (2026-12-18, contract 1.4.0): store, fill in a later departure, repeatable, shown per trip and per month; briefing in `docs/ritora-ios-locatiebezoeken.md`.
+- [ ] Send location visits from the iPhone app — outside this project (Xcode); only after publishing again. Then check one real trip with visits end to end.
+- [x] Pricing section on the landing page (Personal € 4.95, Business € 8.95 per month; proposed by the agent on request, 2026-12-18).
+- [x] App Store subscriptions, RITORA side (2026-12-18): check of Apple's signature, linking to the account, notifications from Apple (renewing, cancelling, refunding, expiring), `GET /subscription`, Subscription part under Settings, briefing in `docs/ritora-app-store-abonnementen.md`.
+- [x] Bundle Identifier of the iPhone app filled in: `nl.manandcam.ritora` (given by the iPhone side, 2026-12-18). Works on the public address only after publishing again.
+- [x] StoreKit 2 is built into the iPhone app (report from the iPhone side 2026-12-18); no Sandbox purchase tested yet.
+- [ ] Create products in App Store Connect and build StoreKit into the iPhone app — outside this project (user / Xcode).
+- [ ] Check a real test purchase (Sandbox/TestFlight) end to end once the app and the publication are there.
+- [ ] Enforce plan limits (Personal: one vehicle; Business: customers, projects, keys) — only when buying in the app works, otherwise everyone is locked out.
+- [ ] Terms and privacy page on the website — Apple asks for links to them on the purchase screen; the content must come from the user.
+- [x] Settings → Integrations · RITORA API: address, OpenAPI contract, authentication, status and routes (report from Xcode-AI 2026-12-17).
+- [x] Read-only keys per connection for external systems (user choice 2026-12-17): create, show once, revoke; only read trips, master data and reports.
+- [x] Add and test iPhone pairing through a one-time code (website and API).
+- [x] Deliver a briefing for the Xcode-AI with endpoints, error handling and acceptance tests.
+- [ ] Adjust the iPhone app — waits for the briefing to be carried out in Xcode; the source code is not in this project.
+- [x] User decision 2026-12-16: the RITORA API is built in this project.
+- [x] API built according to `docs/ritora-openapi.json` on `/api/public/v1`, with its own storage per user; walked through with a test account and in the website.
+- [ ] Publish so the iPhone app and external systems (keys, contract download) can reach the API — only on a separate instruction from the user.
+- [x] User decision 2026-12-16: the old Cloud storage (accounts, trips, vehicles, connections, built-in /v1 API) is removed completely.
+- [x] User decision 2026-12-16: working hours, company cars and linking a car come later in the API; the pages go away now.
+- [x] Web dashboard rebuilt onto the RITORA REST API through a server-side proxy (tokens in httpOnly cookies).
+- [x] API contract captured in `docs/ritora-openapi.json` and the adapter, types and forms put on top of it (2026-12-16).
+- [x] Full flow walked against a local imitation of the contract: sign in, overview, trip filter, trip details, classify, reports, settings, sign out.
+- [x] Old Cloud tables marked as no longer in use; the content is still in the database.
+- [ ] Really remove the old Cloud tables and functions — waits for the "Execute backward incompatible database migrations" setting in Settings → Agent permissions.
 
-## Staat niet in het contract (pas bouwen als de gebruiker het contract uitbreidt)
-- [ ] Werkuren.
-- [ ] Bedrijfsleden en rollen.
-- [ ] Auto koppelen.
-- [ ] Klanten en projecten verwijderen.
-- [ ] Versiecontrole op voertuigen, klanten en projecten.
-- [ ] Totaal aantal ritten op `GET /trips`.
-- [ ] Gemengde en niet-geclassificeerde kilometers in de rapporten.
-- [ ] Huidige accountgegevens opvragen (`GET /auth/me`).
-- [ ] Publieke statusroute (health) voor externe controles.
+## Not in the contract (only build when the user extends the contract)
+- [ ] Working hours.
+- [ ] Company cars and roles.
+- [ ] Linking a car.
+- [ ] Deleting customers and projects.
+- [ ] Version check on vehicles, customers and projects.
+- [ ] Total number of trips on `GET /trips`.
+- [ ] Mixed and unclassified kilometres in the reports.
+- [ ] Fetching current account details (`GET /auth/me`).
+- [ ] Public status route (health) for external checks.
 
-## In het contract, nog niet werkend
-- [ ] Wachtwoord herstellen — wacht op een werkend afzenderdomein voor e-mail; de API geeft dat nu eerlijk terug.
+## In the contract, not working yet
+- [ ] Password reset — waits for a working sender domain for email; the API returns that honestly now.
 
 ## Later
-- [ ] Dashboard onder mijn.manandcam.nl — publiceren en DNS pas op aparte opdracht.
-- [ ] Exportmails — manandcam.nl kan bij Mijndomein geen NS-record aanmaken.
+- [ ] Dashboard under mijn.manandcam.nl — publishing and DNS only on a separate instruction.
+- [ ] Export emails — manandcam.nl cannot create an NS record at Mijndomein.

@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "RITORA" },
-      { name: "description", content: "Kilometer- en urenregistratie voor zelfstandigen." },
+      { name: "description", content: "Trip and kilometre logging for everyone." },
       { name: "author", content: "RITORA" },
       { property: "og:title", content: "RITORA" },
-      { property: "og:description", content: "Kilometer- en urenregistratie voor zelfstandigen." },
+      { property: "og:description", content: "Trip and kilometre logging for everyone." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
           ],
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="nl">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

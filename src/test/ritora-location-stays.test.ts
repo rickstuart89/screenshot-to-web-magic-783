@@ -54,10 +54,10 @@ describe('location stays', () => {
   });
 
   it('shows durations in hours and minutes', () => {
-    expect(formatDuration(5700)).toBe('1 u 35 min');
+    expect(formatDuration(5700)).toBe('1 h 35 min');
     expect(formatDuration(2700)).toBe('45 min');
-    expect(formatDuration(7500)).toBe('2 u 05 min');
-    expect(formatDuration(20)).toBe('minder dan 1 min');
+    expect(formatDuration(7500)).toBe('2 h 05 min');
+    expect(formatDuration(20)).toBe('under 1 min');
   });
 
   it('a month runs from Dutch midnight to Dutch midnight, in winter and summer time', () => {

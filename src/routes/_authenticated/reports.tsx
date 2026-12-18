@@ -12,14 +12,14 @@ const searchSchema = z.object({
   month: z.coerce.number().int().min(1).max(12).default(now.getMonth() + 1),
 });
 
-export const Route = createFileRoute('/_authenticated/rapporten')({
+export const Route = createFileRoute('/_authenticated/reports')({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: 'Rapporten · RITORA' },
-      { name: 'description', content: 'Maand- en jaartotalen van je ritten, zakelijk en privé gescheiden.' },
-      { property: 'og:title', content: 'Rapporten · RITORA' },
-      { property: 'og:description', content: 'Maand- en jaartotalen van je ritten.' },
+      { title: 'Reports · RITORA' },
+      { name: 'description', content: 'Monthly and yearly totals of your trips, business and private apart.' },
+      { property: 'og:title', content: 'Reports · RITORA' },
+      { property: 'og:description', content: 'Monthly and yearly totals of your trips.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -36,11 +36,11 @@ export const Route = createFileRoute('/_authenticated/rapporten')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Rapporten konden niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>The reports could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+  notFoundComponent: () => <div className="workspace">Not found</div>,
 });
 
 function Page() {
@@ -49,7 +49,7 @@ function Page() {
   const { data: yearly } = useSuspenseQuery(yearlyQuery(search.year));
   const { data: months } = useSuspenseQuery(yearMonthsQuery(search.year));
   return (
-    <Shell title="Rapporten">
+    <Shell title="Reports">
       <ReportsPage monthly={monthly} yearly={yearly} months={months} state={search} />
     </Shell>
   );

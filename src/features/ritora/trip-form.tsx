@@ -37,7 +37,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
     const vehicleId = textValue(fields, 'vehicle_id');
     const startedAt = textValue(fields, 'started_at');
     if (!vehicleId || !startedAt) {
-      setError('Kies een voertuig en vul de starttijd in.');
+      setError('Choose a vehicle and enter the start time.');
       setBusy(false);
       return;
     }
@@ -90,10 +90,10 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
     <form onSubmit={submit} className="flex flex-col gap-4">
       <div className="form-grid">
         <label className="form-field">
-          Voertuig
+          Vehicle
           <select name="vehicle_id" defaultValue={trip?.vehicle_id ?? ''} required>
             <option value="" disabled>
-              Kies een voertuig
+              Choose a vehicle
             </option>
             {vehicles.map((vehicle) => (
               <option key={vehicle.id} value={vehicle.id}>
@@ -103,7 +103,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
           </select>
         </label>
         <label className="form-field">
-          Classificatie
+          Classification
           <select name="classification" value={classification} onChange={(event) => setClassification(event.target.value as Classification)}>
             {CLASSIFICATIONS.map((value) => (
               <option key={value} value={value}>
@@ -113,41 +113,41 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
           </select>
         </label>
         <label className="form-field">
-          Vertrek
+          Departure
           <input name="started_at" type="datetime-local" defaultValue={trip ? toLocalInput(trip.started_at) : ''} required />
         </label>
         <label className="form-field">
-          Aankomst
+          Arrival
           <input name="ended_at" type="datetime-local" defaultValue={trip?.ended_at ? toLocalInput(trip.ended_at) : ''} />
         </label>
         <label className="form-field">
-          Vertreklocatie
-          <input name="origin_address" defaultValue={trip?.origin_address ?? ''} placeholder="Adres of plaats" />
+          Starting point
+          <input name="origin_address" defaultValue={trip?.origin_address ?? ''} placeholder="Address or place" />
         </label>
         <label className="form-field">
-          Bestemming
-          <input name="destination_address" defaultValue={trip?.destination_address ?? ''} placeholder="Adres of plaats" />
+          Destination
+          <input name="destination_address" defaultValue={trip?.destination_address ?? ''} placeholder="Address or place" />
         </label>
         <label className="form-field">
-          GPS-afstand (km)
-          <input name="gps_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.gps_distance_kilometers ?? ''} placeholder="leeg = onbekend" />
+          GPS distance (km)
+          <input name="gps_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.gps_distance_kilometers ?? ''} placeholder="empty = unknown" />
         </label>
         <label className="form-field">
-          Gecorrigeerde afstand (km)
-          <input name="corrected_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.corrected_distance_kilometers ?? ''} placeholder="leeg = GPS" />
+          Corrected distance (km)
+          <input name="corrected_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.corrected_distance_kilometers ?? ''} placeholder="empty = GPS" />
         </label>
         <label className="form-field">
-          Kilometerstand begin
+          Opening odometer
           <input name="odometer_start" type="number" min="0" step="0.1" defaultValue={trip?.odometer_start ?? ''} />
         </label>
         <label className="form-field">
-          Kilometerstand eind
+          Closing odometer
           <input name="odometer_end" type="number" min="0" step="0.1" defaultValue={trip?.odometer_end ?? ''} />
         </label>
         <label className="form-field">
-          Klant
+          Customer
           <select name="customer_id" defaultValue={trip?.customer_id ?? ''}>
-            <option value="">Geen klant</option>
+            <option value="">No customer</option>
             {customers.map((customer) => (
               <option key={customer.id} value={customer.id}>
                 {customer.name}
@@ -158,7 +158,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
         <label className="form-field">
           Project
           <select name="project_id" defaultValue={trip?.project_id ?? ''}>
-            <option value="">Geen project</option>
+            <option value="">No project</option>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name}
@@ -167,22 +167,22 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
           </select>
         </label>
         <label className="form-field full">
-          Zakelijk doel
-          <input name="business_purpose" defaultValue={trip?.business_purpose ?? ''} placeholder="Bijvoorbeeld klantbezoek in Utrecht" />
+          Business purpose
+          <input name="business_purpose" defaultValue={trip?.business_purpose ?? ''} placeholder="For example a customer visit in Utrecht" />
         </label>
         {classification === 'mixed' && (
           <>
             <label className="form-field">
-              Zakelijke kilometers
+              Business kilometres
               <input name="business_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.business_distance_kilometers ?? ''} />
             </label>
             <label className="form-field">
-              Privékilometers
+              Private kilometres
               <input name="private_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.private_distance_kilometers ?? ''} />
             </label>
             <label className="form-field full">
-              Reden van de omweg
-              <input name="detour_reason" defaultValue={trip?.detour_reason ?? ''} placeholder="Bijvoorbeeld omgereden voor een klantbezoek" />
+              Detour reason
+              <input name="detour_reason" defaultValue={trip?.detour_reason ?? ''} placeholder="For example driven around for a customer visit" />
             </label>
           </>
         )}
@@ -194,7 +194,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
       )}
       <div className="form-submit">
         <Button disabled={busy} type="submit">
-          {busy ? 'Opslaan…' : trip ? 'Wijzigingen opslaan' : 'Rit opslaan'}
+          {busy ? 'Saving…' : trip ? 'Save changes' : 'Save trip'}
         </Button>
       </div>
     </form>

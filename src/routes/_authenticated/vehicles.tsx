@@ -4,13 +4,13 @@ import { Shell } from '@/features/ritora/shell';
 import { VehiclesPage } from '@/features/ritora/vehicles';
 import { vehiclesQuery } from '@/features/ritora/queries';
 
-export const Route = createFileRoute('/_authenticated/voertuigen')({
+export const Route = createFileRoute('/_authenticated/vehicles')({
   head: () => ({
     meta: [
-      { title: 'Voertuigen · RITORA' },
-      { name: 'description', content: 'De voertuigen waar je ritten aan gekoppeld worden.' },
-      { property: 'og:title', content: 'Voertuigen · RITORA' },
-      { property: 'og:description', content: 'De voertuigen waar je ritten aan gekoppeld worden.' },
+      { title: 'Vehicles · RITORA' },
+      { name: 'description', content: 'The vehicles your trips are linked to.' },
+      { property: 'og:title', content: 'Vehicles · RITORA' },
+      { property: 'og:description', content: 'The vehicles your trips are linked to.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -20,17 +20,17 @@ export const Route = createFileRoute('/_authenticated/voertuigen')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Gegevens konden niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>The data could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+  notFoundComponent: () => <div className="workspace">Not found</div>,
 });
 
 function Page() {
   const { data } = useSuspenseQuery(vehiclesQuery);
   return (
-    <Shell title="Voertuigen">
+    <Shell title="Vehicles">
       <VehiclesPage vehicles={data} />
     </Shell>
   );

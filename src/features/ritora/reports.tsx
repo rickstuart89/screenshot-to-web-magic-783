@@ -29,20 +29,20 @@ export function ReportsPage({
     const fields = new FormData(event.currentTarget);
     const year = Number(String(fields.get('year') ?? state.year));
     const month = Number(String(fields.get('month') ?? state.month));
-    void navigate({ to: '/rapporten', search: { year, month: Math.min(12, Math.max(1, month)) } });
+    void navigate({ to: '/reports', search: { year, month: Math.min(12, Math.max(1, month)) } });
   }
 
   return (
     <>
-      <PageHeading title="Rapporten" subtitle="Maand- en jaartotalen, rechtstreeks uit de RITORA-API." />
+      <PageHeading title="Reports" subtitle="Monthly and yearly totals, straight from the RITORA API." />
 
       <form onSubmit={apply} className="filter-bar panel" style={{ padding: '18px 20px' }}>
         <label className="form-field">
-          Jaar
+          Year
           <input name="year" type="number" min="2000" max="2100" defaultValue={state.year} />
         </label>
         <label className="form-field">
-          Maand
+          Month
           <select name="month" defaultValue={String(state.month)}>
             {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
               <option key={month} value={month}>
@@ -53,7 +53,7 @@ export function ReportsPage({
         </label>
         <Button type="submit" variant="outline" className="h-10">
           <CalendarRange className="mr-2 size-4" />
-          Toon
+          Show
         </Button>
       </form>
 
@@ -66,47 +66,47 @@ export function ReportsPage({
           <div className="metric-value">
             {formatKm(monthly?.total_kilometers)} <small>km</small>
           </div>
-          <div className="metric-foot">{monthly ? `${monthly.trip_count} ritten` : 'geen gegevens uit de API'}</div>
+          <div className="metric-foot">{monthly ? `${monthly.trip_count} trips` : 'no data from the API'}</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Zakelijk</span>
+            <span>Business</span>
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
             {formatKm(monthly?.business_kilometers)} <small>km</small>
           </div>
-          <div className="metric-foot">deze maand</div>
+          <div className="metric-foot">this month</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Privé</span>
+            <span>Private</span>
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
             {formatKm(monthly?.private_kilometers)} <small>km</small>
           </div>
-          <div className="metric-foot">deze maand</div>
+          <div className="metric-foot">this month</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Nog te classificeren</span>
+            <span>Still to classify</span>
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {monthly?.pending_count ?? 0} <small>ritten</small>
+            {monthly?.pending_count ?? 0} <small>trips</small>
           </div>
-          <div className="metric-foot">deze maand</div>
+          <div className="metric-foot">this month</div>
         </div>
         <div className="metric">
           <div className="metric-top">
-            <span>Gegevens ontbreken</span>
+            <span>Missing data</span>
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {monthly?.missing_data_count ?? 0} <small>ritten</small>
+            {monthly?.missing_data_count ?? 0} <small>trips</small>
           </div>
-          <div className="metric-foot">deze maand</div>
+          <div className="metric-foot">this month</div>
         </div>
       </div>
 
@@ -114,30 +114,30 @@ export function ReportsPage({
         <div className="panel-header">
           <div className="panel-heading">
             <ChartNoAxesColumn />
-            Jaaroverzicht {yearly?.period ?? state.year}
+            Year overview {yearly?.period ?? state.year}
           </div>
           <span className="tag">
-            {yearly ? `${formatKm(yearly.total_kilometers)} km · ${yearly.trip_count} ritten` : 'geen gegevens uit de API'}
+            {yearly ? `${formatKm(yearly.total_kilometers)} km · ${yearly.trip_count} trips` : 'no data from the API'}
           </span>
         </div>
         {months.length === 0 ? (
           <div className="empty-state">
             <ChartNoAxesColumn />
-            <strong>Nog geen jaargegevens</strong>
-            De API geeft voor dit jaar nog geen totalen terug.
+            <strong>No yearly data yet</strong>
+            The API does not return totals for this year yet.
           </div>
         ) : (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Maand</th>
-                  <th>Ritten</th>
-                  <th>Totaal</th>
-                  <th>Zakelijk</th>
-                  <th>Privé</th>
-                  <th>Nog te classificeren</th>
-                  <th>Gegevens ontbreken</th>
+                  <th>Month</th>
+                  <th>Trips</th>
+                  <th>Total</th>
+                  <th>Business</th>
+                  <th>Private</th>
+                  <th>Still to classify</th>
+                  <th>Missing data</th>
                 </tr>
               </thead>
               <tbody>

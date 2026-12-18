@@ -29,9 +29,9 @@ export function SettingsPage({ email }: { email: string }) {
       link.download = 'ritora-export.json';
       link.click();
       URL.revokeObjectURL(url);
-      setNotice('Je gegevens zijn gedownload als ritora-export.json.');
+      setNotice('Your data has been downloaded as ritora-export.json.');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Exporteren mislukt.');
+      setError(cause instanceof Error ? cause.message : 'Exporting failed.');
     } finally {
       setBusy(false);
     }
@@ -59,7 +59,7 @@ export function SettingsPage({ email }: { email: string }) {
 
   return (
     <>
-      <PageHeading title="Instellingen" subtitle="Je account, je gegevens en wat er met ze gebeurt." />
+      <PageHeading title="Settings" subtitle="Your account, your data and what happens to it." />
 
       {error && (
         <div className="conflict-note" role="alert">
@@ -89,45 +89,45 @@ export function SettingsPage({ email }: { email: string }) {
           <div className="settings-section" style={{ paddingTop: 0 }}>
             <div className="settings-row">
               <div>
-                E-mailadres
-                <small>Het account waarmee je bij de RITORA-API inlogt.</small>
+                Email address
+                <small>The account you sign in to the RITORA API with.</small>
               </div>
               <strong>{email || '—'}</strong>
             </div>
             <div className="settings-row">
               <div>
-                Uitloggen
-                <small>Je sessie wordt beëindigd; je gegevens blijven staan.</small>
+                Sign out
+                <small>Your session ends; your data stays.</small>
               </div>
               <Button variant="outline" size="sm" onClick={() => void signOut()}>
                 <LogOut className="mr-2 size-4" />
-                Uitloggen
+                Sign out
               </Button>
             </div>
           </div>
 
           <div className="settings-section">
-            <h2>Gegevens exporteren</h2>
+            <h2>Export your data</h2>
             <div className="settings-row">
               <div>
-                Alles downloaden
-                <small>Je account, voertuigen, klanten, projecten en ritten als één JSON-bestand.</small>
+                Download everything
+                <small>Your account, vehicles, customers, projects and trips as one JSON file.</small>
               </div>
               <Button variant="outline" size="sm" disabled={busy} onClick={() => void exportData()}>
                 <Download className="mr-2 size-4" />
-                Exporteren
+                Export
               </Button>
             </div>
           </div>
 
           <div className="settings-section" style={{ borderBottom: 0 }}>
-            <h2>Account verwijderen</h2>
+            <h2>Delete account</h2>
             <form onSubmit={deleteAccount} className="flex flex-col gap-3">
               <p className="subtitle">
-                De API vraagt om je wachtwoord voordat alles weggaat. Dit kan niet terugdraaien.
+                The API asks for your password before everything goes. This cannot be undone.
               </p>
               <label className="form-field">
-                Wachtwoord
+                Password
                 <input
                   name="password"
                   type="password"
@@ -140,7 +140,7 @@ export function SettingsPage({ email }: { email: string }) {
               <div>
                 <Button variant="destructive" size="sm" disabled={busy || password === ''} type="submit">
                   <Trash2 className="mr-2 size-4" />
-                  Account definitief verwijderen
+                  Delete account for good
                 </Button>
               </div>
             </form>

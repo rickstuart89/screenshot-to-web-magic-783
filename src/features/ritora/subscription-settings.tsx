@@ -9,14 +9,14 @@ function summary(data: Subscription): { title: string; detail: string; tag: stri
   const plan = data.plan ? `${PLAN_LABEL[data.plan]}${data.period ? ` · ${PERIOD_LABEL[data.period]}` : ''}` : '';
   const until = data.expires_at ? formatDateTime(data.expires_at) : '';
   if (data.status === 'active') {
-    return { title: plan, detail: data.will_renew === false ? `Opgezegd. Je houdt toegang tot ${until}.` : data.will_renew ? `Wordt automatisch verlengd op ${until}.` : `Loopt tot ${until}.`, tag: 'Actief', good: true };
+    return { title: plan, detail: data.will_renew === false ? `Cancelled. You keep access until ${until}.` : data.will_renew ? `Renews automatically on ${until}.` : `Runs until ${until}.`, tag: 'Active', good: true };
   }
   if (data.status === 'grace_period') {
-    return { title: plan, detail: `De laatste betaling via de App Store is niet gelukt. Je houdt toegang tot ${until}; controleer je betaalgegevens op je iPhone.`, tag: 'Betaling mislukt', good: true };
+    return { title: plan, detail: `The last payment through the App Store failed. You keep access until ${until}; check your payment details on your iPhone.`, tag: 'Payment failed', good: true };
   }
-  if (data.status === 'expired') return { title: plan, detail: `Dit abonnement is verlopen op ${until}.`, tag: 'Verlopen', good: false };
-  if (data.status === 'revoked') return { title: plan, detail: 'Deze aankoop is door de App Store terugbetaald of ingetrokken.', tag: 'Ingetrokken', good: false };
-  return { title: 'Geen abonnement', detail: 'Bij dit account is geen App Store-abonnement bekend.', tag: 'Geen abonnement', good: false };
+  if (data.status === 'expired') return { title: plan, detail: `This subscription expired on ${until}.`, tag: 'Expired', good: false };
+  if (data.status === 'revoked') return { title: plan, detail: 'This purchase was refunded or revoked by the App Store.', tag: 'Revoked', good: false };
+  return { title: 'No subscription', detail: 'No App Store subscription is known for this account.', tag: 'No subscription', good: false };
 }
 
 export function SubscriptionSettings() {
@@ -26,14 +26,14 @@ export function SubscriptionSettings() {
   return (
     <section className="panel mb-6" aria-labelledby="subscription-heading">
       <div className="panel-header">
-        <h2 id="subscription-heading" className="panel-heading"><CreditCard />Abonnement</h2>
+        <h2 id="subscription-heading" className="panel-heading"><CreditCard />Subscription</h2>
         <Button variant="ghost" size="sm" disabled={status.isFetching} onClick={() => void status.refetch()}>
-          <RefreshCw className="mr-2 size-4" />Abonnement vernieuwen
+          <RefreshCw className="mr-2 size-4" />Refresh subscription
         </Button>
       </div>
       <div className="trip-body">
-        {status.isPending ? <p className="subtitle">Abonnement ophalen…</p> : status.isError || !view ? (
-          <p className="form-error" role="alert">Het abonnement kon niet worden opgehaald. Probeer het opnieuw.</p>
+        {status.isPending ? <p className="subtitle">Loading subscription…</p> : status.isError || !view ? (
+          <p className="form-error" role="alert">The subscription could not be loaded. Try again.</p>
         ) : (
           <>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -43,11 +43,11 @@ export function SubscriptionSettings() {
               </div>
               <span className={`tag self-start shrink-0 ${view.good ? 'tag-green' : ''}`} data-testid="subscription-status">{view.tag}</span>
             </div>
-            {status.data.environment === 'Sandbox' && <p className="subtitle mt-3">Dit is een testaankoop uit de App Store-testomgeving; er is niets afgeschreven.</p>}
+            {status.data.environment === 'Sandbox' && <p className="subtitle mt-3">This is a test purchase from the App Store test environment; nothing has been charged.</p>}
             <p className="subtitle mt-4">
-              Een abonnement sluit je af en beheer je via de App Store in de RITORA-app op je iPhone, met hetzelfde account. Dat onderdeel van de iPhone-app is nog niet beschikbaar. De website heeft geen eigen betaalpagina, en de pakketten beperken hier nu nog geen functies.
+              You take out and manage a subscription through the App Store in the RITORA app on your iPhone, with the same account. That part of the iPhone app is not available yet. The website has no payment page of its own, and the plans do not limit any features here yet.
             </p>
-            {status.data.active && <p className="subtitle mt-2">Opzeggen doe je bij Abonnementen in de App Store. Je account verwijderen stopt het abonnement niet.</p>}
+            {status.data.active && <p className="subtitle mt-2">You cancel under Subscriptions in the App Store. Deleting your account does not stop the subscription.</p>}
           </>
         )}
       </div>

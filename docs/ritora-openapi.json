@@ -3,7 +3,7 @@
   "info": {
     "title": "RITORA API",
     "version": "1.5.0",
-    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling, alleen-lezen sleutels voor externe systemen, App Store-abonnementen locatiebezoeken (tijd op locatie) en het definitief verwijderen van ritten op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
+    "description": "RITORA API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location) and the permanent removal of trips at the user's request. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
   },
   "servers": [
     {
@@ -39,13 +39,13 @@
   "paths": {
     "/api/v1/devices/iphone": {
       "get": {
-        "summary": "Lees de bevestigde iPhone-koppeling",
+        "summary": "Read the confirmed iPhone pairing",
         "tags": [
           "devices"
         ],
         "responses": {
           "200": {
-            "description": "Toestelstatus; linked is false zolang geen code is bevestigd.",
+            "description": "Device status; linked is false as long as no code has been confirmed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -55,41 +55,41 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen."
+            "description": "Not signed in or session expired."
           },
           "422": {
             "description": "Ongeldige invoer."
           },
           "500": {
-            "description": "API niet beschikbaar."
+            "description": "API not available."
           }
         }
       },
       "delete": {
-        "summary": "Verwijder de iPhone-koppeling en openstaande code",
+        "summary": "Delete the iPhone pairing and outstanding code",
         "tags": [
           "devices"
         ],
         "responses": {
           "204": {
-            "description": "Ontkoppeld; geen antwoordbody."
+            "description": "Unpaired; no response body."
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen."
+            "description": "Not signed in or session expired."
           },
           "422": {
             "description": "Ongeldige invoer."
           },
           "500": {
-            "description": "API niet beschikbaar."
+            "description": "API not available."
           }
         }
       }
     },
     "/api/v1/devices/iphone/pairing": {
       "post": {
-        "summary": "Maak een eenmalige iPhone-koppelcode",
-        "description": "Geldig gedurende 10 minuten, alleen te bevestigen door hetzelfde ingelogde account. Een nieuwe code vervangt de vorige maar behoudt een bestaande koppeling. Geen requestbody.",
+        "summary": "Create a one-time iPhone pairing code",
+        "description": "Valid for 10 minutes, only confirmable by the same signed-in account. A new code replaces the previous one but keeps an existing pairing. No request body.",
         "tags": [
           "devices"
         ],
@@ -105,21 +105,21 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen."
+            "description": "Not signed in or session expired."
           },
           "422": {
             "description": "Ongeldige invoer."
           },
           "500": {
-            "description": "API niet beschikbaar."
+            "description": "API not available."
           }
         }
       }
     },
     "/api/v1/devices/iphone/confirm": {
       "post": {
-        "summary": "Bevestig de code vanuit de iPhone-app",
-        "description": "Geen inlogendpoint. De iPhone moet vooraf ingelogd zijn met hetzelfde account. Bevestiging verbruikt de code atomair.",
+        "summary": "Confirm the code from the iPhone app",
+        "description": "No sign-in endpoint. The iPhone must already be signed in with the same account. Confirming consumes the code atomically.",
         "tags": [
           "devices"
         ],
@@ -145,7 +145,7 @@
             }
           },
           "400": {
-            "description": "Code ongeldig, verlopen, al gebruikt of van een ander account.",
+            "description": "Code invalid, expired, already used or from another account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -155,20 +155,20 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen."
+            "description": "Not signed in or session expired."
           },
           "422": {
             "description": "Ongeldige invoer."
           },
           "500": {
-            "description": "API niet beschikbaar."
+            "description": "API not available."
           }
         }
       }
     },
     "/api/v1/auth/register": {
       "post": {
-        "summary": "Registreer een RITORA-account",
+        "summary": "Register a RITORA account",
         "tags": [
           "authentication"
         ],
@@ -235,7 +235,7 @@
             }
           },
           "401": {
-            "description": "E-mailadres of wachtwoord is onjuist.",
+            "description": "Email address or password is incorrect.",
             "content": {
               "application/json": {
                 "schema": {
@@ -286,7 +286,7 @@
             }
           },
           "401": {
-            "description": "Refresh-token ongeldig, verlopen of ingetrokken.",
+            "description": "Refresh token invalid, expired or revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -321,13 +321,13 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "summary": "Trek een refresh-token in",
+        "summary": "Revoke a refresh token",
         "tags": [
           "authentication"
         ],
         "responses": {
           "204": {
-            "description": "Token ingetrokken."
+            "description": "Token revoked."
           }
         },
         "security": [],
@@ -386,16 +386,16 @@
     },
     "/api/v1/auth/password-reset/confirm": {
       "post": {
-        "summary": "Stel een nieuw wachtwoord in met een geldige herstel-token",
+        "summary": "Set a new password with a valid reset token",
         "tags": [
           "authentication"
         ],
         "responses": {
           "204": {
-            "description": "Wachtwoord gewijzigd."
+            "description": "Password changed."
           },
           "400": {
-            "description": "Herstel-token ongeldig of verlopen.",
+            "description": "Reset token invalid or expired.",
             "content": {
               "application/json": {
                 "schema": {
@@ -436,7 +436,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Account, voertuigen, klanten, projecten, ritten en auditdata.",
+            "description": "Account, vehicles, customers, projects, trips and audit data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -446,7 +446,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -456,7 +456,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -485,7 +485,7 @@
     },
     "/api/v1/auth/account/delete": {
       "post": {
-        "summary": "Verwijder account na wachtwoordbevestiging",
+        "summary": "Delete account after password confirmation",
         "tags": [
           "authentication"
         ],
@@ -494,7 +494,7 @@
             "description": "Account en gekoppelde gegevens verwijderd."
           },
           "401": {
-            "description": "Wachtwoord is onjuist of sessie ongeldig.",
+            "description": "Password is incorrect or session invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -533,7 +533,7 @@
     },
     "/api/v1/vehicles": {
       "get": {
-        "summary": "Lijst met voertuigen van de ingelogde gebruiker",
+        "summary": "List of vehicles of the signed-in user",
         "tags": [
           "mileage"
         ],
@@ -552,7 +552,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -562,7 +562,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -592,13 +592,13 @@
         ]
       },
       "post": {
-        "summary": "Maak een voertuig aan of synchroniseer het met hetzelfde ID",
+        "summary": "Create a vehicle or synchronise it with the same ID",
         "tags": [
           "mileage"
         ],
         "responses": {
           "201": {
-            "description": "Voertuig opgeslagen.",
+            "description": "Vehicle saved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -608,7 +608,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -618,7 +618,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -657,13 +657,13 @@
     },
     "/api/v1/vehicles/{vehicle_id}": {
       "put": {
-        "summary": "Werk een voertuig bij",
+        "summary": "Update a vehicle",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Voertuig bijgewerkt.",
+            "description": "Vehicle updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -673,7 +673,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -683,7 +683,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -693,7 +693,7 @@
             }
           },
           "404": {
-            "description": "Voertuig niet gevonden.",
+            "description": "Vehicle not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -735,16 +735,16 @@
         }
       },
       "delete": {
-        "summary": "Verwijder een voertuig",
+        "summary": "Delete a vehicle",
         "tags": [
           "mileage"
         ],
         "responses": {
           "204": {
-            "description": "Voertuig verwijderd."
+            "description": "Vehicle deleted."
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -754,7 +754,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -764,7 +764,7 @@
             }
           },
           "404": {
-            "description": "Voertuig niet gevonden.",
+            "description": "Vehicle not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -798,7 +798,7 @@
     },
     "/api/v1/customers": {
       "get": {
-        "summary": "Lijst met klanten van de ingelogde gebruiker",
+        "summary": "List of customers of the signed-in user",
         "tags": [
           "mileage"
         ],
@@ -817,7 +817,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -827,7 +827,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -857,13 +857,13 @@
         ]
       },
       "post": {
-        "summary": "Maak een klant aan of synchroniseer die met hetzelfde ID",
+        "summary": "Create a customer or synchronise it with the same ID",
         "tags": [
           "mileage"
         ],
         "responses": {
           "201": {
-            "description": "Klant opgeslagen.",
+            "description": "Customer saved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -873,7 +873,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -883,7 +883,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -922,13 +922,13 @@
     },
     "/api/v1/customers/{customer_id}": {
       "put": {
-        "summary": "Werk een klant bij",
+        "summary": "Update a customer",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Klant bijgewerkt.",
+            "description": "Customer updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -938,7 +938,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -948,7 +948,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -958,7 +958,7 @@
             }
           },
           "404": {
-            "description": "Klant niet gevonden.",
+            "description": "Customer not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1002,7 +1002,7 @@
     },
     "/api/v1/projects": {
       "get": {
-        "summary": "Lijst met projecten van de ingelogde gebruiker",
+        "summary": "List of projects of the signed-in user",
         "tags": [
           "mileage"
         ],
@@ -1021,7 +1021,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1031,7 +1031,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1067,18 +1067,18 @@
             "schema": {
               "type": "string"
             },
-            "description": "Filter op klant-ID."
+            "description": "Filter on customer ID."
           }
         ]
       },
       "post": {
-        "summary": "Maak een project aan of synchroniseer die met hetzelfde ID",
+        "summary": "Create a project or synchronise it with the same ID",
         "tags": [
           "mileage"
         ],
         "responses": {
           "201": {
-            "description": "Project opgeslagen.",
+            "description": "Project saved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1088,7 +1088,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1098,7 +1098,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1137,13 +1137,13 @@
     },
     "/api/v1/projects/{project_id}": {
       "put": {
-        "summary": "Werk een project bij",
+        "summary": "Update a project",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Project bijgewerkt.",
+            "description": "Project updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1153,7 +1153,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1163,7 +1163,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1173,7 +1173,7 @@
             }
           },
           "404": {
-            "description": "Project niet gevonden.",
+            "description": "Project not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1217,13 +1217,13 @@
     },
     "/api/v1/trips": {
       "get": {
-        "summary": "Lijst met ritten (bare array; geen total-count veld)",
+        "summary": "List of trips (bare array; no total-count field)",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Ritten in aflopende starttijd.",
+            "description": "Trips in descending start time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1236,7 +1236,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1246,7 +1246,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1340,13 +1340,13 @@
         ]
       },
       "post": {
-        "summary": "Maak een rit idempotent aan met de client UUID",
+        "summary": "Create a trip idempotently with the client UUID",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Bestaande rit met dit ID teruggegeven.",
+            "description": "Existing trip with this ID returned.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1356,7 +1356,7 @@
             }
           },
           "201": {
-            "description": "Nieuwe rit opgeslagen.",
+            "description": "New trip saved.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1366,7 +1366,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1376,7 +1376,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1386,7 +1386,7 @@
             }
           },
           "404": {
-            "description": "Gekoppeld voertuig, klant, project of rit niet gevonden.",
+            "description": "Linked vehicle, customer, project or trip not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1406,7 +1406,7 @@
             }
           },
           "410": {
-            "description": "Deze rit is eerder verwijderd en wordt niet opnieuw opgeslagen of gewijzigd. Haal het item uit de wachtrij; opnieuw proberen heeft geen zin.",
+            "description": "This trip was deleted earlier and will not be stored or changed again. Remove the item from the queue; retrying makes no sense.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1435,14 +1435,14 @@
     },
     "/api/v1/trips/deletions": {
       "get": {
-        "summary": "Lijst met verwijderde ritten (bare array), om verwijderingen op andere apparaten over te nemen",
+        "summary": "List of deleted trips (bare array), to apply deletions on other devices",
         "tags": [
           "mileage"
         ],
-        "description": "Geeft de ID's van definitief verwijderde ritten, oudste verwijdering eerst (deleted_at oplopend, daarna id). Een client bewaart de deleted_at van het laatst verwerkte item en vraagt de volgende keer deleted_after met die waarde; de grens is inclusief, dus hetzelfde item kan nog een keer terugkomen en moet dan worden genegeerd. Lees pagina's met limit en offset tot een pagina korter is dan limit. Verwijderingen worden niet opgeruimd zolang het account bestaat, dus een client die lang offline was haalt alles alsnog in; een nieuwe installatie laat deleted_after weg. Ritten die hier staan komen niet meer voor in GET /trips.",
+        "description": "Returns the IDs of permanently deleted trips, oldest deletion first (deleted_at ascending, then id). A client stores the deleted_at of the last processed item and asks for deleted_after with that value next time; the bound is inclusive, so the same item can come back once and must then be ignored. Read pages with limit and offset until a page is shorter than limit. Deletions are not cleaned up while the account exists, so a client that was offline for a long time still catches up; a new installation leaves deleted_after out. Trips listed here no longer appear in GET /trips.",
         "responses": {
           "200": {
-            "description": "Verwijderde ritten in oplopende volgorde van verwijderen.",
+            "description": "Deleted trips in ascending order of deletion.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1455,7 +1455,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1465,7 +1465,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1530,13 +1530,13 @@
     },
     "/api/v1/trips/{trip_id}": {
       "get": {
-        "summary": "Haal één rit op",
+        "summary": "Fetch one trip",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Rit.",
+            "description": "Trip.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1546,7 +1546,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1556,7 +1556,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1566,7 +1566,7 @@
             }
           },
           "404": {
-            "description": "Rit niet gevonden.",
+            "description": "Trip not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1601,13 +1601,13 @@
         ]
       },
       "put": {
-        "summary": "Werk een rit bij met optimistic version check",
+        "summary": "Update a trip with an optimistic version check",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Rit bijgewerkt.",
+            "description": "Trip updated.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1617,7 +1617,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1627,7 +1627,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1637,7 +1637,7 @@
             }
           },
           "404": {
-            "description": "Rit niet gevonden.",
+            "description": "Trip not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1647,7 +1647,7 @@
             }
           },
           "409": {
-            "description": "Versieconflict; geen automatische merge.",
+            "description": "Version conflict; no automatic merge.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1667,7 +1667,7 @@
             }
           },
           "410": {
-            "description": "Deze rit is eerder verwijderd en wordt niet opnieuw opgeslagen of gewijzigd. Haal het item uit de wachtrij; opnieuw proberen heeft geen zin.",
+            "description": "This trip was deleted earlier and will not be stored or changed again. Remove the item from the queue; retrying makes no sense.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1699,17 +1699,17 @@
         }
       },
       "delete": {
-        "summary": "Verwijder een rit definitief (herhaalbaar)",
+        "summary": "Delete a trip permanently (repeatable)",
         "tags": [
           "mileage"
         ],
-        "description": "Verwijdert de rit van het ingelogde account, met de GPS-routepunten en de locatiebezoeken van die rit. Geeft altijd 204, ook als de rit al weg is, nooit bij dit account bestond of bij een ander account hoort: het antwoord verraadt niet of een ID bestaat, en de rit van een ander account blijft onaangeroerd. Verwijderen is definitief: het rit-ID wordt onthouden, en een latere POST /trips, PUT /trips/{trip_id}, POST /trips/{trip_id}/classify of PUT van een locatiebezoek met dit rit-ID geeft 410. Er is geen expected_version: verwijderen wint altijd van een eerdere of gelijktijdige wijziging. Het ID verschijnt daarna in GET /trips/deletions.",
+        "description": "Removes the trip of the signed-in account, together with the GPS route points and the location visits of that trip. Always returns 204, also when the trip is already gone, never belonged to this account or belongs to another account: the answer does not reveal whether an ID exists, and the trip of another account remains untouched. Deleting is final: the trip ID is remembered, and a later POST /trips, PUT /trips/{trip_id}, POST /trips/{trip_id}/classify or PUT of a location visit with this trip ID returns 410. There is no expected_version: deleting always wins over an earlier or simultaneous change. The ID then appears in GET /trips/deletions.",
         "responses": {
           "204": {
-            "description": "Rit is weg; geen antwoordbody."
+            "description": "Trip is gone; no response body."
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1753,13 +1753,13 @@
     },
     "/api/v1/trips/{trip_id}/classify": {
       "post": {
-        "summary": "Classificeer een rit en koppel optioneel klant, project of gemengde afstanden",
+        "summary": "Classify a trip and optionally link a customer, project or mixed distances",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Rit geclassificeerd.",
+            "description": "Trip classified.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1769,7 +1769,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1779,7 +1779,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1789,7 +1789,7 @@
             }
           },
           "404": {
-            "description": "Rit of gekoppeld record niet gevonden.",
+            "description": "Trip or linked record not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1799,7 +1799,7 @@
             }
           },
           "409": {
-            "description": "Versieconflict; geen automatische merge.",
+            "description": "Version conflict; no automatic merge.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1819,7 +1819,7 @@
             }
           },
           "410": {
-            "description": "Deze rit is eerder verwijderd en wordt niet opnieuw opgeslagen of gewijzigd. Haal het item uit de wachtrij; opnieuw proberen heeft geen zin.",
+            "description": "This trip was deleted earlier and will not be stored or changed again. Remove the item from the queue; retrying makes no sense.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1869,7 +1869,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1879,7 +1879,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1949,7 +1949,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "description": "Authentication is missing or invalid, or the key has been revoked.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1959,7 +1959,7 @@
             }
           },
           "403": {
-            "description": "Geen toegang tot deze gegevens.",
+            "description": "No access to this data.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2003,7 +2003,7 @@
     },
     "/api/v1/integrations/keys": {
       "get": {
-        "summary": "Lijst met sleutels voor externe systemen (zonder de sleutel zelf)",
+        "summary": "List of keys for external systems (without the key itself)",
         "tags": [
           "integrations"
         ],
@@ -2027,7 +2027,7 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen.",
+            "description": "Not signed in or session expired.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2037,7 +2037,7 @@
             }
           },
           "403": {
-            "description": "Een sleutel voor externe systemen kan geen sleutels beheren.",
+            "description": "A key for external systems cannot manage keys.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2049,7 +2049,7 @@
         }
       },
       "post": {
-        "summary": "Maak een alleen-lezen sleutel voor een extern systeem",
+        "summary": "Create a read-only key for an external system",
         "tags": [
           "integrations"
         ],
@@ -2070,7 +2070,7 @@
         },
         "responses": {
           "201": {
-            "description": "Sleutel aangemaakt; het veld key wordt alleen nu getoond.",
+            "description": "Key created; the key field is only shown now.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2080,7 +2080,7 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen.",
+            "description": "Not signed in or session expired.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2090,7 +2090,7 @@
             }
           },
           "403": {
-            "description": "Een sleutel voor externe systemen kan geen sleutels beheren.",
+            "description": "A key for external systems cannot manage keys.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2100,7 +2100,7 @@
             }
           },
           "409": {
-            "description": "Het maximum van 10 actieve sleutels is bereikt.",
+            "description": "The maximum of 10 active keys has been reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2124,7 +2124,7 @@
     },
     "/api/v1/integrations/keys/{key_id}": {
       "delete": {
-        "summary": "Trek een sleutel in",
+        "summary": "Revoke a key",
         "tags": [
           "integrations"
         ],
@@ -2146,10 +2146,10 @@
         ],
         "responses": {
           "204": {
-            "description": "Ingetrokken; de sleutel werkt direct niet meer."
+            "description": "Revoked; the key no longer works immediately."
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen.",
+            "description": "Not signed in or session expired.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2159,7 +2159,7 @@
             }
           },
           "403": {
-            "description": "Een sleutel voor externe systemen kan geen sleutels beheren.",
+            "description": "A key for external systems cannot manage keys.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2169,7 +2169,7 @@
             }
           },
           "404": {
-            "description": "Sleutel niet gevonden.",
+            "description": "Key not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2183,8 +2183,8 @@
     },
     "/api/v1/subscription": {
       "get": {
-        "summary": "Abonnement van het ingelogde account",
-        "description": "Geeft het pakket dat nu geldt. Abonnementen worden gekocht in de iPhone-app via de App Store; de website heeft geen eigen betaalroute. app_account_token is de waarde die de iPhone-app als appAccountToken bij een aankoop meegeeft.",
+        "summary": "Subscription of the signed-in account",
+        "description": "Returns the plan that now applies. Subscriptions are bought in the iPhone app through the App Store; the website has no payment route of its own. app_account_token is the value the iPhone app passes as appAccountToken with a purchase.",
         "tags": [
           "subscription"
         ],
@@ -2200,18 +2200,18 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen."
+            "description": "Not signed in or session expired."
           },
           "403": {
-            "description": "Een sleutel voor externe systemen is hier niet toegestaan."
+            "description": "A key for external systems is not allowed here."
           }
         }
       }
     },
     "/api/v1/subscription/app-store": {
       "post": {
-        "summary": "Lever een App Store-aankoop in",
-        "description": "De iPhone-app stuurt de door Apple ondertekende transactie (StoreKit 2 jwsRepresentation) na een aankoop, bij Aankopen herstellen en bij het opstarten. De server controleert Apple's handtekening, de app (bundle-id), het product en het account. Herhaald insturen is veilig. Een abonnement hoort bij één RITORA-account.",
+        "summary": "Submit an App Store purchase",
+        "description": "The iPhone app sends the transaction signed by Apple (StoreKit 2 jwsRepresentation) after a purchase, when restoring purchases and at start-up. The server checks Apple's signature, the app (bundle id), the product and the account. Sending it again is safe. A subscription belongs to one RITORA account.",
         "tags": [
           "subscription"
         ],
@@ -2227,7 +2227,7 @@
         },
         "responses": {
           "200": {
-            "description": "Aankoop verwerkt; de status die nu geldt.",
+            "description": "Purchase processed; the status that now applies.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2237,7 +2237,7 @@
             }
           },
           "400": {
-            "description": "Niet door de App Store ondertekend, van een andere app, geen RITORA-abonnement, een lokale Xcode-testaankoop of via Delen met gezin.",
+            "description": "Not signed by the App Store, from another app, not a RITORA subscription, a local Xcode test purchase or through Family Sharing.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2247,10 +2247,10 @@
             }
           },
           "401": {
-            "description": "Niet ingelogd of sessie verlopen."
+            "description": "Not signed in or session expired."
           },
           "409": {
-            "description": "De aankoop hoort bij een ander RITORA-account.",
+            "description": "The purchase belongs to another RITORA account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2263,7 +2263,7 @@
             "description": "Ongeldige invoer."
           },
           "503": {
-            "description": "App Store-abonnementen zijn op de server nog niet ingesteld.",
+            "description": "App Store subscriptions are not set up on the server yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2278,7 +2278,7 @@
     "/api/v1/app-store/notifications": {
       "post": {
         "summary": "App Store Server Notifications (versie 2)",
-        "description": "Wordt door Apple aangeroepen, niet door de app of de website. Geen sessie: het bewijs is Apple's handtekening op signedPayload. Verlengingen, opzeggingen, verlopen en terugbetalingen komen hier binnen.",
+        "description": "Called by Apple, not by the app or the website. No session: the proof is Apple's signature on signedPayload. Renewals, cancellations, expiries and refunds come in here.",
         "tags": [
           "subscription"
         ],
@@ -2303,10 +2303,10 @@
         },
         "responses": {
           "200": {
-            "description": "Melding verwerkt of genegeerd omdat ze geen RITORA-abonnement betreft."
+            "description": "Notification processed or ignored because it does not concern a RITORA subscription."
           },
           "400": {
-            "description": "Niet door Apple ondertekend of van een andere app.",
+            "description": "Not signed by Apple or from another app.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2319,7 +2319,7 @@
             "description": "Ongeldige invoer."
           },
           "503": {
-            "description": "App Store-abonnementen zijn op de server nog niet ingesteld.",
+            "description": "App Store subscriptions are not set up on the server yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2333,13 +2333,13 @@
     },
     "/api/v1/trips/{trip_id}/location-stays": {
       "get": {
-        "summary": "Locatiebezoeken van één rit, in volgorde van aankomst",
+        "summary": "Location visits of one trip, in order of arrival",
         "tags": [
           "location-stays"
         ],
         "responses": {
           "200": {
-            "description": "Bezoeken van de rit (bare array, hoogstens 1000).",
+            "description": "Visits of the trip (bare array, at most 1000).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2352,7 +2352,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2362,7 +2362,7 @@
             }
           },
           "403": {
-            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "description": "Keys for external systems have no access to location visits.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2382,7 +2382,7 @@
             }
           },
           "404": {
-            "description": "Rit niet gevonden.",
+            "description": "Trip not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2406,14 +2406,14 @@
     },
     "/api/v1/trips/{trip_id}/location-stays/{stay_id}": {
       "put": {
-        "summary": "Sla een locatiebezoek op of werk het bij (herhaalbaar)",
+        "summary": "Store a location visit or update it (repeatable)",
         "tags": [
           "location-stays"
         ],
-        "description": "Stuurt het hele bezoek. Bestaat het bezoek-ID nog niet, dan wordt het aangemaakt (201); anders bijgewerkt (200). Herhalen met dezelfde inhoud verandert niets. Een open bezoek heeft departed_at null en wordt later met dezelfde stay_id en een vertrektijd opnieuw gestuurd. Een exemplaar met een oudere client_updated_at dan de server al heeft wordt genegeerd: het antwoord is dan 200 met het bezoek zoals de server het bewaart.",
+        "description": "Sends the whole visit. If the visit ID does not exist yet, it is created (201); otherwise updated (200). Repeating with the same content changes nothing. An open visit has departed_at null and is sent again later with the same stay_id and a departure time. A copy with an older client_updated_at than the server already has is ignored: the answer is then 200 with the visit as the server stores it.",
         "responses": {
           "200": {
-            "description": "Bezoek bijgewerkt, of het bewaarde nieuwere bezoek.",
+            "description": "Visit updated, or the newer visit that was kept.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2433,7 +2433,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2443,7 +2443,7 @@
             }
           },
           "403": {
-            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "description": "Keys for external systems have no access to location visits.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2463,7 +2463,7 @@
             }
           },
           "404": {
-            "description": "Rit niet gevonden.",
+            "description": "Trip not found.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2473,7 +2473,7 @@
             }
           },
           "409": {
-            "description": "Dit bezoek-ID hoort al bij een andere rit.",
+            "description": "This visit ID already belongs to another trip.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2483,7 +2483,7 @@
             }
           },
           "410": {
-            "description": "Dit bezoek, of de rit waar het bij hoort, is eerder verwijderd en wordt niet opnieuw opgeslagen.",
+            "description": "This visit, or the trip it belongs to, was deleted earlier and will not be stored again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2518,17 +2518,17 @@
         }
       },
       "delete": {
-        "summary": "Verwijder een locatiebezoek (herhaalbaar)",
+        "summary": "Delete a location visit (repeatable)",
         "tags": [
           "location-stays"
         ],
-        "description": "Voor een bezoek dat op de iPhone is verwijderd of onterecht was herkend. Geeft ook 204 als het bezoek al weg is. Verwijderen is definitief: een latere PUT met dezelfde stay_id geeft 410.",
+        "description": "For a visit that was deleted on the iPhone or wrongly recognised. Also returns 204 when the visit is already gone. Deleting is final: a later PUT with the same stay_id returns 410.",
         "responses": {
           "204": {
-            "description": "Bezoek is weg; geen antwoordbody."
+            "description": "Visit is gone; no response body."
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2538,7 +2538,7 @@
             }
           },
           "403": {
-            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "description": "Keys for external systems have no access to location visits.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2575,7 +2575,7 @@
     },
     "/api/v1/location-stays": {
       "get": {
-        "summary": "Lijst met locatiebezoeken over alle ritten (bare array; geen total-count veld)",
+        "summary": "List of location visits across all trips (bare array; no total-count field)",
         "tags": [
           "location-stays"
         ],
@@ -2594,7 +2594,7 @@
             }
           },
           "401": {
-            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "description": "Authentication is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2604,7 +2604,7 @@
             }
           },
           "403": {
-            "description": "Sleutels voor externe systemen hebben geen toegang tot locatiebezoeken.",
+            "description": "Keys for external systems have no access to location visits.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2648,7 +2648,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "description": "Exclusieve bovengrens voor de aankomst."
+            "description": "Exclusive upper bound for the arrival."
           },
           {
             "name": "limit",
@@ -2685,7 +2685,7 @@
       "integrationKey": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Alleen-lezen sleutel voor een extern systeem (begint met rit_), aangemaakt via POST /integrations/keys. Alleen geldig op GET-routes voor ritten, voertuigen, klanten, projecten en rapporten."
+        "description": "Read-only key for an external system (starts with rit_), created via POST /integrations/keys. Only valid on GET routes for trips, vehicles, customers, projects and reports."
       }
     },
     "parameters": {
@@ -2696,7 +2696,7 @@
         "schema": {
           "type": "string"
         },
-        "description": "Rit-ID."
+        "description": "Trip ID."
       },
       "vehicle_id": {
         "name": "vehicle_id",
@@ -2705,7 +2705,7 @@
         "schema": {
           "type": "string"
         },
-        "description": "Voertuig-ID."
+        "description": "Vehicle ID."
       },
       "customer_id": {
         "name": "customer_id",
@@ -2714,7 +2714,7 @@
         "schema": {
           "type": "string"
         },
-        "description": "Klant-ID."
+        "description": "Customer ID."
       },
       "project_id": {
         "name": "project_id",
@@ -2723,7 +2723,7 @@
         "schema": {
           "type": "string"
         },
-        "description": "Project-ID."
+        "description": "Project ID."
       },
       "stay_id": {
         "name": "stay_id",
@@ -2734,7 +2734,7 @@
           "minLength": 1,
           "maxLength": 100
         },
-        "description": "Bezoek-ID, gekozen door de iPhone-app en stabiel voor dit bezoek."
+        "description": "Visit ID, chosen by the iPhone app and stable for this visit."
       }
     },
     "schemas": {
@@ -4005,7 +4005,7 @@
           },
           "key_prefix": {
             "type": "string",
-            "description": "Herkenbaar begin van de sleutel, bijvoorbeeld rit_1a2b3c4d."
+            "description": "Recognisable start of the key, for example rit_1a2b3c4d."
           },
           "created_at": {
             "type": "string",
@@ -4024,7 +4024,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "Gevuld zodra de sleutel is ingetrokken."
+            "description": "Filled in as soon as the key has been revoked."
           }
         }
       },
@@ -4054,7 +4054,7 @@
             "properties": {
               "key": {
                 "type": "string",
-                "description": "De sleutel zelf. Wordt alleen in dit antwoord gegeven en is daarna niet meer op te vragen."
+                "description": "The key itself. Only given in this answer and cannot be requested again afterwards."
               }
             }
           }
@@ -4076,7 +4076,7 @@
         "properties": {
           "active": {
             "type": "boolean",
-            "description": "Waar zolang het account een betaald pakket heeft, ook tijdens Apple's respijtperiode na een mislukte verlenging."
+            "description": "True as long as the account has a paid plan, also during Apple's grace period after a failed renewal."
           },
           "status": {
             "type": "string",
@@ -4098,7 +4098,7 @@
               "business",
               null
             ],
-            "description": "personal = Persoonlijk, business = Zakelijk. Blijft gevuld bij een verlopen of ingetrokken abonnement; gebruik active voor toegang."
+            "description": "personal = Personal, business = Business. Stays filled in for an expired or revoked subscription; use active for access."
           },
           "period": {
             "type": [
@@ -4123,14 +4123,14 @@
               "null"
             ],
             "format": "date-time",
-            "description": "Einde van de betaalde periode; tijdens de respijtperiode het einde daarvan."
+            "description": "End of the paid period; during the grace period, the end of that."
           },
           "will_renew": {
             "type": [
               "boolean",
               "null"
             ],
-            "description": "null wanneer Apple dit nog niet heeft gemeld."
+            "description": "null when Apple has not reported this yet."
           },
           "environment": {
             "type": [
@@ -4142,12 +4142,12 @@
               "Sandbox",
               null
             ],
-            "description": "Sandbox is een testaankoop (TestFlight, App Review)."
+            "description": "Sandbox is a test purchase (TestFlight, App Review)."
           },
           "app_account_token": {
             "type": "string",
             "format": "uuid",
-            "description": "Geef deze waarde mee als appAccountToken bij de aankoop in StoreKit."
+            "description": "Pass this value as appAccountToken when purchasing in StoreKit."
           }
         }
       },
@@ -4159,17 +4159,17 @@
         "properties": {
           "signed_transaction": {
             "type": "string",
-            "description": "jwsRepresentation van de geverifieerde StoreKit 2-transactie."
+            "description": "jwsRepresentation of the verified StoreKit 2 transaction."
           },
           "signed_renewal_info": {
             "type": "string",
-            "description": "Optioneel: jwsRepresentation van de bijbehorende renewalInfo."
+            "description": "Optional: jwsRepresentation of the matching renewalInfo."
           }
         }
       },
       "LocationStayPayload": {
         "type": "object",
-        "description": "Eén bezoek aan een locatie tijdens een rit. Bezoeken aan het ingestelde thuisadres worden door de iPhone-app niet geregistreerd en dus niet verstuurd.",
+        "description": "One visit to a location during a trip. Visits to the configured home address are not registered by the iPhone app and therefore not sent.",
         "required": [
           "id",
           "arrived_at",
@@ -4182,7 +4182,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 100,
-            "description": "Gelijk aan stay_id in het adres."
+            "description": "Equal to stay_id in the address."
           },
           "arrived_at": {
             "type": "string",
@@ -4194,7 +4194,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "Null of weggelaten zolang het vertrek niet bekend is. Niet vóór arrived_at."
+            "description": "Null or omitted while the departure is not known. Not before arrived_at."
           },
           "latitude": {
             "type": "number",
@@ -4212,7 +4212,7 @@
               "null"
             ],
             "maxLength": 1000,
-            "description": "Null, leeg of weggelaten als het adres niet kon worden bepaald."
+            "description": "Null, empty or omitted when the address could not be determined."
           },
           "detection_method": {
             "type": [
@@ -4220,12 +4220,12 @@
               "null"
             ],
             "maxLength": 100,
-            "description": "Vrije tekst: hoe het bezoek is herkend (bijvoorbeeld bezoekdetectie of werklocatie)."
+            "description": "Free text: how the visit was recognised (for example visit detection or work location)."
           },
           "client_updated_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Moment waarop de iPhone dit bezoek het laatst wijzigde. Bepaalt welk exemplaar wint."
+            "description": "Moment when the iPhone last changed this visit. Determines which copy wins."
           }
         }
       },
@@ -4269,7 +4269,7 @@
               "null"
             ],
             "minimum": 0,
-            "description": "Door de server berekend: seconden tussen aankomst en vertrek; null zolang het bezoek open is."
+            "description": "Calculated by the server: seconds between arrival and departure; null while the visit is open."
           },
           "latitude": {
             "type": "number"
@@ -4312,12 +4312,12 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Het client-ID van de verwijderde rit."
+            "description": "The client ID of the deleted trip."
           },
           "deleted_at": {
             "type": "string",
             "format": "date-time",
-            "description": "Moment waarop de server de verwijdering vastlegde."
+            "description": "Moment when the server recorded the deletion."
           }
         }
       }

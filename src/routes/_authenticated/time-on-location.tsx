@@ -12,14 +12,14 @@ const searchSchema = z.object({
   month: z.coerce.number().int().min(1).max(12).default(now.getMonth() + 1).catch(now.getMonth() + 1),
 });
 
-export const Route = createFileRoute('/_authenticated/tijd-op-locatie')({
+export const Route = createFileRoute('/_authenticated/time-on-location')({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: 'Tijd op locatie · RITORA' },
-      { name: 'description', content: 'Je locatiebezoeken en verblijfsduur, apart van je rijtijd.' },
-      { property: 'og:title', content: 'Tijd op locatie · RITORA' },
-      { property: 'og:description', content: 'Je locatiebezoeken en verblijfsduur, apart van je rijtijd.' },
+      { title: 'Time on location · RITORA' },
+      { name: 'description', content: 'Your location visits and how long you stayed, apart from your driving time.' },
+      { property: 'og:title', content: 'Time on location · RITORA' },
+      { property: 'og:description', content: 'Your location visits and how long you stayed, apart from your driving time.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -30,18 +30,18 @@ export const Route = createFileRoute('/_authenticated/tijd-op-locatie')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Tijd op locatie kon niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>Time on location could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+  notFoundComponent: () => <div className="workspace">Not found</div>,
 });
 
 function Page() {
   const search = Route.useSearch();
   const { data } = useSuspenseQuery(monthStaysQuery(search.year, search.month));
   return (
-    <Shell title="Tijd op locatie">
+    <Shell title="Time on location">
       <LocationTimePage month={data} state={search} />
     </Shell>
   );

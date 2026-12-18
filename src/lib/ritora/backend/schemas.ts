@@ -9,7 +9,7 @@ const refId = id.nullable().optional();
 const text = (max: number) => z.string().max(max);
 const amount = z.number().min(0).nullable().optional();
 const coordinate = z.number().nullable().optional();
-const moment = z.string().refine((value) => !Number.isNaN(Date.parse(value)), { message: 'Geen geldige datum en tijd.' });
+const moment = z.string().refine((value) => !Number.isNaN(Date.parse(value)), { message: 'Not a valid date and time.' });
 
 export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(320),
@@ -110,7 +110,7 @@ const tripBase = {
 };
 
 /** "deletions" is the fixed word in GET /trips/deletions, so a trip with that id could never be read back. */
-const newTripId = id.refine((value) => value !== 'deletions', { message: 'Dit id is gereserveerd.' });
+const newTripId = id.refine((value) => value !== 'deletions', { message: 'This id is reserved.' });
 export const tripCreateSchema = z.object({ ...tripBase, id: newTripId, audit_entries: auditEntries });
 export const tripUpdateSchema = z.object({ ...tripBase, expected_version: z.number().int().min(1), audit_entries: auditEntries });
 
@@ -168,7 +168,7 @@ export const locationStaySchema = z
   })
   .refine((stay) => !stay.departed_at || Date.parse(stay.departed_at) >= Date.parse(stay.arrived_at), {
     path: ['departed_at'],
-    message: 'Het vertrek kan niet vóór de aankomst liggen.',
+    message: 'The departure cannot be before the arrival.',
   });
 export type LocationStayInput = z.infer<typeof locationStaySchema>;
 
@@ -201,7 +201,7 @@ export const monthlyQuerySchema = z.object({
 export const yearlyQuerySchema = z.object({ year: z.coerce.number().int().min(2000).max(2200) });
 
 export const iphoneConfirmSchema = z.object({
-  code: z.string().trim().transform((value) => value.replace(/[\s-]/g, '').toUpperCase()).pipe(z.string().regex(/^[A-F0-9]{12}$/, 'Vul de volledige koppelcode in.')),
+  code: z.string().trim().transform((value) => value.replace(/[\s-]/g, '').toUpperCase()).pipe(z.string().regex(/^[A-F0-9]{12}$/, 'Enter the complete pairing code.')),
   device_id: z.string().trim().min(1).max(100),
   device_name: z.string().trim().min(1).max(100),
 });
@@ -328,7 +328,7 @@ export function versionConflictBody(serverVersion: number) {
     detail: {
       code: 'version_conflict' as const,
       server_version: serverVersion,
-      message: 'Deze rit is intussen elders gewijzigd. Haal de nieuwste versie op; er is niets overschreven.',
+      message: 'This trip was changed elsewhere in the meantime. Fetch the latest version; nothing was overwritten.',
     },
   };
 }

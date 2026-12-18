@@ -4,13 +4,13 @@ import { Shell } from '@/features/ritora/shell';
 import { SettingsPage } from '@/features/ritora/settings';
 import { sessionQuery } from '@/features/ritora/queries';
 
-export const Route = createFileRoute('/_authenticated/instellingen')({
+export const Route = createFileRoute('/_authenticated/settings')({
   head: () => ({
     meta: [
-      { title: 'Instellingen · RITORA' },
-      { name: 'description', content: 'Je iPhone koppelen, API-gegevens voor koppelingen, je gegevens exporteren en je account beheren.' },
-      { property: 'og:title', content: 'Instellingen · RITORA' },
-      { property: 'og:description', content: 'Je iPhone-koppeling, je account en je gegevens.' },
+      { title: 'Settings · RITORA' },
+      { name: 'description', content: 'Pair your iPhone, API details for connections, export your data and manage your account.' },
+      { property: 'og:title', content: 'Settings · RITORA' },
+      { property: 'og:description', content: 'Your iPhone pairing, your account and your data.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -20,17 +20,17 @@ export const Route = createFileRoute('/_authenticated/instellingen')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Instellingen konden niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>The settings could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+  notFoundComponent: () => <div className="workspace">Not found</div>,
 });
 
 function Page() {
   const { data } = useSuspenseQuery(sessionQuery);
   return (
-    <Shell title="Instellingen">
+    <Shell title="Settings">
       <SettingsPage email={data.email} />
     </Shell>
   );

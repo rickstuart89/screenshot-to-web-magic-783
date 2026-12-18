@@ -37,8 +37,8 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
       manufacturer: text(fields, 'manufacturer'),
       model_name: text(fields, 'model_name'),
       registration_number: text(fields, 'registration_number'),
-      vehicle_type: text(fields, 'vehicle_type') || 'Personenauto',
-      fuel_type: text(fields, 'fuel_type') || 'Elektrisch',
+      vehicle_type: text(fields, 'vehicle_type') || 'Car',
+      fuel_type: text(fields, 'fuel_type') || 'Electric',
       initial_odometer: numberOrNull(fields, 'initial_odometer'),
       current_odometer: numberOrNull(fields, 'current_odometer'),
       is_default: fields.get('is_default') !== null,
@@ -70,8 +70,8 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
   return (
     <>
       <PageHeading
-        title="Voertuigen"
-        subtitle="De voertuigen waar je ritten aan gekoppeld worden."
+        title="Vehicles"
+        subtitle="The vehicles your trips are linked to."
         action={
           <Button
             size="sm"
@@ -81,7 +81,7 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
             }}
           >
             <Plus className="mr-2 size-4" />
-            Nieuw voertuig
+            New vehicle
           </Button>
         }
       />
@@ -97,16 +97,16 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
           <div className="panel-header">
             <div className="panel-heading">
               <CarFront />
-              {editing ? `Bewerk ${vehicleLabel(editing)}` : 'Nieuw voertuig'}
+              {editing ? `Edit ${vehicleLabel(editing)}` : 'New vehicle'}
             </div>
             <Button variant="ghost" size="sm" onClick={() => { setShowForm(false); setEditing(null); }}>
-              Sluiten
+              Close
             </Button>
           </div>
           <form onSubmit={submit} className="trip-body">
             <div className="form-grid">
               <label className="form-field">
-                Merk
+                Make
                 <input name="manufacturer" defaultValue={editing?.manufacturer ?? ''} placeholder="Kia" />
               </label>
               <label className="form-field">
@@ -114,35 +114,35 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
                 <input name="model_name" defaultValue={editing?.model_name ?? ''} placeholder="PV5 Cargo" />
               </label>
               <label className="form-field">
-                Kenteken
+                Registration
                 <input name="registration_number" defaultValue={editing?.registration_number ?? ''} placeholder="01-ABC-Z" />
               </label>
               <label className="form-field">
-                Voertuigtype
-                <input name="vehicle_type" defaultValue={editing?.vehicle_type ?? 'Personenauto'} />
+                Vehicle type
+                <input name="vehicle_type" defaultValue={editing?.vehicle_type ?? 'Car'} />
               </label>
               <label className="form-field">
-                Brandstof
-                <input name="fuel_type" defaultValue={editing?.fuel_type ?? 'Elektrisch'} />
+                Fuel
+                <input name="fuel_type" defaultValue={editing?.fuel_type ?? 'Electric'} />
               </label>
               <label className="form-field">
-                Beginstand (km)
+                Opening reading (km)
                 <input name="initial_odometer" type="number" min="0" step="0.1" defaultValue={editing?.initial_odometer ?? ''} />
               </label>
               <label className="form-field">
-                Huidige stand (km)
+                Current reading (km)
                 <input name="current_odometer" type="number" min="0" step="0.1" defaultValue={editing?.current_odometer ?? ''} />
               </label>
               <label className="form-field">
                 <span className="flex items-center gap-2">
                   <input name="is_default" type="checkbox" defaultChecked={editing?.is_default ?? false} />
-                  Standaardvoertuig
+                  Default vehicle
                 </span>
               </label>
             </div>
             <div className="form-submit">
               <Button disabled={busy} type="submit">
-                {busy ? 'Opslaan…' : 'Opslaan'}
+                {busy ? 'Saving…' : 'Save'}
               </Button>
             </div>
           </form>
@@ -153,25 +153,25 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
         <div className="panel-header">
           <div className="panel-heading">
             <CarFront />
-            {vehicles.length} voertuigen
+            {vehicles.length} vehicles
           </div>
         </div>
         {vehicles.length === 0 ? (
           <div className="empty-state">
             <CarFront />
-            <strong>Nog geen voertuigen</strong>
-            Voeg er een toe om ritten te kunnen registreren.
+            <strong>No vehicles yet</strong>
+            Add one to be able to log trips.
           </div>
         ) : (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Voertuig</th>
+                  <th>Vehicle</th>
                   <th>Type</th>
-                  <th>Brandstof</th>
-                  <th>Beginstand</th>
-                  <th>Huidige stand</th>
+                  <th>Fuel</th>
+                  <th>Opening reading</th>
+                  <th>Current reading</th>
                   <th />
                 </tr>
               </thead>
@@ -180,21 +180,21 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
                   <tr key={vehicle.id}>
                     <td>
                       {vehicleLabel(vehicle)}
-                      {vehicle.is_default ? <small>standaard</small> : null}
+                      {vehicle.is_default ? <small>default</small> : null}
                     </td>
                     <td>{vehicle.vehicle_type || '—'}</td>
                     <td>{vehicle.fuel_type || '—'}</td>
                     <td>{vehicle.initial_odometer === null ? '—' : `${formatWholeKm(vehicle.initial_odometer)} km`}</td>
                     <td>
                       {vehicle.current_odometer === null ? '—' : `${formatWholeKm(vehicle.current_odometer)} km`}
-                      {odometerRunsBackwards(vehicle) ? <small role="alert">Lager dan de beginstand. Controleer beide standen.</small> : null}
+                      {odometerRunsBackwards(vehicle) ? <small role="alert">Lower than the opening reading. Check both readings.</small> : null}
                     </td>
                     <td>
                       <div className="flex gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`${vehicleLabel(vehicle)} bewerken`}
+                          aria-label={`Edit ${vehicleLabel(vehicle)}`}
                           onClick={() => {
                             setEditing(vehicle);
                             setShowForm(true);
@@ -202,7 +202,7 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
                         >
                           <Pencil className="size-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" aria-label={`${vehicleLabel(vehicle)} verwijderen`} disabled={busy} onClick={() => void remove(vehicle)}>
+                        <Button variant="ghost" size="icon" aria-label={`Delete ${vehicleLabel(vehicle)}`} disabled={busy} onClick={() => void remove(vehicle)}>
                           <Trash2 className="size-4" />
                         </Button>
                       </div>

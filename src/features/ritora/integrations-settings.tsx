@@ -7,12 +7,12 @@ import { IntegrationKeys } from './integration-keys';
 import { apiGuideQuery, connectionQuery } from './queries';
 
 const GROUPS: { tag: string; title: string }[] = [
-  { tag: 'authentication', title: 'Account en inloggen' },
-  { tag: 'mileage', title: 'Ritten, voertuigen, klanten, projecten en rapporten' },
-  { tag: 'location-stays', title: 'Tijd op locatie' },
-  { tag: 'devices', title: 'iPhone-koppeling' },
-  { tag: 'integrations', title: 'Sleutels voor externe systemen' },
-  { tag: 'subscription', title: 'Abonnement via de App Store' },
+  { tag: 'authentication', title: 'Account and signing in' },
+  { tag: 'mileage', title: 'Trips, vehicles, customers, projects and reports' },
+  { tag: 'location-stays', title: 'Time on location' },
+  { tag: 'devices', title: 'iPhone pairing' },
+  { tag: 'integrations', title: 'Keys for external systems' },
+  { tag: 'subscription', title: 'Subscription through the App Store' },
 ];
 
 function RouteRow({ route }: { route: ApiRoute }) {
@@ -23,7 +23,7 @@ function RouteRow({ route }: { route: ApiRoute }) {
       <span className="col-span-2 min-w-0 text-muted-foreground sm:col-span-1">{route.summary}</span>
       <span className="col-span-2 inline-flex items-center gap-1 text-muted-foreground sm:col-span-1 sm:justify-self-end">
         {route.requiresSignIn ? <Lock className="size-3 shrink-0" /> : <LockOpen className="size-3 shrink-0" />}
-        {route.acceptsKey ? 'Inloggen of sleutel' : route.requiresSignIn ? 'Inloggen vereist' : 'Zonder inloggen'}
+        {route.acceptsKey ? 'Sign in or key' : route.requiresSignIn ? 'Sign-in required' : 'No sign-in'}
       </span>
     </li>
   );
@@ -35,7 +35,7 @@ export function IntegrationsSettings() {
   const base = guide.data ? (USES_BUILT_IN_API ? guide.data.publicHost + API_BASE_URL : API_BASE_URL) : '';
   const routes = guide.data?.routes ?? [];
   const known = new Set(GROUPS.map((group) => group.tag));
-  const groups = [...GROUPS, { tag: '', title: 'Overig' }]
+  const groups = [...GROUPS, { tag: '', title: 'Other' }]
     .map((group) => ({ ...group, routes: routes.filter((route) => (group.tag === '' ? !known.has(route.group) : route.group === group.tag)) }))
     .filter((group) => group.routes.length > 0);
 
@@ -44,64 +44,64 @@ export function IntegrationsSettings() {
       <div className="panel-header">
         <h2 id="integrations-heading" className="panel-heading">
           <Plug />
-          Integraties · RITORA API
+          Integrations · RITORA API
         </h2>
         {connection.data && (
           <span className={`tag shrink-0 ${connection.data.reachable ? 'tag-green' : ''}`} role="status">
-            {connection.data.reachable ? 'API bereikbaar' : 'API niet bereikbaar'}
+            {connection.data.reachable ? 'API reachable' : 'API not reachable'}
           </span>
         )}
       </div>
       <div className="trip-body">
         <p className="subtitle">
-          Voor koppelingen met je boekhouding of andere systemen. De iPhone-app en deze website gebruiken dezelfde API.
+          For connections with your accounting or other systems. The iPhone app and this website use the same API.
         </p>
 
         {guide.isPending ? (
-          <p className="subtitle mt-4">API-gegevens ophalen…</p>
+          <p className="subtitle mt-4">Loading API details…</p>
         ) : guide.isError ? (
           <p className="form-error mt-4" role="alert">
-            De API-gegevens konden niet worden opgehaald. Probeer de pagina opnieuw te laden.
+            The API details could not be loaded. Try reloading the page.
           </p>
         ) : (
           <>
             <div className="settings-section">
-              <h3 className="text-sm font-semibold">Adres en documentatie</h3>
-              <div className="mt-3 text-xs text-muted-foreground">API-adres</div>
+              <h3 className="text-sm font-semibold">Address and documentation</h3>
+              <div className="mt-3 text-xs text-muted-foreground">API address</div>
               <code data-testid="api-base" className="mt-1 block break-all font-mono text-sm">
                 {base}
               </code>
               <p className="subtitle mt-2">
-                {guide.data.title} · contractversie {guide.data.version}. Dit adres is van de gepubliceerde website; wijzigingen zijn daar
-                pas zichtbaar na opnieuw publiceren.
+                {guide.data.title} · contract version {guide.data.version}. This address belongs to the published website; changes
+                only appear there after publishing again.
               </p>
               <div className="mt-3">
                 <Button variant="outline" size="sm" asChild>
                   <a href={CONTRACT_URL} target="_blank" rel="noreferrer">
                     <FileJson className="mr-2 size-4" />
-                    OpenAPI-contract openen
+                    Open the OpenAPI contract
                   </a>
                 </Button>
               </div>
               <p className="subtitle mt-2">
-                Het contract beschrijft alle routes, velden en foutmeldingen en is te importeren in tools zoals Postman of Swagger.
+                The contract describes every route, field and error message, and can be imported into tools such as Postman or Swagger.
               </p>
             </div>
 
             <div className="settings-section">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <KeyRound className="size-4 shrink-0" />
-                Authenticatie
+                Authentication
               </h3>
               <p className="subtitle mt-2">
-                Inloggen gaat met e-mailadres en wachtwoord via <code className="font-mono">POST /auth/login</code>. Het antwoord bevat een
-                toegangstoken (1 uur geldig) en een verversingstoken (30 dagen). Stuur het toegangstoken mee als{' '}
+                Signing in works with an email address and password through <code className="font-mono">POST /auth/login</code>. The answer contains an
+                access token (valid for 1 hour) and a refresh token (30 days). Send the access token as{' '}
                 <code className="font-mono">Authorization: Bearer &lt;token&gt;</code>.
               </p>
               <p className="subtitle mt-2">
-                Een extern systeem gebruikt een eigen sleutel op dezelfde manier: <code className="font-mono">Authorization: Bearer rit_…</code>
-                . Gebruik de sessie van je iPhone of je persoonlijke inlog niet in een koppeling: die geeft volledige toegang tot je account en
-                is niet per koppeling in te trekken.
+                An external system uses its own key in the same way: <code className="font-mono">Authorization: Bearer rit_…</code>
+                . Do not use the session of your iPhone or your personal sign-in in a connection: that gives full access to your account and
+                cannot be revoked per connection.
               </p>
             </div>
 
@@ -112,16 +112,16 @@ export function IntegrationsSettings() {
               <p className="subtitle mt-2">
                 {connection.data
                   ? connection.data.reachable
-                    ? 'De API is op dit moment bereikbaar.'
-                    : 'De API is op dit moment niet bereikbaar.'
-                  : 'De status wordt gecontroleerd…'}{' '}
-                Het contract heeft geen aparte statusroute. Een antwoord 401 op een beveiligde route betekent dat de API werkt en om inloggen
-                vraagt; alleen het uitblijven van een antwoord betekent dat de API niet bereikbaar is.
+                    ? 'The API is reachable at the moment.'
+                    : 'The API is not reachable at the moment.'
+                  : 'The status is being checked…'}{' '}
+                The contract has no separate status route. A 401 answer on a protected route means the API works and asks for sign-in;
+                only the absence of an answer means the API is not reachable.
               </p>
             </div>
 
             <details className="settings-section" style={{ borderBottom: 0 }}>
-              <summary className="cursor-pointer text-sm font-semibold">Beschikbare routes ({routes.length})</summary>
+              <summary className="cursor-pointer text-sm font-semibold">Available routes ({routes.length})</summary>
               {groups.map((group) => (
                 <div key={group.tag} className="mt-4">
                   <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h4>

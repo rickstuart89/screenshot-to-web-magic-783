@@ -38,7 +38,7 @@ async function body<S extends z.ZodType>(request: Request, schema: S): Promise<z
   try {
     raw = await request.json();
   } catch {
-    throw fail(422, 'De aanvraag bevat geen geldige JSON.');
+    throw fail(422, 'The request does not contain valid JSON.');
   }
   const parsed = schema.safeParse(raw);
   if (!parsed.success) throw new ApiError(422, validationBody(parsed.error, 'body'));
@@ -111,11 +111,11 @@ async function route(request: Request, method: string, parts: string[], url: URL
     if (method === 'POST' && at('auth', 'password-reset', 'request')) {
       // No reset mail can be sent yet, so no token is ever issued. The answer is the same for every address.
       await body(request, passwordResetRequestSchema);
-      return json({ message: 'Wachtwoord herstellen per e-mail is nog niet beschikbaar.' }, 202);
+      return json({ message: 'Password reset by email is not available yet.' }, 202);
     }
     if (method === 'POST' && at('auth', 'password-reset', 'confirm')) {
       await body(request, passwordResetConfirmSchema);
-      throw fail(400, 'Deze herstelcode is ongeldig of verlopen.');
+      throw fail(400, 'This reset code is invalid or expired.');
     }
     if (method === 'GET' && at('auth', 'export')) return json(await auth.exportAccount(request));
     if (method === 'POST' && at('auth', 'account', 'delete')) {

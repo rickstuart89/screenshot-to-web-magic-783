@@ -5,21 +5,21 @@ import { formatDate, formatDateTime, formatDuration, formatTime, monthLabel, shi
 import { PageHeading } from './shell';
 import type { LocationStay, LocationStayMonth } from '@/lib/ritora/types';
 
-const coordinates = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 5, maximumFractionDigits: 5 });
+const coordinates = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 5, maximumFractionDigits: 5 });
 
 /** Arrival and departure; the date of the departure is only repeated when it differs. */
 function period(stay: LocationStay): string {
-  if (!stay.departed_at) return `Aankomst ${formatDateTime(stay.arrived_at)} · vertrek nog niet ontvangen`;
+  if (!stay.departed_at) return `Arrival ${formatDateTime(stay.arrived_at)} · departure not received yet`;
   const sameDay = formatDate(stay.arrived_at) === formatDate(stay.departed_at);
   return `${formatDateTime(stay.arrived_at)} – ${sameDay ? formatTime(stay.departed_at) : formatDateTime(stay.departed_at)}`;
 }
 
 export function StaySummary({ stays }: { stays: readonly LocationStay[] }) {
   const totals = stayTotals(stays);
-  if (stays.length === 0) return <span className="tag">Geen bezoeken</span>;
+  if (stays.length === 0) return <span className="tag">No visits</span>;
   return (
     <span className="tag tag-green" data-testid="stay-total">
-      {totals.closed > 0 ? formatDuration(totals.seconds) : 'Nog geen vertrek bekend'}
+      {totals.closed > 0 ? formatDuration(totals.seconds) : 'No departure known yet'}
       {totals.open > 0 && totals.closed > 0 ? ` · ${totals.open} open` : ''}
     </span>
   );
@@ -31,7 +31,7 @@ export function StayList({ stays, linkToTrip = false }: { stays: readonly Locati
       {stays.map((stay) => (
         <div className="stay-row" key={stay.id} data-testid="stay-row">
           <div className="stay-place">
-            {stay.address ?? 'Adres niet bepaald'}
+            {stay.address ?? 'Address not determined'}
             {!stay.address && (
               <small>
                 {coordinates.format(stay.latitude)}, {coordinates.format(stay.longitude)}
@@ -44,8 +44,8 @@ export function StayList({ stays, linkToTrip = false }: { stays: readonly Locati
           <div className="stay-times">
             {period(stay)}
             {linkToTrip && (
-              <Link to="/ritten/$tripId" params={{ tripId: stay.trip_id }}>
-                Rit bekijken
+              <Link to="/trips/$tripId" params={{ tripId: stay.trip_id }}>
+                View trip
               </Link>
             )}
           </div>
@@ -65,17 +65,17 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
   return (
     <>
       <PageHeading
-        title="Tijd op locatie"
-        subtitle="Hoe lang je op een locatie bent geweest, apart van je rijtijd."
+        title="Time on location"
+        subtitle="How long you were at a location, apart from your driving time."
         action={
           <div className="month-switch">
-            <Link to="/tijd-op-locatie" search={previous} aria-label="Vorige maand">
+            <Link to="/time-on-location" search={previous} aria-label="Previous month">
               <Button variant="outline" size="icon">
                 <ChevronLeft className="size-4" />
               </Button>
             </Link>
             <span>{label}</span>
-            <Link to="/tijd-op-locatie" search={next} aria-label="Volgende maand">
+            <Link to="/time-on-location" search={next} aria-label="Next month">
               <Button variant="outline" size="icon">
                 <ChevronRight className="size-4" />
               </Button>
@@ -86,7 +86,7 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
 
       {!month.complete && (
         <div className="conflict-note" role="alert">
-          Niet alle bezoeken van deze maand konden worden geladen. Het totaal hieronder is daardoor onvolledig.
+          Not all visits of this month could be loaded. The total below is therefore incomplete.
         </div>
       )}
 
@@ -94,17 +94,17 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
         <div className="metrics">
           <div className="metric">
             <div className="metric-top">
-              <span>Tijd op locatie</span>
+              <span>Time on location</span>
               <Clock />
             </div>
             <div className="metric-value" data-testid="month-total">
               {totals.closed > 0 ? formatDuration(totals.seconds) : '—'}
             </div>
-            <div className="metric-foot">{totals.closed === 1 ? '1 afgerond bezoek' : `${totals.closed} afgeronde bezoeken`}</div>
+            <div className="metric-foot">{totals.closed === 1 ? '1 completed visit' : `${totals.closed} completed visits`}</div>
           </div>
           <div className="metric">
             <div className="metric-top">
-              <span>Bezoeken</span>
+              <span>Visits</span>
               <MapPin />
             </div>
             <div className="metric-value">{month.items.length}</div>
@@ -116,16 +116,16 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
               <Clock />
             </div>
             <div className="metric-value">{totals.open}</div>
-            <div className="metric-foot">zonder vertrektijd; tellen niet mee in het totaal</div>
+            <div className="metric-foot">without a departure time; not counted in the total</div>
           </div>
         </div>
       )}
 
-      <section className="panel activity-panel" aria-label="Locatiebezoeken">
+      <section className="panel activity-panel" aria-label="Location visits">
         <div className="panel-header">
           <div className="panel-heading">
             <Clock />
-            Locatiebezoeken
+            Location visits
           </div>
           <span className="tag">{label}</span>
         </div>
@@ -134,12 +134,12 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
         ) : (
           <div className="empty-state">
             <MapPin />
-            <strong>Geen locatiebezoeken ontvangen in {label}</strong>
-            <p>De iPhone-app stuurt locatiebezoeken pas mee na een update van de app.</p>
-            <p>Er wordt daarom geen totaal getoond. Een lege lijst betekent niet dat je nul uur op locatie bent geweest.</p>
+            <strong>No location visits received in {label}</strong>
+            <p>The iPhone app only sends location visits after an update of the app.</p>
+            <p>No total is shown therefore. An empty list does not mean you spent zero hours on location.</p>
           </div>
         )}
-        <div className="trip-bottom">Rijtijd telt niet mee als tijd op locatie. Pauzes tussen ritten worden niet als locatiebezoek ingevuld.</div>
+        <div className="trip-bottom">Driving time does not count as time on location. Pauses between trips are not filled in as location visits.</div>
       </section>
     </>
   );

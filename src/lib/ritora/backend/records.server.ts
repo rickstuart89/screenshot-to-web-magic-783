@@ -13,10 +13,10 @@ type Row = Record<string, unknown>;
 type Table = 'ritora_vehicles' | 'ritora_customers' | 'ritora_projects' | 'ritora_trips';
 
 const NOT_FOUND: Record<Table, string> = {
-  ritora_vehicles: 'Voertuig niet gevonden.',
-  ritora_customers: 'Klant niet gevonden.',
-  ritora_projects: 'Project niet gevonden.',
-  ritora_trips: 'Rit niet gevonden.',
+  ritora_vehicles: 'Vehicle not found.',
+  ritora_customers: 'Customer not found.',
+  ritora_projects: 'Project not found.',
+  ritora_trips: 'Trip not found.',
 };
 
 /** Rows leave the API without the owner column and other storage-only fields. */
@@ -28,7 +28,7 @@ function publicRow(row: Row): Row {
 function check<T>(result: { data: T; error: { message: string } | null }, what: string): T {
   if (result.error) {
     // The database refuses writes for an account that is being removed; its token may still be valid for a while.
-    if (result.error.message.includes('account is deleted')) throw fail(401, 'Dit account bestaat niet meer.');
+    if (result.error.message.includes('account is deleted')) throw fail(401, 'This account no longer exists.');
     throw new Error(`${what}: ${result.error.message}`);
   }
   return result.data;
@@ -38,7 +38,7 @@ async function findRow(caller: Caller, table: Table, id: string): Promise<Row | 
   return check(await caller.db.from(table).select('*').eq('user_id', caller.userId).eq('id', id).maybeSingle(), `read ${table}`) as Row | null;
 }
 
-const TRIP_GONE = 'Deze rit is verwijderd en wordt niet opnieuw opgeslagen.';
+const TRIP_GONE = 'This trip has been deleted and will not be stored again.';
 
 /** True when the caller removed this trip earlier; removing is final. */
 export async function tripIsDeleted(caller: Caller, id: string): Promise<boolean> {
@@ -74,7 +74,7 @@ export async function createRow(caller: Caller, table: Exclude<Table, 'ritora_tr
 }
 
 export async function updateRow(caller: Caller, table: Exclude<Table, 'ritora_trips'>, id: string, input: Row): Promise<Row> {
-  if (input['id'] !== id) throw fail(422, 'Het id in het adres en in de gegevens komen niet overeen.');
+  if (input['id'] !== id) throw fail(422, 'The id in the address and in the data do not match.');
   const row = check(
     await caller.db.from(table).update(provided(input, ['id'])).eq('user_id', caller.userId).eq('id', id).select('*').maybeSingle(),
     `update ${table}`,
@@ -93,7 +93,7 @@ export async function deleteVehicle(caller: Caller, id: string): Promise<void> {
     .eq('user_id', caller.userId)
     .eq('vehicle_id', id);
   if (error) throw new Error(`count trips: ${error.message}`);
-  if ((count ?? 0) > 0) throw fail(409, 'Dit voertuig heeft nog ritten en kan daarom niet worden verwijderd.');
+  if ((count ?? 0) > 0) throw fail(409, 'This vehicle still has trips and therefore cannot be deleted.');
   check(await caller.db.from('ritora_vehicles').delete().eq('user_id', caller.userId).eq('id', id), 'delete vehicle');
 }
 
@@ -193,7 +193,7 @@ async function writeTripAtVersion(caller: Caller, id: string, expectedVersion: n
 }
 
 export async function updateTrip(caller: Caller, id: string, input: TripUpdateInput): Promise<Row> {
-  if (input.id !== id) throw fail(422, 'Het id in het adres en in de gegevens komen niet overeen.');
+  if (input.id !== id) throw fail(422, 'The id in the address and in the data do not match.');
   await refuseDeletedTrip(caller, id);
   await requireVehicle(caller, input.vehicle_id);
   return writeTripAtVersion(caller, id, input.expected_version, provided(input, ['id', 'expected_version', 'audit_entries']), input.audit_entries);

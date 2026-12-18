@@ -29,14 +29,14 @@ function tripFilters(search: z.infer<typeof searchSchema>, pageSize: number): Tr
   };
 }
 
-export const Route = createFileRoute('/_authenticated/ritten/')({
+export const Route = createFileRoute('/_authenticated/trips/')({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: 'Ritten · RITORA' },
-      { name: 'description', content: 'Je ritten met filters op datum, voertuig en classificatie.' },
-      { property: 'og:title', content: 'Ritten · RITORA' },
-      { property: 'og:description', content: 'Je ritten met filters op datum, voertuig en classificatie.' },
+      { title: 'Trips · RITORA' },
+      { name: 'description', content: 'Your trips with filters on date, vehicle and classification.' },
+      { property: 'og:title', content: 'Trips · RITORA' },
+      { property: 'og:description', content: 'Your trips with filters on date, vehicle and classification.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -53,11 +53,11 @@ export const Route = createFileRoute('/_authenticated/ritten/')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Gegevens konden niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>The data could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Niet gevonden</div>,
+  notFoundComponent: () => <div className="workspace">Not found</div>,
 });
 
 function Page() {
@@ -66,7 +66,7 @@ function Page() {
   const { data } = useSuspenseQuery(tripsQuery(filters));
   const { data: vehicles = [] } = useSuspenseQuery(vehiclesQuery);
   return (
-    <Shell title="Ritten">
+    <Shell title="Trips">
       <TripsPage data={data} vehicles={vehicles} filters={search} />
     </Shell>
   );

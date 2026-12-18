@@ -36,7 +36,7 @@ export function AuthForm() {
     queryClient.clear();
 
     if (!result.signedIn) {
-      setNotice('Account aangemaakt. Log in om verder te gaan.');
+      setNotice('Account created. Sign in to continue.');
       setMode('login');
       return;
     }
@@ -49,23 +49,23 @@ export function AuthForm() {
       <div className="text-primary mb-6">
         <ShieldCheck className="size-8" />
       </div>
-      <h1>{mode === 'signup' ? 'Maak je RITORA-account aan.' : 'Welkom terug.'}</h1>
+      <h1>{mode === 'signup' ? 'Create your RITORA account.' : 'Welcome back.'}</h1>
       <p className="subtitle mb-7">
-        {mode === 'signup' ? 'Eén account voor de website en de iPhone-app.' : 'Je ritten en kilometers, op één plek.'}
+        {mode === 'signup' ? 'One account for the website and the iPhone app.' : 'Your trips and kilometres, in one place.'}
       </p>
       <form onSubmit={submit} className="flex flex-col gap-4">
         {mode === 'signup' && (
           <label className="form-field">
-            Naam
-            <input name="full_name" required autoComplete="name" placeholder="Voor- en achternaam" />
+            Name
+            <input name="full_name" required autoComplete="name" placeholder="First and last name" />
           </label>
         )}
         <label className="form-field">
-          E-mailadres
-          <input name="email" type="email" required autoComplete="email" placeholder="jij@bedrijf.nl" />
+          Email address
+          <input name="email" type="email" required autoComplete="email" placeholder="you@company.com" />
         </label>
         <label className="form-field">
-          Wachtwoord
+          Password
           <input
             name="password"
             type="password"
@@ -74,7 +74,7 @@ export function AuthForm() {
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           />
         </label>
-        {mode === 'signup' && <p className="text-xs text-muted-foreground">Het wachtwoord moet minstens 12 tekens hebben.</p>}
+        {mode === 'signup' && <p className="text-xs text-muted-foreground">The password must be at least 12 characters long.</p>}
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -87,12 +87,12 @@ export function AuthForm() {
           </p>
         )}
         <Button disabled={busy} className="h-11" type="submit">
-          {busy ? 'Even geduld…' : mode === 'login' ? 'Inloggen' : 'Account aanmaken'}
+          {busy ? 'One moment…' : mode === 'login' ? 'Sign in' : 'Create account'}
           <ArrowRight />
         </Button>
       </form>
       <div className="text-center mt-6 text-xs text-muted-foreground">
-        {mode === 'login' ? 'Nog geen account?' : ''}
+        {mode === 'login' ? 'No account yet?' : ''}
         <Button
           variant="link"
           size="sm"
@@ -102,7 +102,7 @@ export function AuthForm() {
             setError('');
           }}
         >
-          {mode === 'login' ? 'Account aanmaken' : 'Terug naar inloggen'}
+          {mode === 'login' ? 'Create account' : 'Back to sign in'}
         </Button>
       </div>
     </>

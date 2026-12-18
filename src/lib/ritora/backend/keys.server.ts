@@ -9,8 +9,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function check(error: { message: string } | null): void {
   if (!error) return;
-  if (error.message.includes('account is deleted')) throw fail(401, 'Dit account bestaat niet meer.');
-  if (error.message.includes('key limit reached')) throw fail(409, 'Je hebt al 10 actieve sleutels. Trek eerst een sleutel in.');
+  if (error.message.includes('account is deleted')) throw fail(401, 'This account no longer exists.');
+  if (error.message.includes('key limit reached')) throw fail(409, 'You already have 10 active keys. Revoke a key first.');
   throw new Error(`integration keys: ${error.message}`);
 }
 
@@ -46,10 +46,10 @@ export async function createKey(caller: Caller, input: { name: string }): Promis
 }
 
 export async function revokeKey(caller: Caller, id: string): Promise<void> {
-  if (!UUID.test(id)) throw fail(404, 'Sleutel niet gevonden.');
+  if (!UUID.test(id)) throw fail(404, 'Key not found.');
   const { data, error } = await caller.db.rpc('ritora_revoke_integration_key', { p_id: id });
   check(error);
-  if (data !== true) throw fail(404, 'Sleutel niet gevonden.');
+  if (data !== true) throw fail(404, 'Key not found.');
 }
 
 /**
@@ -60,7 +60,7 @@ export async function revokeKey(caller: Caller, id: string): Promise<void> {
 export async function requireReader(request: Request): Promise<Caller> {
   const token = bearerToken(request);
   if (!isIntegrationKey(token)) return requireCaller(request);
-  if (!INTEGRATION_KEY_PATTERN.test(token)) throw fail(401, 'Deze sleutel is ongeldig of ingetrokken.');
+  if (!INTEGRATION_KEY_PATTERN.test(token)) throw fail(401, 'This key is invalid or revoked.');
 
   const { data, error } = await supabaseAdmin
     .from('ritora_integration_keys')
@@ -70,6 +70,6 @@ export async function requireReader(request: Request): Promise<Caller> {
     .select('user_id')
     .maybeSingle();
   if (error && !error.message.includes('account is deleted')) throw new Error(`integration key lookup: ${error.message}`);
-  if (!data) throw fail(401, 'Deze sleutel is ongeldig of ingetrokken.');
+  if (!data) throw fail(401, 'This key is invalid or revoked.');
   return { db: supabaseAdmin as unknown as SupabaseClient, userId: data.user_id, email: '', fullName: '' };
 }

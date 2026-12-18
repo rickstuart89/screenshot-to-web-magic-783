@@ -91,7 +91,7 @@ describe('App Store transaction rules', () => {
     expect(appStoreRenewal({ originalTransactionId: '9', autoRenewStatus: 1, signedDate: 5 }, '1')).toBeNull();
   });
 
-  it('the four products map to Persoonlijk and Zakelijk, per month and per year', () => {
+  it('the four products map to Personal and Business, per month and per year', () => {
     expect(APP_STORE_PRODUCTS).toEqual({
       'ritora.persoonlijk.maand': { plan: 'personal', period: 'monthly' },
       'ritora.persoonlijk.jaar': { plan: 'personal', period: 'yearly' },
@@ -131,7 +131,7 @@ describe('what an account is entitled to', () => {
     expect(subscriptionView([lapsed], 'u', new Date('2027-01-26T00:00:00Z')).active).toBe(false);
   });
 
-  it('with several purchases the one giving access wins, then Zakelijk over Persoonlijk', () => {
+  it('with several purchases the one giving access wins, then Business over Personal', () => {
     const expiredBusiness = row({ plan: 'business', product_id: 'ritora.zakelijk.jaar', period: 'yearly', expires_at: '2026-12-01T00:00:00Z' });
     expect(subscriptionView([expiredBusiness, row({})], 'u', at)).toMatchObject({ active: true, plan: 'personal' });
     const business = row({ plan: 'business', product_id: 'ritora.zakelijk.maand' });

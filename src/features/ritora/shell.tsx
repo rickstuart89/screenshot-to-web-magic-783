@@ -25,12 +25,12 @@ import { connectionQuery, sessionQuery } from './queries';
 
 const nav = [
   { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
-  { title: 'Ritten', to: '/ritten', icon: Route },
-  { title: 'Tijd op locatie', to: '/tijd-op-locatie', icon: Clock },
-  { title: 'Klanten', to: '/klanten', icon: Users },
-  { title: 'Projecten', to: '/projecten', icon: FolderOpen },
-  { title: 'Voertuigen', to: '/voertuigen', icon: CarFront },
-  { title: 'Rapporten', to: '/rapporten', icon: ChartNoAxesColumn },
+  { title: 'Trips', to: '/trips', icon: Route },
+  { title: 'Time on location', to: '/time-on-location', icon: Clock },
+  { title: 'Customers', to: '/customers', icon: Users },
+  { title: 'Projects', to: '/projects', icon: FolderOpen },
+  { title: 'Vehicles', to: '/vehicles', icon: CarFront },
+  { title: 'Reports', to: '/reports', icon: ChartNoAxesColumn },
 ] as const;
 
 export function ConnectionBanner() {
@@ -40,14 +40,14 @@ export function ConnectionBanner() {
     return (
       <div className="connection-bar ok" role="status">
         <Wifi />
-        De website en de iPhone-app kunnen gegevens uitwisselen
+        The website and the iPhone app can exchange data
       </div>
     );
   }
   return (
     <div className="connection-bar down" role="alert">
       <WifiOff />
-      De website en de iPhone-app kunnen nu geen gegevens uitwisselen. Inloggen en gegevens ophalen zijn niet mogelijk.
+      The website and the iPhone app cannot exchange data right now. Signing in and loading data is not possible.
     </div>
   );
 }
@@ -73,9 +73,9 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
           <div className="brand-word">
             RITORA<span className="text-primary">.</span>
           </div>
-          <div className="brand-sub">RITTENREGISTRATIE</div>
+          <div className="brand-sub">TRIP LOG</div>
         </Link>
-        <div className="nav-label">WERKOMGEVING</div>
+        <div className="nav-label">WORKSPACE</div>
         <nav>
           {nav.map((item) => (
             <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className={`nav-item ${title === item.title ? 'active' : ''}`}>
@@ -88,13 +88,13 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
           <div className="connection-note">
             <strong>
               <ShieldCheck className="inline mr-2 size-3 text-primary" />
-              Eén bron: de RITORA-API
+              One source: the RITORA API
             </strong>
-            De website en de iPhone-app delen je account en voertuigen. Ritten uit de iPhone-app komen hier nog niet allemaal binnen.
+            The website and the iPhone app share your account and vehicles. Trips from the iPhone app do not all arrive here yet.
           </div>
-          <Link to="/instellingen" className={`nav-item ${title === 'Instellingen' ? 'active' : ''}`}>
+          <Link to="/settings" className={`nav-item ${title === 'Settings' ? 'active' : ''}`}>
             <Settings2 />
-            <span>Instellingen</span>
+            <span>Settings</span>
           </Link>
           <div className="px-3 pt-5 text-[9px] text-muted-foreground">
             RITORA <span className="float-right">v0.2</span>
@@ -104,17 +104,17 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
       <div className="app-main">
         <header className="topbar">
           <div className="topbar-title">
-            <Button variant="ghost" size="icon" className="mobile-menu" aria-label="Menu openen" onClick={() => setOpen(!open)}>
+            <Button variant="ghost" size="icon" className="mobile-menu" aria-label="Open menu" onClick={() => setOpen(!open)}>
               <Menu />
             </Button>
-            <span>Werkruimte</span>
+            <span>Workspace</span>
             <ChevronRight className="size-3" />
             <strong>{title}</strong>
           </div>
           <div className="topbar-right">
             <span className="system-status text-muted-foreground">
               <span className="status-dot" />
-              {email ? email : 'Klaar voor vertrek'}
+              {email ? email : 'Ready to go'}
             </span>
             {email ? (
               <DropdownMenu>
@@ -126,17 +126,17 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <div className="p-2 text-xs text-muted-foreground">{email}</div>
-                  <DropdownMenuItem onClick={() => navigate({ to: '/instellingen' })}>Account &amp; instellingen</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate({ to: '/settings' })}>Account &amp; settings</DropdownMenuItem>
                   <DropdownMenuItem onClick={signOut}>
                     <LogOut className="mr-2 size-4" />
-                    Uitloggen
+                    Sign out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
               <Button variant="outline" size="sm" asChild>
                 <Link to="/auth">
-                  Inloggen <ChevronRight />
+                  Sign in <ChevronRight />
                 </Link>
               </Button>
             )}
@@ -149,7 +149,7 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
             <span>© {new Date().getFullYear()} RITORA</span>
             <span>
               <ShieldCheck className="inline size-3 mr-1" />
-              Gegevens via de RITORA-API
+              Data via the RITORA API
             </span>
           </footer>
         </main>
@@ -162,7 +162,7 @@ export function PageHeading({ title, subtitle, action }: { title: string; subtit
   return (
     <div className="page-heading">
       <div>
-        <div className="eyebrow">JOUW WERKOMGEVING</div>
+        <div className="eyebrow">YOUR WORKSPACE</div>
         <h1>{title}</h1>
         <div className="subtitle">{subtitle}</div>
       </div>
@@ -174,12 +174,12 @@ export function PageHeading({ title, subtitle, action }: { title: string; subtit
 export function Today() {
   const [date, setDate] = useState('');
   useEffect(() => {
-    setDate(new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date()));
+    setDate(new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date()));
   }, []);
   return (
     <div className="date-chip">
       <Route className="size-3.5" />
-      {date || 'Vandaag'}
+      {date || 'Today'}
     </div>
   );
 }

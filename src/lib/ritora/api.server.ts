@@ -139,14 +139,14 @@ function detailText(body: unknown): string {
 function messageFor(status: number, body: unknown): string {
   const detail = detailText(body);
 
-  if (status === 0) return 'De RITORA-API is niet bereikbaar. Controleer of de server online is.';
-  if (status === 401) return detail || 'Je sessie is verlopen. Log opnieuw in.';
-  if (status === 403) return detail || 'Je hebt geen toegang tot deze gegevens.';
-  if (status === 404) return detail || 'Dit item bestaat niet (meer).';
-  if (status === 409) return detail || 'Deze registratie is intussen elders gewijzigd. De nieuwere gegevens staan er nu; er is niets overschreven.';
-  if (status === 422) return detail || 'De invoer klopt niet. Controleer de velden.';
-  if (status >= 500) return 'De RITORA-API gaf een serverfout. Probeer het later opnieuw.';
-  return detail || 'De API gaf een onverwacht antwoord.';
+  if (status === 0) return 'The RITORA API is unreachable. Check whether the server is online.';
+  if (status === 401) return detail || 'Your session has expired. Sign in again.';
+  if (status === 403) return detail || 'You do not have access to this data.';
+  if (status === 404) return detail || 'This item no longer exists.';
+  if (status === 409) return detail || 'This record was changed elsewhere in the meantime. The newer data is now in place; nothing was overwritten.';
+  if (status === 422) return detail || 'The input is not correct. Check the fields.';
+  if (status >= 500) return 'The RITORA API returned a server error. Try again later.';
+  return detail || 'The API gave an unexpected answer.';
 }
 
 async function refreshTokens(refreshToken: string): Promise<string | null> {

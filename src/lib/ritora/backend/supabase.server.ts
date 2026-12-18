@@ -51,8 +51,8 @@ export function bearerToken(request: Request): string {
  */
 export async function requireCaller(request: Request): Promise<Caller> {
   const token = bearerToken(request);
-  if (isIntegrationKey(token)) throw fail(403, 'Een sleutel voor externe systemen mag alleen ritten, voertuigen, klanten, projecten en rapporten lezen.');
-  if (!token || token.split('.').length !== 3) throw fail(401, 'Niet ingelogd.');
+  if (isIntegrationKey(token)) throw fail(403, 'A key for external systems may only read trips, vehicles, customers, projects and reports.');
+  if (!token || token.split('.').length !== 3) throw fail(401, 'Not signed in.');
 
   const { url, key } = settings();
   const db = createClient(url, key, {
@@ -61,7 +61,7 @@ export async function requireCaller(request: Request): Promise<Caller> {
   });
   const { data, error } = await db.auth.getClaims(token);
   const claims = data?.claims;
-  if (error || !claims || typeof claims.sub !== 'string' || claims.sub === '') throw fail(401, 'Sessie is ongeldig of verlopen.');
+  if (error || !claims || typeof claims.sub !== 'string' || claims.sub === '') throw fail(401, 'Session is invalid or expired.');
 
   const metadata = (claims['user_metadata'] ?? {}) as Record<string, unknown>;
   return {

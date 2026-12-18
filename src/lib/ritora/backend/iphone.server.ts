@@ -5,7 +5,7 @@ import { fail, type Caller } from './supabase.server';
 
 function check(error: { message: string } | null): void {
   if (!error) return;
-  if (error.message.includes('account is deleted')) throw fail(401, 'Dit account bestaat niet meer.');
+  if (error.message.includes('account is deleted')) throw fail(401, 'This account no longer exists.');
   throw new Error(`iPhone pairing: ${error.message}`);
 }
 
@@ -36,7 +36,7 @@ export async function confirmIphone(caller: Caller, input: z.infer<typeof iphone
     p_code_hash: await hash(input.code), p_device_id: input.device_id, p_device_name: input.device_name,
   });
   check(error);
-  if (!data) throw fail(400, 'Deze koppelcode is ongeldig, verlopen of al gebruikt. Log op je iPhone in met hetzelfde account en maak zo nodig een nieuwe code.');
+  if (!data) throw fail(400, 'This pairing code is invalid, expired or already used. Sign in on your iPhone with the same account and create a new code if needed.');
   return data as IphoneLink;
 }
 

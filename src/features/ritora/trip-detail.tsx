@@ -34,7 +34,7 @@ function show(value: number | null): string {
   return value === null ? '—' : `${formatKm(value)} km`;
 }
 
-/** An odometer is read in whole kilometres, so it never shows "310.000,0". */
+/** An odometer is read in whole kilometres, so it never shows "310,000.0". */
 function showOdometer(value: number | null): string {
   return value === null ? '—' : `${formatWholeKm(value)} km`;
 }
@@ -66,11 +66,11 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
     const result = await deleteTripFn({ data: { id: trip.id } }).catch(() => null);
     if (!result || !result.ok) {
       setBusy(false);
-      setError(result ? result.message : 'De rit is niet verwijderd: er is geen verbinding. Controleer je internet en probeer het opnieuw.');
+      setError(result ? result.message : 'The trip was not deleted: there is no connection. Check your internet and try again.');
       return;
     }
     // Leave the page first: the trip no longer exists, so reloading it here would only show an error.
-    await navigate({ to: '/ritten', search: defaultTripSearch });
+    await navigate({ to: '/trips', search: defaultTripSearch });
     queryClient.removeQueries({ queryKey: ['ritora', 'trip', trip.id] });
     await queryClient.invalidateQueries({ queryKey: ['ritora'] });
   }
@@ -78,13 +78,13 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
   return (
     <>
       <PageHeading
-        title="Ritdetails"
-        subtitle="Vertrek, aankomst, afstanden en kilometerstanden staan apart."
+        title="Trip details"
+        subtitle="Departure, arrival, distances and odometer readings are shown separately."
         action={
-          <Link to="/ritten" search={defaultTripSearch}>
+          <Link to="/trips" search={defaultTripSearch}>
             <Button variant="outline" size="sm">
               <ArrowLeft className="mr-2 size-4" />
-              Terug naar ritten
+              Back to trips
             </Button>
           </Link>
         }
@@ -101,7 +101,7 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
           <div className="panel-header">
             <div className="panel-heading">
               <RouteIcon />
-              Vastgelegde gegevens
+              Recorded data
             </div>
             <span className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'pending' ? 'tag-peach' : 'tag-sky'}`}>
               {classificationLabel(trip.classification)}
@@ -109,40 +109,40 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
           </div>
           <div className="trip-body">
             <div className="detail-grid">
-              <Row label="Vertrek" value={formatDateTime(trip.started_at)} />
-              <Row label="Aankomst" value={formatDateTime(trip.ended_at)} />
-              <Row label="Vertreklocatie" value={trip.origin_address || '—'} />
-              <Row label="Bestemming" value={trip.destination_address || '—'} />
-              <Row label="GPS-afstand" value={show(trip.gps_distance_kilometers)} />
-              <Row label="Gecorrigeerde afstand" value={show(trip.corrected_distance_kilometers)} />
-              <Row label="Kilometerstand begin" value={showOdometer(trip.odometer_start)} />
-              <Row label="Kilometerstand eind" value={showOdometer(trip.odometer_end)} />
-              <Row label="Telt mee voor de administratie" value={`${formatKm(tripDistance(trip))} km`} />
-              <Row label="Zakelijk doel" value={trip.business_purpose || '—'} />
-              <Row label="Zakelijke kilometers" value={show(split.business)} />
-              <Row label="Privékilometers" value={show(split.private)} />
-              <Row label="Reden van de omweg" value={trip.detour_reason || '—'} />
-              <Row label="Manier van vastleggen" value={trip.detection_method || '—'} />
-              <Row label="Versie" value={String(trip.version)} />
+              <Row label="Departure" value={formatDateTime(trip.started_at)} />
+              <Row label="Arrival" value={formatDateTime(trip.ended_at)} />
+              <Row label="Starting point" value={trip.origin_address || '—'} />
+              <Row label="Destination" value={trip.destination_address || '—'} />
+              <Row label="GPS distance" value={show(trip.gps_distance_kilometers)} />
+              <Row label="Corrected distance" value={show(trip.corrected_distance_kilometers)} />
+              <Row label="Opening odometer" value={showOdometer(trip.odometer_start)} />
+              <Row label="Closing odometer" value={showOdometer(trip.odometer_end)} />
+              <Row label="Counts for the administration" value={`${formatKm(tripDistance(trip))} km`} />
+              <Row label="Business purpose" value={trip.business_purpose || '—'} />
+              <Row label="Business kilometres" value={show(split.business)} />
+              <Row label="Private kilometres" value={show(split.private)} />
+              <Row label="Detour reason" value={trip.detour_reason || '—'} />
+              <Row label="How it was recorded" value={trip.detection_method || '—'} />
+              <Row label="Version" value={String(trip.version)} />
             </div>
 
             {trip.classification === 'pending' && (
               <div className="trip-actions">
                 <Button disabled={busy} onClick={() => void classify('business')}>
-                  Als zakelijk classificeren
+                  Classify as business
                 </Button>
                 <Button variant="outline" disabled={busy} onClick={() => void classify('private')}>
-                  Privé
+                  Private
                 </Button>
                 <span className="text-xs text-muted-foreground self-center">
-                  Voor een gemengde rit vul je de zakelijke en privékilometers in bij &ldquo;Rit bewerken&rdquo; hieronder.
+                  For a mixed trip you enter the business and private kilometres under &ldquo;Edit trip&rdquo; below.
                 </span>
               </div>
             )}
           </div>
           <div className="trip-bottom">
             <RouteIcon className="size-3" />
-            Rit {trip.id} · aangemaakt op {formatDate(trip.created_at)} om {formatTime(trip.created_at)}
+            Trip {trip.id} · created on {formatDate(trip.created_at)} at {formatTime(trip.created_at)}
           </div>
         </section>
 
@@ -150,7 +150,7 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
           <div className="panel-header">
             <div className="panel-heading">
               <RouteIcon />
-              Geschiedenis
+              History
             </div>
           </div>
           {trip.audit_entries.length > 0 ? (
@@ -164,18 +164,18 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
           ) : (
             <div className="empty-state">
               <RouteIcon />
-              <strong>Nog geen geschiedenis</strong>
-              De API geeft voor deze rit nog geen wijzigingshistorie mee.
+              <strong>No history yet</strong>
+              The API does not send a change history for this trip yet.
             </div>
           )}
         </section>
       </div>
 
-      <section className="panel activity-panel" aria-label="Tijd op locatie">
+      <section className="panel activity-panel" aria-label="Time on location">
         <div className="panel-header">
           <div className="panel-heading">
             <Clock />
-            Tijd op locatie
+            Time on location
           </div>
           <StaySummary stays={stays} />
         </div>
@@ -184,56 +184,56 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
         ) : (
           <div className="empty-state">
             <Clock />
-            <strong>Geen locatiebezoeken ontvangen voor deze rit</strong>
-            De iPhone-app stuurt locatiebezoeken pas mee na een update van de app. Een lege lijst betekent niet dat je nergens bent gestopt.
+            <strong>No location visits received for this trip</strong>
+            The iPhone app only sends location visits after an update of the app. An empty list does not mean you never stopped anywhere.
           </div>
         )}
-        <div className="trip-bottom">Tijd op locatie staat los van de rijtijd en wordt niet uit pauzes tussen ritten afgeleid.</div>
+        <div className="trip-bottom">Time on location is separate from driving time and is not derived from pauses between trips.</div>
       </section>
 
       <section className="panel activity-panel">
         <div className="panel-header">
           <div className="panel-heading">
             <RouteIcon />
-            Rit bewerken
+            Edit trip
           </div>
-          <span className="tag">versie {trip.version}</span>
+          <span className="tag">version {trip.version}</span>
         </div>
         <div className="trip-body">
           <TripForm trip={trip} />
         </div>
       </section>
 
-      <section className="panel activity-panel" aria-label="Rit verwijderen">
+      <section className="panel activity-panel" aria-label="Delete trip">
         <div className="panel-header">
           <div className="panel-heading">
             <Trash2 />
-            Rit verwijderen
+            Delete trip
           </div>
         </div>
         <div className="trip-body">
           <p className="text-xs text-muted-foreground">
-            De rit verdwijnt uit de lijst, de totalen en de rapporten, samen met de route en de tijd op locatie. Dit kan niet ongedaan worden gemaakt.
+            The trip disappears from the list, the totals and the reports, together with the route and the time on location. This cannot be undone.
           </p>
           <div className="mt-4">
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive" disabled={busy}>
                   <Trash2 className="mr-2 size-4" />
-                  Rit verwijderen
+                  Delete trip
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Deze rit definitief verwijderen?</AlertDialogTitle>
+                  <AlertDialogTitle>Delete this trip for good?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    De rit van {formatDateTime(trip.started_at)} ({formatKm(tripDistance(trip))} km) wordt verwijderd, inclusief route en tijd op locatie. Je kunt dit niet
-                    terugdraaien en de rit kan daarna niet opnieuw worden opgeslagen.
+                    The trip of {formatDateTime(trip.started_at)} ({formatKm(tripDistance(trip))} km) will be deleted, including its route and time on location. You cannot
+                    undo this, and the trip cannot be stored again afterwards.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Annuleren</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => void remove()}>Ja, verwijder de rit</AlertDialogAction>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => void remove()}>Yes, delete the trip</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

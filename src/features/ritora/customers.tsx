@@ -45,8 +45,8 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
   return (
     <>
       <PageHeading
-        title="Klanten"
-        subtitle="Klanten die je aan een rit kunt koppelen."
+        title="Customers"
+        subtitle="Customers you can link to a trip."
         action={
           <Button
             size="sm"
@@ -56,7 +56,7 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
             }}
           >
             <Plus className="mr-2 size-4" />
-            Nieuwe klant
+            New customer
           </Button>
         }
       />
@@ -72,38 +72,38 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
           <div className="panel-header">
             <div className="panel-heading">
               <Users />
-              {editing ? `Bewerk ${editing.name}` : 'Nieuwe klant'}
+              {editing ? `Edit ${editing.name}` : 'New customer'}
             </div>
             <Button variant="ghost" size="sm" onClick={() => { setShowForm(false); setEditing(null); }}>
-              Sluiten
+              Close
             </Button>
           </div>
           <form onSubmit={submit} className="trip-body">
             <div className="form-grid">
               <label className="form-field">
-                Naam
-                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="Naam van de klant" />
+                Name
+                <input name="name" defaultValue={editing?.name ?? ''} required placeholder="Name of the customer" />
               </label>
               <label className="form-field">
-                Bedrijfsnaam
+                Company name
                 <input name="company_name" defaultValue={editing?.company_name ?? ''} />
               </label>
               <label className="form-field">
-                Adres
+                Address
                 <input name="address" defaultValue={editing?.address ?? ''} />
               </label>
               <label className="form-field">
-                Contactgegevens
-                <input name="contact_information" defaultValue={editing?.contact_information ?? ''} placeholder="Telefoon, e-mail of ambos" />
+                Contact details
+                <input name="contact_information" defaultValue={editing?.contact_information ?? ''} placeholder="Phone, email or both" />
               </label>
               <label className="form-field full">
-                Notities
+                Notes
                 <textarea name="notes" defaultValue={editing?.notes ?? ''} />
               </label>
             </div>
             <div className="form-submit">
               <Button disabled={busy} type="submit">
-                {busy ? 'Opslaan…' : 'Opslaan'}
+                {busy ? 'Saving…' : 'Save'}
               </Button>
             </div>
           </form>
@@ -114,23 +114,23 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
         <div className="panel-header">
           <div className="panel-heading">
             <Users />
-            {customers.length} klanten
+            {customers.length} customers
           </div>
         </div>
         {customers.length === 0 ? (
           <div className="empty-state">
             <Users />
-            <strong>Nog geen klanten</strong>
-            Voeg er een toe om ritten aan een klant te koppelen.
+            <strong>No customers yet</strong>
+            Add one to link trips to a customer.
           </div>
         ) : (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Naam</th>
-                  <th>Bedrijf</th>
-                  <th>Adres</th>
+                  <th>Name</th>
+                  <th>Company</th>
+                  <th>Address</th>
                   <th>Contact</th>
                   <th />
                 </tr>
@@ -146,7 +146,7 @@ export function CustomersPage({ customers }: { customers: Customer[] }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-label={`${customer.name} bewerken`}
+                        aria-label={`Edit ${customer.name}`}
                         onClick={() => {
                           setEditing(customer);
                           setShowForm(true);

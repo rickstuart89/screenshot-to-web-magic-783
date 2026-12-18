@@ -9,7 +9,7 @@ const TABLE = 'ritora_location_stays';
 
 function rows<T>(result: { data: T; error: DbError }, what: string): T {
   if (result.error) {
-    if (result.error.message.includes('account is deleted')) throw fail(401, 'Dit account bestaat niet meer.');
+    if (result.error.message.includes('account is deleted')) throw fail(401, 'This account no longer exists.');
     throw new Error(`${what}: ${result.error.message}`);
   }
   return result.data;
@@ -19,8 +19,8 @@ function rows<T>(result: { data: T; error: DbError }, what: string): T {
 async function requireTrip(caller: Caller, tripId: string, writing = false): Promise<void> {
   const trip = rows(await caller.db.from('ritora_trips').select('id').eq('user_id', caller.userId).eq('id', tripId).maybeSingle(), 'read trip');
   if (trip) return;
-  if (writing && (await tripIsDeleted(caller, tripId))) throw fail(410, 'De rit van dit locatiebezoek is verwijderd; het bezoek wordt niet opgeslagen.');
-  throw fail(404, 'Rit niet gevonden.');
+  if (writing && (await tripIsDeleted(caller, tripId))) throw fail(410, 'The trip of this location visit has been deleted; the visit is not stored.');
+  throw fail(404, 'Trip not found.');
 }
 
 async function findStay(caller: Caller, id: string): Promise<Row | null> {
@@ -55,9 +55,9 @@ export async function listStays(caller: Caller, query: LocationStayListQuery): P
  * "arrived" cannot wipe a departure that is already known. A removed stay is answered with 410.
  */
 export async function putStay(caller: Caller, tripId: string, stayId: string, input: LocationStayInput): Promise<{ row: Row; created: boolean }> {
-  if (input.id !== stayId) throw fail(422, 'Het id in het adres en in de gegevens komen niet overeen.');
+  if (input.id !== stayId) throw fail(422, 'The id in the address and in the data do not match.');
   await requireTrip(caller, tripId, true);
-  const otherTrip = fail(409, 'Dit locatiebezoek hoort bij een andere rit.');
+  const otherTrip = fail(409, 'This location visit belongs to another trip.');
   const existing = await findStay(caller, stayId);
   if (existing && existing['trip_id'] !== tripId) throw otherTrip;
 
@@ -84,14 +84,14 @@ export async function putStay(caller: Caller, tripId: string, stayId: string, in
   // The trip went away between the check above and this write: say 410 when it was removed, so the sender stops.
   if (result.error?.code === '23503') {
     await requireTrip(caller, tripId, true);
-    throw fail(404, 'Rit niet gevonden.');
+    throw fail(404, 'Trip not found.');
   }
   const written = rows(result, 'store location stay') as Row | null;
   if (written) return { row: stayResponse(written), created: !existing };
 
   // The database kept the newer copy it already had, or the stay was removed earlier and stays removed.
   const kept = await findStay(caller, stayId);
-  if (!kept) throw fail(410, 'Dit locatiebezoek is verwijderd en wordt niet opnieuw opgeslagen.');
+  if (!kept) throw fail(410, 'This location visit has been deleted and will not be stored again.');
   return { row: stayResponse(kept), created: false };
 }
 

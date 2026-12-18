@@ -12,15 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedCustomersRouteImport } from './routes/_authenticated/customers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedInstellingenRouteImport } from './routes/_authenticated/instellingen'
-import { Route as AuthenticatedKlantenRouteImport } from './routes/_authenticated/klanten'
-import { Route as AuthenticatedProjectenRouteImport } from './routes/_authenticated/projecten'
-import { Route as AuthenticatedRapportenRouteImport } from './routes/_authenticated/rapporten'
-import { Route as AuthenticatedTijdOpLocatieRouteImport } from './routes/_authenticated/tijd-op-locatie'
-import { Route as AuthenticatedVoertuigenRouteImport } from './routes/_authenticated/voertuigen'
-import { Route as AuthenticatedRittenIndexRouteImport } from './routes/_authenticated/ritten.index'
-import { Route as AuthenticatedRittenTripIdRouteImport } from './routes/_authenticated/ritten.$tripId'
+import { Route as AuthenticatedProjectsRouteImport } from './routes/_authenticated/projects'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedTimeOnLocationRouteImport } from './routes/_authenticated/time-on-location'
+import { Route as AuthenticatedVehiclesRouteImport } from './routes/_authenticated/vehicles'
+import { Route as AuthenticatedTripsIndexRouteImport } from './routes/_authenticated/trips.index'
+import { Route as AuthenticatedTripsTripIdRouteImport } from './routes/_authenticated/trips.$tripId'
 import { Route as ApiPublicRitoraOpenapiDotjsonRouteImport } from './routes/api/public/ritora-openapi[.]json'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiPublicV1SplatRouteImport } from './routes/api/public/v1/$'
@@ -39,53 +39,51 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCustomersRoute = AuthenticatedCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedInstellingenRoute =
-  AuthenticatedInstellingenRouteImport.update({
-    id: '/instellingen',
-    path: '/instellingen',
+const AuthenticatedProjectsRoute = AuthenticatedProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTimeOnLocationRoute =
+  AuthenticatedTimeOnLocationRouteImport.update({
+    id: '/time-on-location',
+    path: '/time-on-location',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedKlantenRoute = AuthenticatedKlantenRouteImport.update({
-  id: '/klanten',
-  path: '/klanten',
+const AuthenticatedVehiclesRoute = AuthenticatedVehiclesRouteImport.update({
+  id: '/vehicles',
+  path: '/vehicles',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedProjectenRoute = AuthenticatedProjectenRouteImport.update({
-  id: '/projecten',
-  path: '/projecten',
+const AuthenticatedTripsIndexRoute = AuthenticatedTripsIndexRouteImport.update({
+  id: '/trips/',
+  path: '/trips/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRapportenRoute = AuthenticatedRapportenRouteImport.update({
-  id: '/rapporten',
-  path: '/rapporten',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedTijdOpLocatieRoute =
-  AuthenticatedTijdOpLocatieRouteImport.update({
-    id: '/tijd-op-locatie',
-    path: '/tijd-op-locatie',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedVoertuigenRoute = AuthenticatedVoertuigenRouteImport.update({
-  id: '/voertuigen',
-  path: '/voertuigen',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedRittenIndexRoute =
-  AuthenticatedRittenIndexRouteImport.update({
-    id: '/ritten/',
-    path: '/ritten/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedRittenTripIdRoute =
-  AuthenticatedRittenTripIdRouteImport.update({
-    id: '/ritten/$tripId',
-    path: '/ritten/$tripId',
+const AuthenticatedTripsTripIdRoute =
+  AuthenticatedTripsTripIdRouteImport.update({
+    id: '/trips/$tripId',
+    path: '/trips/$tripId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const ApiPublicRitoraOpenapiDotjsonRoute =
@@ -108,33 +106,33 @@ const ApiPublicV1SplatRoute = ApiPublicV1SplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/instellingen': typeof AuthenticatedInstellingenRoute
-  '/klanten': typeof AuthenticatedKlantenRoute
-  '/projecten': typeof AuthenticatedProjectenRoute
-  '/rapporten': typeof AuthenticatedRapportenRoute
-  '/tijd-op-locatie': typeof AuthenticatedTijdOpLocatieRoute
-  '/voertuigen': typeof AuthenticatedVoertuigenRoute
-  '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/projects': typeof AuthenticatedProjectsRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/time-on-location': typeof AuthenticatedTimeOnLocationRoute
+  '/vehicles': typeof AuthenticatedVehiclesRoute
+  '/trips/$tripId': typeof AuthenticatedTripsTripIdRoute
   '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
   '/api/v1/$': typeof ApiV1SplatRoute
-  '/ritten/': typeof AuthenticatedRittenIndexRoute
+  '/trips/': typeof AuthenticatedTripsIndexRoute
   '/api/public/v1/$': typeof ApiPublicV1SplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/customers': typeof AuthenticatedCustomersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/instellingen': typeof AuthenticatedInstellingenRoute
-  '/klanten': typeof AuthenticatedKlantenRoute
-  '/projecten': typeof AuthenticatedProjectenRoute
-  '/rapporten': typeof AuthenticatedRapportenRoute
-  '/tijd-op-locatie': typeof AuthenticatedTijdOpLocatieRoute
-  '/voertuigen': typeof AuthenticatedVoertuigenRoute
-  '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/projects': typeof AuthenticatedProjectsRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/time-on-location': typeof AuthenticatedTimeOnLocationRoute
+  '/vehicles': typeof AuthenticatedVehiclesRoute
+  '/trips/$tripId': typeof AuthenticatedTripsTripIdRoute
   '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
   '/api/v1/$': typeof ApiV1SplatRoute
-  '/ritten': typeof AuthenticatedRittenIndexRoute
+  '/trips': typeof AuthenticatedTripsIndexRoute
   '/api/public/v1/$': typeof ApiPublicV1SplatRoute
 }
 export interface FileRoutesById {
@@ -142,17 +140,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/customers': typeof AuthenticatedCustomersRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/_authenticated/instellingen': typeof AuthenticatedInstellingenRoute
-  '/_authenticated/klanten': typeof AuthenticatedKlantenRoute
-  '/_authenticated/projecten': typeof AuthenticatedProjectenRoute
-  '/_authenticated/rapporten': typeof AuthenticatedRapportenRoute
-  '/_authenticated/tijd-op-locatie': typeof AuthenticatedTijdOpLocatieRoute
-  '/_authenticated/voertuigen': typeof AuthenticatedVoertuigenRoute
-  '/_authenticated/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
+  '/_authenticated/projects': typeof AuthenticatedProjectsRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/time-on-location': typeof AuthenticatedTimeOnLocationRoute
+  '/_authenticated/vehicles': typeof AuthenticatedVehiclesRoute
+  '/_authenticated/trips/$tripId': typeof AuthenticatedTripsTripIdRoute
   '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
   '/api/v1/$': typeof ApiV1SplatRoute
-  '/_authenticated/ritten/': typeof AuthenticatedRittenIndexRoute
+  '/_authenticated/trips/': typeof AuthenticatedTripsIndexRoute
   '/api/public/v1/$': typeof ApiPublicV1SplatRoute
 }
 export interface FileRouteTypes {
@@ -160,50 +158,50 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/customers'
     | '/dashboard'
-    | '/instellingen'
-    | '/klanten'
-    | '/projecten'
-    | '/rapporten'
-    | '/tijd-op-locatie'
-    | '/voertuigen'
-    | '/ritten/$tripId'
+    | '/projects'
+    | '/reports'
+    | '/settings'
+    | '/time-on-location'
+    | '/vehicles'
+    | '/trips/$tripId'
     | '/api/public/ritora-openapi.json'
     | '/api/v1/$'
-    | '/ritten/'
+    | '/trips/'
     | '/api/public/v1/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/customers'
     | '/dashboard'
-    | '/instellingen'
-    | '/klanten'
-    | '/projecten'
-    | '/rapporten'
-    | '/tijd-op-locatie'
-    | '/voertuigen'
-    | '/ritten/$tripId'
+    | '/projects'
+    | '/reports'
+    | '/settings'
+    | '/time-on-location'
+    | '/vehicles'
+    | '/trips/$tripId'
     | '/api/public/ritora-openapi.json'
     | '/api/v1/$'
-    | '/ritten'
+    | '/trips'
     | '/api/public/v1/$'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/customers'
     | '/_authenticated/dashboard'
-    | '/_authenticated/instellingen'
-    | '/_authenticated/klanten'
-    | '/_authenticated/projecten'
-    | '/_authenticated/rapporten'
-    | '/_authenticated/tijd-op-locatie'
-    | '/_authenticated/voertuigen'
-    | '/_authenticated/ritten/$tripId'
+    | '/_authenticated/projects'
+    | '/_authenticated/reports'
+    | '/_authenticated/settings'
+    | '/_authenticated/time-on-location'
+    | '/_authenticated/vehicles'
+    | '/_authenticated/trips/$tripId'
     | '/api/public/ritora-openapi.json'
     | '/api/v1/$'
-    | '/_authenticated/ritten/'
+    | '/_authenticated/trips/'
     | '/api/public/v1/$'
   fileRoutesById: FileRoutesById
 }
@@ -239,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/customers': {
+      id: '/_authenticated/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AuthenticatedCustomersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -246,60 +251,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/instellingen': {
-      id: '/_authenticated/instellingen'
-      path: '/instellingen'
-      fullPath: '/instellingen'
-      preLoaderRoute: typeof AuthenticatedInstellingenRouteImport
+    '/_authenticated/projects': {
+      id: '/_authenticated/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof AuthenticatedProjectsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/klanten': {
-      id: '/_authenticated/klanten'
-      path: '/klanten'
-      fullPath: '/klanten'
-      preLoaderRoute: typeof AuthenticatedKlantenRouteImport
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/projecten': {
-      id: '/_authenticated/projecten'
-      path: '/projecten'
-      fullPath: '/projecten'
-      preLoaderRoute: typeof AuthenticatedProjectenRouteImport
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/rapporten': {
-      id: '/_authenticated/rapporten'
-      path: '/rapporten'
-      fullPath: '/rapporten'
-      preLoaderRoute: typeof AuthenticatedRapportenRouteImport
+    '/_authenticated/time-on-location': {
+      id: '/_authenticated/time-on-location'
+      path: '/time-on-location'
+      fullPath: '/time-on-location'
+      preLoaderRoute: typeof AuthenticatedTimeOnLocationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/tijd-op-locatie': {
-      id: '/_authenticated/tijd-op-locatie'
-      path: '/tijd-op-locatie'
-      fullPath: '/tijd-op-locatie'
-      preLoaderRoute: typeof AuthenticatedTijdOpLocatieRouteImport
+    '/_authenticated/vehicles': {
+      id: '/_authenticated/vehicles'
+      path: '/vehicles'
+      fullPath: '/vehicles'
+      preLoaderRoute: typeof AuthenticatedVehiclesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/voertuigen': {
-      id: '/_authenticated/voertuigen'
-      path: '/voertuigen'
-      fullPath: '/voertuigen'
-      preLoaderRoute: typeof AuthenticatedVoertuigenRouteImport
+    '/_authenticated/trips/': {
+      id: '/_authenticated/trips/'
+      path: '/trips'
+      fullPath: '/trips/'
+      preLoaderRoute: typeof AuthenticatedTripsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/ritten/': {
-      id: '/_authenticated/ritten/'
-      path: '/ritten'
-      fullPath: '/ritten/'
-      preLoaderRoute: typeof AuthenticatedRittenIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/ritten/$tripId': {
-      id: '/_authenticated/ritten/$tripId'
-      path: '/ritten/$tripId'
-      fullPath: '/ritten/$tripId'
-      preLoaderRoute: typeof AuthenticatedRittenTripIdRouteImport
+    '/_authenticated/trips/$tripId': {
+      id: '/_authenticated/trips/$tripId'
+      path: '/trips/$tripId'
+      fullPath: '/trips/$tripId'
+      preLoaderRoute: typeof AuthenticatedTripsTripIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/public/ritora-openapi.json': {
@@ -327,27 +325,27 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
-  AuthenticatedInstellingenRoute: typeof AuthenticatedInstellingenRoute
-  AuthenticatedKlantenRoute: typeof AuthenticatedKlantenRoute
-  AuthenticatedProjectenRoute: typeof AuthenticatedProjectenRoute
-  AuthenticatedRapportenRoute: typeof AuthenticatedRapportenRoute
-  AuthenticatedTijdOpLocatieRoute: typeof AuthenticatedTijdOpLocatieRoute
-  AuthenticatedVoertuigenRoute: typeof AuthenticatedVoertuigenRoute
-  AuthenticatedRittenTripIdRoute: typeof AuthenticatedRittenTripIdRoute
-  AuthenticatedRittenIndexRoute: typeof AuthenticatedRittenIndexRoute
+  AuthenticatedProjectsRoute: typeof AuthenticatedProjectsRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedTimeOnLocationRoute: typeof AuthenticatedTimeOnLocationRoute
+  AuthenticatedVehiclesRoute: typeof AuthenticatedVehiclesRoute
+  AuthenticatedTripsTripIdRoute: typeof AuthenticatedTripsTripIdRoute
+  AuthenticatedTripsIndexRoute: typeof AuthenticatedTripsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
-  AuthenticatedInstellingenRoute: AuthenticatedInstellingenRoute,
-  AuthenticatedKlantenRoute: AuthenticatedKlantenRoute,
-  AuthenticatedProjectenRoute: AuthenticatedProjectenRoute,
-  AuthenticatedRapportenRoute: AuthenticatedRapportenRoute,
-  AuthenticatedTijdOpLocatieRoute: AuthenticatedTijdOpLocatieRoute,
-  AuthenticatedVoertuigenRoute: AuthenticatedVoertuigenRoute,
-  AuthenticatedRittenTripIdRoute: AuthenticatedRittenTripIdRoute,
-  AuthenticatedRittenIndexRoute: AuthenticatedRittenIndexRoute,
+  AuthenticatedProjectsRoute: AuthenticatedProjectsRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedTimeOnLocationRoute: AuthenticatedTimeOnLocationRoute,
+  AuthenticatedVehiclesRoute: AuthenticatedVehiclesRoute,
+  AuthenticatedTripsTripIdRoute: AuthenticatedTripsTripIdRoute,
+  AuthenticatedTripsIndexRoute: AuthenticatedTripsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -4,13 +4,13 @@ import { Shell } from '@/features/ritora/shell';
 import { TripDetailPage } from '@/features/ritora/trip-detail';
 import { customersQuery, projectsQuery, tripQuery, tripStaysQuery, vehiclesQuery } from '@/features/ritora/queries';
 
-export const Route = createFileRoute('/_authenticated/ritten/$tripId')({
+export const Route = createFileRoute('/_authenticated/trips/$tripId')({
   head: () => ({
     meta: [
-      { title: 'Ritdetails · RITORA' },
-      { name: 'description', content: 'Vertrek, aankomst, afstanden en kilometerstanden van één rit.' },
-      { property: 'og:title', content: 'Ritdetails · RITORA' },
-      { property: 'og:description', content: 'Alle gegevens van één rit.' },
+      { title: 'Trip details · RITORA' },
+      { name: 'description', content: 'Departure, arrival, distances and odometer readings of one trip.' },
+      { property: 'og:title', content: 'Trip details · RITORA' },
+      { property: 'og:description', content: 'All data of one trip.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -27,11 +27,11 @@ export const Route = createFileRoute('/_authenticated/ritten/$tripId')({
   component: Page,
   errorComponent: ({ error }) => (
     <div className="workspace">
-      <h1>Rit kon niet laden</h1>
-      <p className="subtitle">{error instanceof Error ? error.message : 'Probeer opnieuw.'}</p>
+      <h1>The trip could not be loaded</h1>
+      <p className="subtitle">{error instanceof Error ? error.message : 'Try again.'}</p>
     </div>
   ),
-  notFoundComponent: () => <div className="workspace">Deze rit bestaat niet.</div>,
+  notFoundComponent: () => <div className="workspace">This trip does not exist.</div>,
 });
 
 function Page() {
@@ -40,7 +40,7 @@ function Page() {
   const { data: stays } = useSuspenseQuery(tripStaysQuery(tripId));
   if (!data) throw notFound();
   return (
-    <Shell title="Ritten">
+    <Shell title="Trips">
       <TripDetailPage trip={data} stays={stays} />
     </Shell>
   );
