@@ -38,14 +38,14 @@ export function ConnectionBanner() {
     return (
       <div className="connection-bar ok" role="status">
         <Wifi />
-        Verbonden met de RITORA-API op {data.base}
+        De website en de iPhone-app kunnen gegevens uitwisselen
       </div>
     );
   }
   return (
     <div className="connection-bar down" role="alert">
       <WifiOff />
-      De RITORA-API is niet bereikbaar op {data.base}. Inloggen en gegevens ophalen zijn nu niet mogelijk.
+      De website en de iPhone-app kunnen nu geen gegevens uitwisselen. Inloggen en gegevens ophalen zijn niet mogelijk.
     </div>
   );
 }
