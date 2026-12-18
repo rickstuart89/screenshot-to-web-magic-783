@@ -306,7 +306,7 @@ export function Landing() {
               <article key={plan.name} className={plan.featured ? 'landing-plan landing-plan-featured' : 'landing-plan'}>
                 <div className="landing-plan-head">
                   <h3>{plan.name}</h3>
-                  {plan.featured ? <span className="tag tag-green">Meest gekozen</span> : null}
+                  {plan.featured ? <span className="tag tag-green">Aanbevolen</span> : null}
                 </div>
                 <p className="landing-plan-for">{plan.forWhom}</p>
                 <div className="landing-plan-price">
