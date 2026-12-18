@@ -2,7 +2,7 @@
 
 ## Nu
 - [x] Prijssectie op de landingspagina (Persoonlijk € 4,95, Zakelijk € 8,95 per maand; door de agent voorgesteld op verzoek, 2026-12-18).
-- [ ] Betaalsysteem: Paddle aanbevolen door de controle — wacht op akkoord van de gebruiker; daarna abonnementen aanmaken, afrekenen bouwen en de pakketten in de app afdwingen.
+- [ ] Abonnementen via de App Store (besluit gebruiker 2026-12-18): geen webkassa of Paddle. Vereist producten in App Store Connect en StoreKit in de iPhone-app (Xcode, buiten dit project), plus servervalidatie, vernieuwingen, opzeggingen en pakketrechten in de RITORA-backend.
 - [x] Instellingen → Integraties · RITORA API: adres, OpenAPI-contract, authenticatie, status en routes (verslag Xcode-AI 2026-12-17).
 - [x] Alleen-lezen sleutels per koppeling voor externe systemen (keuze gebruiker 2026-12-17): aanmaken, eenmalig tonen, intrekken; alleen ritten, stamgegevens en rapporten lezen.
 - [x] iPhone-koppeling via een eenmalige code toevoegen en testen (website en API).

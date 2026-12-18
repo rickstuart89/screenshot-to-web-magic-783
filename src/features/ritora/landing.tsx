@@ -299,7 +299,7 @@ export function Landing() {
           <div className="landing-section-head">
             <div className="landing-kicker">PRIJZEN</div>
             <h2>Eén duidelijke prijs per maand</h2>
-            <p>Kies wat bij je past. Je kunt per maand of per jaar betalen; per jaar is voordeliger.</p>
+            <p>Kies wat bij je past. Je abonnement sluit je straks af in de iPhone-app; daarna log je met hetzelfde account in op de website.</p>
           </div>
           <div className="landing-plans">
             {plans.map((plan) => (
@@ -323,14 +323,14 @@ export function Landing() {
                 </ul>
                 <Button size="lg" variant={plan.featured ? 'default' : 'outline'} asChild>
                   <Link to="/auth">
-                    Kies {plan.name} <ArrowRight />
+                    Maak een account <ArrowRight />
                   </Link>
                 </Button>
               </article>
             ))}
           </div>
           <p className="landing-plans-note">
-            Prijzen zijn inclusief btw. Online betalen is nog niet beschikbaar; een account aanmaken kan al.
+            Prijzen zijn inclusief btw. Betalen en je abonnement beheren doe je straks via de App Store. Dit is nog niet actief; een account aanmaken kan al.
           </p>
         </section>
 
