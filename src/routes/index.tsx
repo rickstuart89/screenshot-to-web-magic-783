@@ -3,7 +3,6 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { ArrowRight, CarFront, Gauge, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConnectionBanner } from '@/features/ritora/shell';
-import { API_BASE_URL } from '@/lib/ritora/config';
 
 export const Route = createFileRoute('/')({
   ssr: false,
@@ -47,7 +46,7 @@ function Landing() {
             <h1 style={{ fontSize: 40, lineHeight: 1.2 }}>Ritten, kilometers en classificatie op één plek.</h1>
             <div className="subtitle" style={{ fontSize: 14, maxWidth: 620 }}>
               RITORA registreert je ritten, koppelt ze aan voertuigen, klanten en projecten, en houdt zakelijke en privékilometers
-              gescheiden. Website en iPhone-app gebruiken dezelfde gegevens.
+              gescheiden. Website en iPhone-app gebruiken hetzelfde account en dezelfde voertuigen.
             </div>
           </div>
         </div>
@@ -91,7 +90,7 @@ function Landing() {
         </div>
 
         <p className="subtitle" style={{ marginTop: 30 }}>
-          De website en de iPhone-app gebruiken dezelfde RITORA-API op <strong>{API_BASE_URL}</strong>, met dezelfde accounts en ritten.
+          De website en de iPhone-app delen je account, je voertuigen en de iPhone-koppeling. Ritten uit de iPhone-app verschijnen hier nog niet.
         </p>
 
         <footer className="footer-line">

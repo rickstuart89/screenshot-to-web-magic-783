@@ -42,7 +42,7 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
     <>
       <PageHeading
         title="Ritten"
-        subtitle="Filter op datum, voertuig en classificatie. Klik op een rit voor de volledige gegevens."
+        subtitle="Filter op datum, voertuig en classificatie. Klik op een rit voor de volledige gegevens. Ritten uit de iPhone-app verschijnen hier nog niet."
         action={
           <Button size="sm" onClick={() => setShowForm((value) => !value)}>
             <Plus className="mr-2 size-4" />

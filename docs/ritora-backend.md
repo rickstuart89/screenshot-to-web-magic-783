@@ -83,3 +83,6 @@ De RITORA REST API draait in dit project zelf (besluit 2026-12-16). De website e
 - Werkuren, bedrijfsleden en rollen, auto koppelen.
 - `GET /auth/me`.
 - Een publieke statusroute (health).
+
+## Stand iPhone-synchronisatie (18 december 2026)
+- De iPhone-app synchroniseert account, voertuigen en de iPhone-koppeling; ritten, routepunten, klanten en projecten nog niet. Livetest en veldvergelijking: `docs/ritora-ios-sync-rapport.md`.
