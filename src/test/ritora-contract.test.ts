@@ -9,7 +9,9 @@ import {
   exclusiveUpperBound,
   isVersionConflict,
   tripDistance,
+  odometerRunsBackwards,
   tripQuery,
+  tripSplit,
   vehicleLabel,
   vehicleOdometer,
 } from '@/lib/ritora/contract';
@@ -180,5 +182,44 @@ describe('conflicts', () => {
     expect(isVersionConflict({ ok: false, status: 409 })).toBe(true);
     expect(isVersionConflict({ ok: false, status: 500 })).toBe(false);
     expect(isVersionConflict({ ok: true, status: 200 })).toBe(false);
+  });
+});
+
+describe('zakelijk en privé per rit', () => {
+  it('telt een zakelijke rit volledig als zakelijk, ook als de app geen verdeling meestuurt', () => {
+    expect(tripSplit(trip({ classification: 'business', gps_distance_kilometers: 2.23 }))).toEqual({ business: 2.23, private: 0 });
+  });
+
+  it('telt een privérit volledig als privé', () => {
+    expect(tripSplit(trip({ classification: 'private', gps_distance_kilometers: 4.11 }))).toEqual({ business: 0, private: 4.11 });
+  });
+
+  it('gebruikt de gecorrigeerde afstand boven de GPS-afstand', () => {
+    expect(tripSplit(trip({ classification: 'private', gps_distance_kilometers: 4.11, corrected_distance_kilometers: 5 })).private).toBe(5);
+  });
+
+  it('neemt bij een gemengde rit de ingevulde verdeling over', () => {
+    expect(
+      tripSplit(trip({ classification: 'mixed', gps_distance_kilometers: 10, business_distance_kilometers: 6, private_distance_kilometers: 4 })),
+    ).toEqual({ business: 6, private: 4 });
+  });
+
+  it('telt een niet-geclassificeerde rit nergens bij', () => {
+    expect(tripSplit(trip({ classification: 'pending', gps_distance_kilometers: 3 }))).toEqual({ business: null, private: null });
+  });
+});
+
+describe('kilometerstand van een voertuig', () => {
+  const stand = (initial: number | null, current: number | null) =>
+    ({ initial_odometer: initial, current_odometer: current }) as Vehicle;
+
+  it('meldt een huidige stand die lager is dan de beginstand', () => {
+    expect(odometerRunsBackwards(stand(312138, 310000))).toBe(true);
+  });
+
+  it('meldt niets bij een oplopende of onbekende stand', () => {
+    expect(odometerRunsBackwards(stand(310000, 312138))).toBe(false);
+    expect(odometerRunsBackwards(stand(310000, 310000))).toBe(false);
+    expect(odometerRunsBackwards(stand(null, 310000))).toBe(false);
   });
 });

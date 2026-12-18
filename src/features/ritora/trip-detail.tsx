@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Route as RouteIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, tripDistance } from '@/lib/ritora/contract';
+import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, tripDistance, tripSplit } from '@/lib/ritora/contract';
 import { classifyTripFn } from './api.functions';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
@@ -26,6 +26,7 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const split = tripSplit(trip);
 
   async function classify(value: 'business' | 'private') {
     setBusy(true);
@@ -85,8 +86,8 @@ export function TripDetailPage({ trip }: { trip: Trip }) {
               <Row label="Kilometerstand eind" value={show(trip.odometer_end)} />
               <Row label="Telt mee voor de administratie" value={`${formatKm(tripDistance(trip))} km`} />
               <Row label="Zakelijk doel" value={trip.business_purpose || '—'} />
-              <Row label="Zakelijke kilometers" value={show(trip.business_distance_kilometers)} />
-              <Row label="Privékilometers" value={show(trip.private_distance_kilometers)} />
+              <Row label="Zakelijke kilometers" value={show(split.business)} />
+              <Row label="Privékilometers" value={show(split.private)} />
               <Row label="Reden van de omweg" value={trip.detour_reason || '—'} />
               <Row label="Manier van vastleggen" value={trip.detection_method || '—'} />
               <Row label="Versie" value={String(trip.version)} />

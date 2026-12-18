@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { CarFront, Gauge, Route as RouteIcon, ShieldAlert, Users } from 'lucide-react';
-import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, tripDistance, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
+import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, tripDistance, tripSplit, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
 import type { Customer, Project, Trip, TripList, Vehicle } from '@/lib/ritora/types';
 
@@ -18,8 +18,8 @@ function sumBy(trips: Trip[], predicate: (trip: Trip) => boolean): number {
 export function Dashboard({ data }: { data: Overview }) {
   const trips = data.trips.items;
   const totalKm = sumBy(trips, () => true);
-  const businessKm = sumBy(trips, (trip) => trip.classification === 'business');
-  const privateKm = sumBy(trips, (trip) => trip.classification === 'private');
+  const businessKm = trips.reduce((sum, trip) => sum + (tripSplit(trip).business ?? 0), 0);
+  const privateKm = trips.reduce((sum, trip) => sum + (tripSplit(trip).private ?? 0), 0);
   const unclassified = trips.filter((trip) => trip.classification === 'pending').length;
   const loaded = trips.length;
 
@@ -46,7 +46,7 @@ export function Dashboard({ data }: { data: Overview }) {
           <div className="metric-value">
             {formatKm(businessKm)} <small>km</small>
           </div>
-          <div className="metric-foot">ritten met classificatie &ldquo;zakelijk&rdquo;</div>
+          <div className="metric-foot">zakelijke ritten en het zakelijke deel van gemengde ritten</div>
         </div>
         <div className="metric">
           <div className="metric-top">
@@ -56,7 +56,7 @@ export function Dashboard({ data }: { data: Overview }) {
           <div className="metric-value">
             {formatKm(privateKm)} <small>km</small>
           </div>
-          <div className="metric-foot">ritten met classificatie &ldquo;privé&rdquo;</div>
+          <div className="metric-foot">privéritten en het privédeel van gemengde ritten</div>
         </div>
         <div className="metric">
           <div className="metric-top">

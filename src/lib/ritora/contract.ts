@@ -90,6 +90,24 @@ export function tripDistance(trip: Trip): number {
   return trip.corrected_distance_kilometers ?? trip.gps_distance_kilometers ?? 0;
 }
 
+/**
+ * The business and private share of a trip, counted the way the reports count them:
+ * a business or private trip counts in full, a mixed trip by the split the user entered,
+ * and an unclassified trip counts for neither.
+ */
+export function tripSplit(trip: Trip): { business: number | null; private: number | null } {
+  const distance = trip.corrected_distance_kilometers ?? trip.gps_distance_kilometers;
+  if (trip.classification === 'business') return { business: distance, private: distance === null ? null : 0 };
+  if (trip.classification === 'private') return { business: distance === null ? null : 0, private: distance };
+  if (trip.classification === 'mixed') return { business: trip.business_distance_kilometers, private: trip.private_distance_kilometers };
+  return { business: null, private: null };
+}
+
+/** An odometer can only go up, so a current reading below the opening one means one of the two is wrong. */
+export function odometerRunsBackwards(vehicle: Vehicle): boolean {
+  return vehicle.initial_odometer !== null && vehicle.current_odometer !== null && vehicle.current_odometer < vehicle.initial_odometer;
+}
+
 /** A vehicle has no name field; lists show "merk model · kenteken". */
 export function vehicleLabel(vehicle: Vehicle): string {
   const name = [vehicle.manufacturer, vehicle.model_name].filter(Boolean).join(' ');

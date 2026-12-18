@@ -88,7 +88,7 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
               <ShieldCheck className="inline mr-2 size-3 text-primary" />
               Eén bron: de RITORA-API
             </strong>
-            De website en de iPhone-app delen je account en voertuigen. Ritten uit de iPhone-app komen hier nog niet binnen.
+            De website en de iPhone-app delen je account en voertuigen. Ritten uit de iPhone-app komen hier nog niet allemaal binnen.
           </div>
           <Link to="/instellingen" className={`nav-item ${title === 'Instellingen' ? 'active' : ''}`}>
             <Settings2 />

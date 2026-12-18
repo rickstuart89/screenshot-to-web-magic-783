@@ -58,7 +58,7 @@ export function IphoneSettings() {
               </div>
               <span className={`tag self-start shrink-0 ${linked ? 'tag-green' : ''}`} role="status">{linked ? 'iPhone gekoppeld' : 'Niet gekoppeld'}</span>
             </div>
-            <p className="subtitle mt-4">Open de RITORA-app op je iPhone, log in met hetzelfde account en voer daar de code in. De koppeling verschijnt pas na bevestiging vanuit de app. Dit is geen live verbindingsstatus. Website en iPhone delen nu je account en je voertuigen; ritten uit de iPhone-app komen hier nog niet binnen.</p>
+            <p className="subtitle mt-4">Open de RITORA-app op je iPhone, log in met hetzelfde account en voer daar de code in. De koppeling verschijnt pas na bevestiging vanuit de app. Dit is geen live verbindingsstatus. Website en iPhone delen nu je account en je voertuigen; ritten uit de iPhone-app komen hier nog niet allemaal binnen.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button size="sm" disabled={busy} onClick={() => createMutation.mutate(undefined)}>
                 <Smartphone className="mr-2 size-4" />{createMutation.isPending ? 'Code aanmaken…' : linked ? 'Andere iPhone koppelen' : 'Koppelcode aanmaken'}
