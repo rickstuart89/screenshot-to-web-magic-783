@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RITORA API",
-    "version": "1.4.0",
-    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling, alleen-lezen sleutels voor externe systemen, App Store-abonnementen en locatiebezoeken (tijd op locatie) op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
+    "version": "1.5.0",
+    "description": "RITORA API in dit Lovable-project, uitgebreid met iPhone-koppeling, alleen-lezen sleutels voor externe systemen, App Store-abonnementen locatiebezoeken (tijd op locatie) en het definitief verwijderen van ritten op verzoek van de gebruiker. Paden onder /api/v1 hebben dezelfde werking onder /api/public/v1; gebruik /api/public/v1 voor de iPhone-app. De nieuwste versie is pas extern beschikbaar na opnieuw publiceren."
   },
   "servers": [
     {
@@ -1404,6 +1404,16 @@
                 }
               }
             }
+          },
+          "410": {
+            "description": "Deze rit is eerder verwijderd en wordt niet opnieuw opgeslagen of gewijzigd. Haal het item uit de wachtrij; opnieuw proberen heeft geen zin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1421,6 +1431,101 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/trips/deletions": {
+      "get": {
+        "summary": "Lijst met verwijderde ritten (bare array), om verwijderingen op andere apparaten over te nemen",
+        "tags": [
+          "mileage"
+        ],
+        "description": "Geeft de ID's van definitief verwijderde ritten, oudste verwijdering eerst (deleted_at oplopend, daarna id). Een client bewaart de deleted_at van het laatst verwerkte item en vraagt de volgende keer deleted_after met die waarde; de grens is inclusief, dus hetzelfde item kan nog een keer terugkomen en moet dan worden genegeerd. Lees pagina's met limit en offset tot een pagina korter is dan limit. Verwijderingen worden niet opgeruimd zolang het account bestaat, dus een client die lang offline was haalt alles alsnog in; een nieuwe installatie laat deleted_after weg. Ritten die hier staan komen niet meer voor in GET /trips.",
+        "responses": {
+          "200": {
+            "description": "Verwijderde ritten in oplopende volgorde van verwijderen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TripDeletion"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authenticatie ontbreekt of is ongeldig, of de sleutel is ingetrokken.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Geen toegang tot deze gegevens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "integrationKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deleted_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Verwijderd op of na dit moment (inclusief)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
       }
     },
     "/api/v1/trips/{trip_id}": {
@@ -1560,6 +1665,16 @@
                 }
               }
             }
+          },
+          "410": {
+            "description": "Deze rit is eerder verwijderd en wordt niet opnieuw opgeslagen of gewijzigd. Haal het item uit de wachtrij; opnieuw proberen heeft geen zin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1582,6 +1697,58 @@
             }
           }
         }
+      },
+      "delete": {
+        "summary": "Verwijder een rit definitief (herhaalbaar)",
+        "tags": [
+          "mileage"
+        ],
+        "description": "Verwijdert de rit van het ingelogde account, met de GPS-routepunten en de locatiebezoeken van die rit. Geeft altijd 204, ook als de rit al weg is, nooit bij dit account bestond of bij een ander account hoort: het antwoord verraadt niet of een ID bestaat, en de rit van een ander account blijft onaangeroerd. Verwijderen is definitief: het rit-ID wordt onthouden, en een latere POST /trips, PUT /trips/{trip_id}, POST /trips/{trip_id}/classify of PUT van een locatiebezoek met dit rit-ID geeft 410. Er is geen expected_version: verwijderen wint altijd van een eerdere of gelijktijdige wijziging. Het ID verschijnt daarna in GET /trips/deletions.",
+        "responses": {
+          "204": {
+            "description": "Rit is weg; geen antwoordbody."
+          },
+          "401": {
+            "description": "Authenticatie ontbreekt of is ongeldig.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sleutels voor externe systemen mogen niets verwijderen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Ongeldige invoer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/trip_id"
+          }
+        ]
       }
     },
     "/api/v1/trips/{trip_id}/classify": {
@@ -1647,6 +1814,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Deze rit is eerder verwijderd en wordt niet opnieuw opgeslagen of gewijzigd. Haal het item uit de wachtrij; opnieuw proberen heeft geen zin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2306,7 +2483,7 @@
             }
           },
           "410": {
-            "description": "Dit bezoek is eerder verwijderd en wordt niet opnieuw opgeslagen.",
+            "description": "Dit bezoek, of de rit waar het bij hoort, is eerder verwijderd en wordt niet opnieuw opgeslagen.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4123,6 +4300,24 @@
           "created_at": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "TripDeletion": {
+        "type": "object",
+        "required": [
+          "id",
+          "deleted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Het client-ID van de verwijderde rit."
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment waarop de server de verwijdering vastlegde."
           }
         }
       }

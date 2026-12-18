@@ -324,6 +324,11 @@ export const saveVehicleFn = createServerFn({ method: 'POST' })
     return apiCall<Vehicle>('/vehicles', { method: 'POST', body: { ...values, id: crypto.randomUUID() } });
   });
 
+/** Removing a trip is final on the server: its route points and location stays go with it. */
+export const deleteTripFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ id: z.string().min(1).max(100) }))
+  .handler(async ({ data }): Promise<ApiCall<JsonValue>> => apiCall<JsonValue>(`/trips/${encodeURIComponent(data.id)}`, { method: 'DELETE' }));
+
 export const deleteVehicleFn = createServerFn({ method: 'POST' })
   .inputValidator(z.object({ id: z.string().min(1).max(100) }))
   .handler(async ({ data }): Promise<ApiCall<JsonValue>> => apiCall<JsonValue>(`/vehicles/${encodeURIComponent(data.id)}`, { method: 'DELETE' }));

@@ -80,6 +80,15 @@ Op verzoek van de gebruiker, naar de briefing van de iPhone-kant. Contractversie
 - Website: ritdetails tonen de bezoeken van de rit; `/tijd-op-locatie` toont per Nederlandse kalendermaand de bezoeken en het totaal van de bezoeken met een vertrektijd. Open bezoeken tellen niet mee.
 - Stand: met proefaccounts doorlopen (API en website). De iPhone-app verstuurt nog geen bezoeken; er is dus nog geen echt bezoek binnengekomen.
 
+## Ritten definitief verwijderen (2026-12-18, contract 1.5.0)
+- Gevraagd door de gebruiker via de briefing van de iPhone-kant. `DELETE /trips/{trip_id}` geeft altijd 204 (ook herhaald, ook voor een onbekend ID) en zoekt alleen binnen het ingelogde account.
+- De database onthoudt het rit-ID in `ritora_trip_deletions`, hoe de rit ook is verwijderd, en weigert zelf elke nieuwe rij met dat ID. `POST /trips`, `PUT /trips/{id}`, classify en `PUT` van een locatiebezoek geven daarna 410.
+- Routepunten staan in de rit zelf en verdwijnen mee; locatiebezoeken verdwijnen via de koppeling met de rit. Rapporten en totalen rekenen alleen met bestaande ritten.
+- `GET /trips/deletions` geeft de ID's met `deleted_at`, oudste eerst, met `deleted_after` (inclusief), `limit` en `offset`. De lijst wordt niet opgeruimd zolang het account bestaat; bij account verwijderen gaat hij weg. Sleutels voor externe systemen mogen deze lijst lezen, niet verwijderen.
+- Er is geen `deleted_at` op de rit zelf en geen wijziging aan bestaande ritvelden. De wijzigingshistorie van een verwijderde rit wordt niet bewaard; alleen ID en tijdstip blijven.
+- Website: knop met bevestiging onderaan de ritpagina. Briefing voor Xcode: `docs/ritora-ios-ritten-verwijderen.md`.
+- Getest met proefaccounts in API en website (30 controles, daarna opgeruimd); nog niet met een echte iPhone.
+
 ## Keuzes waar het contract niets over zegt
 - `POST` op voertuigen, klanten en projecten met een bestaand id werkt dat record bij, zodat een herhaalde synchronisatie geen fout geeft.
 - `POST /trips` met een bestaand id geeft de opgeslagen rit ongewijzigd terug met 200; een nieuwe rit geeft 201.

@@ -1,4 +1,5 @@
 import { stayResponse, type LocationStayInput, type LocationStayListQuery } from './schemas';
+import { tripIsDeleted } from './records.server';
 import { fail, type Caller } from './supabase.server';
 
 type Row = Record<string, unknown>;
@@ -14,9 +15,12 @@ function rows<T>(result: { data: T; error: DbError }, what: string): T {
   return result.data;
 }
 
-async function requireTrip(caller: Caller, tripId: string): Promise<void> {
+/** For a write, a removed trip answers 410 so the sender stops retrying; a read just finds nothing. */
+async function requireTrip(caller: Caller, tripId: string, writing = false): Promise<void> {
   const trip = rows(await caller.db.from('ritora_trips').select('id').eq('user_id', caller.userId).eq('id', tripId).maybeSingle(), 'read trip');
-  if (!trip) throw fail(404, 'Rit niet gevonden.');
+  if (trip) return;
+  if (writing && (await tripIsDeleted(caller, tripId))) throw fail(410, 'De rit van dit locatiebezoek is verwijderd; het bezoek wordt niet opgeslagen.');
+  throw fail(404, 'Rit niet gevonden.');
 }
 
 async function findStay(caller: Caller, id: string): Promise<Row | null> {
@@ -52,7 +56,7 @@ export async function listStays(caller: Caller, query: LocationStayListQuery): P
  */
 export async function putStay(caller: Caller, tripId: string, stayId: string, input: LocationStayInput): Promise<{ row: Row; created: boolean }> {
   if (input.id !== stayId) throw fail(422, 'Het id in het adres en in de gegevens komen niet overeen.');
-  await requireTrip(caller, tripId);
+  await requireTrip(caller, tripId, true);
   const otherTrip = fail(409, 'Dit locatiebezoek hoort bij een andere rit.');
   const existing = await findStay(caller, stayId);
   if (existing && existing['trip_id'] !== tripId) throw otherTrip;

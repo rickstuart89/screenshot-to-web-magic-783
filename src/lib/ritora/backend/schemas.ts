@@ -132,6 +132,13 @@ export const tripListQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
+export const tripDeletionListQuerySchema = z.object({
+  deleted_after: moment.optional(),
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+export type TripDeletionListQuery = z.infer<typeof tripDeletionListQuerySchema>;
+
 /** Empty text means "not known", stored as null. */
 const optionalLabel = (max: number) =>
   z

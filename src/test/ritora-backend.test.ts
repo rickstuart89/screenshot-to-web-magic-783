@@ -76,3 +76,17 @@ describe('integration keys', () => {
     expect(INTEGRATION_KEY_PATTERN.test('rit_short')).toBe(false);
   });
 });
+
+describe('removing trips', () => {
+  it('never lets an integration key remove a trip, but lets it read which trips were removed', async () => {
+    const { integrationKeyAllows } = await import('@/lib/ritora/backend/schemas');
+    expect(integrationKeyAllows('DELETE', 'trips')).toBe(false);
+    expect(integrationKeyAllows('GET', 'trips')).toBe(true);
+  });
+  it('reads the list of removed trips in pages of at most 500', async () => {
+    const { tripDeletionListQuerySchema } = await import('@/lib/ritora/backend/schemas');
+    expect(tripDeletionListQuerySchema.parse({})).toEqual({ limit: 100, offset: 0 });
+    expect(tripDeletionListQuerySchema.safeParse({ limit: '501' }).success).toBe(false);
+    expect(tripDeletionListQuerySchema.safeParse({ deleted_after: 'gisteren' }).success).toBe(false);
+  });
+});

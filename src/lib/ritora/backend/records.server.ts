@@ -4,6 +4,7 @@ import {
   tripInsertValues,
   versionConflictBody,
   type TripCreateInput,
+  type TripDeletionListQuery,
   type TripUpdateInput,
 } from './schemas';
 import { ApiError, fail, type Caller } from './supabase.server';
@@ -35,6 +36,18 @@ function check<T>(result: { data: T; error: { message: string } | null }, what: 
 
 async function findRow(caller: Caller, table: Table, id: string): Promise<Row | null> {
   return check(await caller.db.from(table).select('*').eq('user_id', caller.userId).eq('id', id).maybeSingle(), `read ${table}`) as Row | null;
+}
+
+const TRIP_GONE = 'Deze rit is verwijderd en wordt niet opnieuw opgeslagen.';
+
+/** True when the caller removed this trip earlier; removing is final. */
+export async function tripIsDeleted(caller: Caller, id: string): Promise<boolean> {
+  const row = check(await caller.db.from('ritora_trip_deletions').select('id').eq('user_id', caller.userId).eq('id', id).maybeSingle(), 'read trip deletion');
+  return row !== null;
+}
+
+async function refuseDeletedTrip(caller: Caller, id: string): Promise<void> {
+  if (await tripIsDeleted(caller, id)) throw fail(410, TRIP_GONE);
 }
 
 export async function listRows(caller: Caller, table: Exclude<Table, 'ritora_trips'>, filter: Row = {}): Promise<Row[]> {
@@ -123,6 +136,7 @@ async function requireVehicle(caller: Caller, vehicleId: string): Promise<void> 
 export async function createTrip(caller: Caller, input: TripCreateInput): Promise<{ row: Row; created: boolean }> {
   const existing = await findRow(caller, 'ritora_trips', input.id);
   if (existing) return { row: publicRow(existing), created: false };
+  await refuseDeletedTrip(caller, input.id);
   await requireVehicle(caller, input.vehicle_id);
 
   const result = await caller.db
@@ -130,6 +144,8 @@ export async function createTrip(caller: Caller, input: TripCreateInput): Promis
     .insert({ ...tripInsertValues(input), user_id: caller.userId })
     .select('*')
     .single();
+  // The database itself refuses a removed trip, also when the removal lands between the check above and this insert.
+  if (result.error?.message.includes('trip is deleted')) throw fail(410, TRIP_GONE);
   if (result.error?.code === '23505') {
     const raced = await findRow(caller, 'ritora_trips', input.id);
     if (raced) return { row: publicRow(raced), created: false };
@@ -143,7 +159,10 @@ export async function createTrip(caller: Caller, input: TripCreateInput): Promis
  */
 async function writeTripAtVersion(caller: Caller, id: string, expectedVersion: number, changes: Row, incomingAudit?: Row[]): Promise<Row> {
   const current = await findRow(caller, 'ritora_trips', id);
-  if (!current) throw fail(404, NOT_FOUND.ritora_trips);
+  if (!current) {
+    await refuseDeletedTrip(caller, id);
+    throw fail(404, NOT_FOUND.ritora_trips);
+  }
   const serverVersion = Number(current['version']);
   if (serverVersion !== expectedVersion) throw new ApiError(409, versionConflictBody(serverVersion));
 
@@ -166,14 +185,37 @@ async function writeTripAtVersion(caller: Caller, id: string, expectedVersion: n
   if (row) return publicRow(row);
 
   const latest = await findRow(caller, 'ritora_trips', id);
-  if (!latest) throw fail(404, NOT_FOUND.ritora_trips);
+  if (!latest) {
+    await refuseDeletedTrip(caller, id);
+    throw fail(404, NOT_FOUND.ritora_trips);
+  }
   throw new ApiError(409, versionConflictBody(Number(latest['version'])));
 }
 
 export async function updateTrip(caller: Caller, id: string, input: TripUpdateInput): Promise<Row> {
   if (input.id !== id) throw fail(422, 'Het id in het adres en in de gegevens komen niet overeen.');
+  await refuseDeletedTrip(caller, id);
   await requireVehicle(caller, input.vehicle_id);
   return writeTripAtVersion(caller, id, input.expected_version, provided(input, ['id', 'expected_version', 'audit_entries']), input.audit_entries);
+}
+
+/**
+ * Removes the caller's trip with its route points and location stays, and remembers the id so
+ * no later upload can bring it back. Removing a trip that is already gone, or that never
+ * reached the server, succeeds too: the answer never tells whether the id existed.
+ */
+export async function deleteTrip(caller: Caller, id: string): Promise<void> {
+  check(await caller.db.rpc('ritora_delete_trip', { p_trip_id: id }), 'delete trip');
+}
+
+/** The ids of removed trips, oldest removal first, so a client can catch up from where it stopped. */
+export async function listTripDeletions(caller: Caller, query: TripDeletionListQuery): Promise<Row[]> {
+  let request = caller.db.from('ritora_trip_deletions').select('id, deleted_at').eq('user_id', caller.userId);
+  if (query.deleted_after) request = request.gte('deleted_at', new Date(query.deleted_after).toISOString());
+  return check(
+    await request.order('deleted_at', { ascending: true }).order('id', { ascending: true }).range(query.offset, query.offset + query.limit - 1),
+    'list trip deletions',
+  ) as Row[];
 }
 
 export type ClassifyInput = {

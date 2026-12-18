@@ -594,6 +594,25 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_trip_deletions: {
+        Row: {
+          deleted_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string
+          id: string
+          user_id: string
+        }
+        Update: {
+          deleted_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ritora_trips: {
         Row: {
           audit_entries: NonNullable<Json>
@@ -1234,6 +1253,7 @@ export type Database = {
         Args: { p_key_hash: string; p_key_prefix: string; p_name: string }
         Returns: Json
       }
+      ritora_delete_trip: { Args: { p_trip_id: string }; Returns: undefined }
       ritora_issue_iphone_code: {
         Args: { p_code_hash: string }
         Returns: string

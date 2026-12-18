@@ -20,6 +20,7 @@ import {
   registerSchema,
   tripClassificationSchema,
   tripCreateSchema,
+  tripDeletionListQuerySchema,
   tripListQuerySchema,
   tripUpdateSchema,
   validationBody,
@@ -177,7 +178,13 @@ async function route(request: Request, method: string, parts: string[], url: URL
         return json(result.row, result.created ? 201 : 200);
       }
     }
+    // Trip ids come from the client as UUIDs, so the fixed word below never collides with one.
+    if (at('trips', 'deletions') && method === 'GET') return json(await records.listTripDeletions(caller, query(url, tripDeletionListQuerySchema)));
     if (parts.length === 2 && second) {
+      if (method === 'DELETE') {
+        await records.deleteTrip(caller, second);
+        return empty();
+      }
       if (method === 'GET') return json(await records.getTrip(caller, second));
       if (method === 'PUT') return json(await records.updateTrip(caller, second, await body(request, tripUpdateSchema)));
     }

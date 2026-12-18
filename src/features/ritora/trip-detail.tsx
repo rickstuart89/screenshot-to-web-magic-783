@@ -1,10 +1,21 @@
 import { useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Clock, Route as RouteIcon } from 'lucide-react';
+import { ArrowLeft, Clock, Route as RouteIcon, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, formatWholeKm, tripDistance, tripSplit } from '@/lib/ritora/contract';
-import { classifyTripFn } from './api.functions';
+import { classifyTripFn, deleteTripFn } from './api.functions';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
 import { StayList, StaySummary } from './location-stays';
@@ -30,6 +41,7 @@ function showOdometer(value: number | null): string {
 
 export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationStay[] }) {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const split = tripSplit(trip);
@@ -45,6 +57,21 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
       setError(result.message);
       return;
     }
+    await queryClient.invalidateQueries({ queryKey: ['ritora'] });
+  }
+
+  async function remove() {
+    setBusy(true);
+    setError('');
+    const result = await deleteTripFn({ data: { id: trip.id } }).catch(() => null);
+    if (!result || !result.ok) {
+      setBusy(false);
+      setError(result ? result.message : 'De rit is niet verwijderd: er is geen verbinding. Controleer je internet en probeer het opnieuw.');
+      return;
+    }
+    // Leave the page first: the trip no longer exists, so reloading it here would only show an error.
+    await navigate({ to: '/ritten', search: defaultTripSearch });
+    queryClient.removeQueries({ queryKey: ['ritora', 'trip', trip.id] });
     await queryClient.invalidateQueries({ queryKey: ['ritora'] });
   }
 
@@ -174,6 +201,43 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
         </div>
         <div className="trip-body">
           <TripForm trip={trip} />
+        </div>
+      </section>
+
+      <section className="panel activity-panel" aria-label="Rit verwijderen">
+        <div className="panel-header">
+          <div className="panel-heading">
+            <Trash2 />
+            Rit verwijderen
+          </div>
+        </div>
+        <div className="trip-body">
+          <p className="text-xs text-muted-foreground">
+            De rit verdwijnt uit de lijst, de totalen en de rapporten, samen met de route en de tijd op locatie. Dit kan niet ongedaan worden gemaakt.
+          </p>
+          <div className="mt-4">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" disabled={busy}>
+                  <Trash2 className="mr-2 size-4" />
+                  Rit verwijderen
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Deze rit definitief verwijderen?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    De rit van {formatDateTime(trip.started_at)} ({formatKm(tripDistance(trip))} km) wordt verwijderd, inclusief route en tijd op locatie. Je kunt dit niet
+                    terugdraaien en de rit kan daarna niet opnieuw worden opgeslagen.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuleren</AlertDialogCancel>
+                  <AlertDialogAction onClick={() => void remove()}>Ja, verwijder de rit</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         </div>
       </section>
     </>

@@ -1,6 +1,8 @@
 # RITORA
 
 ## Nu
+- [x] Ritten definitief verwijderen (2026-12-18, contract 1.5.0): `DELETE /trips/{id}`, lijst van verwijderingen voor andere apparaten, 410 voor late uploads, knop met bevestiging op de ritpagina; briefing in `docs/ritora-ios-ritten-verwijderen.md`.
+- [ ] Verwijderingen versturen en ophalen in de iPhone-app — buiten dit project (Xcode); kan pas na opnieuw publiceren. Daarna met een echte iPhone nakijken.
 - [x] Tijd op locatie: eigen pagina en ingang in de werkomgeving, met eerlijke melding dat de gegevens nog niet beschikbaar zijn.
 - [x] Locatiebezoeken in de API en op de website (2026-12-18, contract 1.4.0): opslaan, later vertrek invullen, herhaalbaar, per rit en per maand getoond; briefing in `docs/ritora-ios-locatiebezoeken.md`.
 - [ ] Locatiebezoeken versturen vanuit de iPhone-app — buiten dit project (Xcode); kan pas na opnieuw publiceren. Daarna één echte rit met bezoeken end-to-end nakijken.
@@ -32,7 +34,7 @@
 - [ ] Werkuren.
 - [ ] Bedrijfsleden en rollen.
 - [ ] Auto koppelen.
-- [ ] Ritten, klanten en projecten verwijderen.
+- [ ] Klanten en projecten verwijderen.
 - [ ] Versiecontrole op voertuigen, klanten en projecten.
 - [ ] Totaal aantal ritten op `GET /trips`.
 - [ ] Gemengde en niet-geclassificeerde kilometers in de rapporten.
