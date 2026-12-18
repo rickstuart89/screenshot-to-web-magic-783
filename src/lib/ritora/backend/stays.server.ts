@@ -81,7 +81,11 @@ export async function putStay(caller: Caller, tripId: string, stayId: string, in
     .select('*')
     .maybeSingle();
   if (result.error?.message.includes('belongs to another trip')) throw otherTrip;
-  if (result.error?.code === '23503') throw fail(404, 'Rit niet gevonden.');
+  // The trip went away between the check above and this write: say 410 when it was removed, so the sender stops.
+  if (result.error?.code === '23503') {
+    await requireTrip(caller, tripId, true);
+    throw fail(404, 'Rit niet gevonden.');
+  }
   const written = rows(result, 'store location stay') as Row | null;
   if (written) return { row: stayResponse(written), created: !existing };
 

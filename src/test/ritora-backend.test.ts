@@ -83,6 +83,12 @@ describe('removing trips', () => {
     expect(integrationKeyAllows('DELETE', 'trips')).toBe(false);
     expect(integrationKeyAllows('GET', 'trips')).toBe(true);
   });
+  it('refuses a new trip whose id is the reserved word of the removals list', async () => {
+    const { tripCreateSchema } = await import('@/lib/ritora/backend/schemas');
+    const trip = { vehicle_id: 'V1', started_at: '2026-12-18T08:00:00Z' };
+    expect(tripCreateSchema.safeParse({ ...trip, id: 'deletions' }).success).toBe(false);
+    expect(tripCreateSchema.safeParse({ ...trip, id: '1B227263-549E-401B-8B11-1D482EDB0D8D' }).success).toBe(true);
+  });
   it('reads the list of removed trips in pages of at most 500', async () => {
     const { tripDeletionListQuerySchema } = await import('@/lib/ritora/backend/schemas');
     expect(tripDeletionListQuerySchema.parse({})).toEqual({ limit: 100, offset: 0 });

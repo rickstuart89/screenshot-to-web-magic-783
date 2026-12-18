@@ -120,6 +120,13 @@
       "when": 1797614328491,
       "tag": "0016_ritora_trip_deletions",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797614661092,
+      "tag": "0017_ritora_trip_deletion_commit_time",
+      "breakpoints": true
     }
   ]
 }

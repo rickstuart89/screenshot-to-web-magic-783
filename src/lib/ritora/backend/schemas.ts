@@ -109,7 +109,9 @@ const tripBase = {
   client_updated_at: moment.nullable().optional(),
 };
 
-export const tripCreateSchema = z.object({ ...tripBase, audit_entries: auditEntries });
+/** "deletions" is the fixed word in GET /trips/deletions, so a trip with that id could never be read back. */
+const newTripId = id.refine((value) => value !== 'deletions', { message: 'Dit id is gereserveerd.' });
+export const tripCreateSchema = z.object({ ...tripBase, id: newTripId, audit_entries: auditEntries });
 export const tripUpdateSchema = z.object({ ...tripBase, expected_version: z.number().int().min(1), audit_entries: auditEntries });
 
 export const tripClassificationSchema = z.object({

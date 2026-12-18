@@ -36,8 +36,9 @@ Voor verwijderingen die elders zijn gedaan (website of een ander toestel).
 1. Bewaar lokaal één waarde: de `deleted_at` van het laatst verwerkte item (`lastDeletionCursor`). Eerste keer: leeg.
 2. Vraag `GET /trips/deletions?deleted_after=<cursor>&limit=500&offset=0`. Lees door met `offset += aantal ontvangen` tot een pagina minder dan `limit` items heeft.
 3. Verwijder elke genoemde rit lokaal, met routepunten en locatiebezoeken, en haal openstaande uploads voor die rit uit de wachtrij. Een ID dat lokaal niet bestaat sla je over.
-4. Zet de cursor pas vooruit nadat de hele reeks pagina's is verwerkt. Omdat de grens inclusief is, komt het laatste item de volgende keer nog eens terug; dat is onschadelijk.
-5. Doe dit **vóór** het ophalen van `GET /trips` en vóór het versturen van de eigen wachtrij.
+4. Trek bij het opvragen een marge van een minuut van de cursor af, zodat een verwijdering die net iets later is vastgelegd niet wordt gemist; dubbele items zijn onschadelijk.
+5. Zet de cursor pas vooruit nadat de hele reeks pagina's is verwerkt. Omdat de grens inclusief is, komt het laatste item de volgende keer nog eens terug; dat is onschadelijk.
+6. Doe dit **vóór** het ophalen van `GET /trips` en vóór het versturen van de eigen wachtrij.
 
 De server ruimt deze lijst niet op zolang het account bestaat. Een toestel dat maanden offline was haalt dus alles in; een nieuwe installatie laat `deleted_after` weg.
 

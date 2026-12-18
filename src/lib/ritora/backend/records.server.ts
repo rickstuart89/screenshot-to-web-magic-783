@@ -205,6 +205,8 @@ export async function updateTrip(caller: Caller, id: string, input: TripUpdateIn
  * reached the server, succeeds too: the answer never tells whether the id existed.
  */
 export async function deleteTrip(caller: Caller, id: string): Promise<void> {
+  // No trip can have a longer id, so there is nothing to remove or remember.
+  if (id.length > 100) return;
   check(await caller.db.rpc('ritora_delete_trip', { p_trip_id: id }), 'delete trip');
 }
 
