@@ -154,7 +154,7 @@ export function Landing() {
           <div className="landing-hero-copy">
             <div className="landing-kicker">MILEAGE TRACKING, MADE SIMPLE</div>
             <h1>
-              Every journey. Every kilometre. <span>All in one place.</span>
+              Every journey. Every kilometre. Every mile. <span>All in one place.</span>
             </h1>
             <p>
               RITORA brings your journeys, mileage and business/private split together in one clear trip log. Built for

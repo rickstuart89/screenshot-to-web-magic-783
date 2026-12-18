@@ -8,7 +8,7 @@ export const Route = createFileRoute('/')({
       {
         name: 'description',
         content:
-          'Keep every journey and kilometre in one clear trip log, with business and private mileage separated and monthly and annual reports.',
+          'Keep every journey, kilometre and mile in one clear trip log, with business and private mileage separated and monthly and annual reports.',
       },
       { property: 'og:title', content: 'RITORA · Mileage tracking, made simple' },
       {
