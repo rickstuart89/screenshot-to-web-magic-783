@@ -73,6 +73,7 @@ Op verzoek van de gebruiker, naar de briefing van de iPhone-kant. Contractversie
 - Routes: `PUT` en `DELETE /trips/{trip_id}/location-stays/{stay_id}`, `GET /trips/{trip_id}/location-stays`, `GET /location-stays` (`arrived_after`, `arrived_before` exclusief, `limit`, `offset`; kale lijst zonder totaal).
 - Velden: `id`, `trip_id`, `arrived_at`, `departed_at` (null zolang open), `latitude`, `longitude`, `address` (null als onbekend), `detection_method`, `client_updated_at`, en in het antwoord `duration_seconds` (door de server berekend; null zolang open).
 - Een `PUT` stuurt het hele bezoek en is herhaalbaar: 201 bij aanmaken, 200 daarna. Er is geen `expected_version`: alleen de iPhone schrijft, en een exemplaar met een oudere `client_updated_at` wordt door de database zelf genegeerd. Een bezoek kan niet naar een andere rit verhuizen (409).
+- Verwijderen is definitief: de database onthoudt het bezoek-ID, en een latere `PUT` met dat ID geeft 410.
 - Alleen een ingelogde sessie; sleutels voor externe systemen krijgen 403.
 - Bezoeken staan in de accountexport (`location_stays`) en verdwijnen met de rit of het account.
 - Het thuisadres kent de server niet; de iPhone-app stuurt thuisbezoeken niet mee.

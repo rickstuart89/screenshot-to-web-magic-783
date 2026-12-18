@@ -57,7 +57,7 @@ Het antwoord bevat dezelfde velden plus `trip_id`, `duration_seconds` (door de s
 - **Vertrek later invullen.** Stuur hetzelfde bezoek opnieuw met `departed_at` en een nieuwere `client_updated_at`.
 - **Nieuwste wint.** Een exemplaar met een oudere `client_updated_at` dan de server al heeft, wordt genegeerd. Het antwoord is dan `200` met het bezoek zoals de server het bewaart; behandel dat als geslaagd. Verhoog `client_updated_at` dus bij elke wijziging en niet bij een herhaalde verzending.
 - **Een bezoek blijft bij zijn rit.** Dezelfde `stay_id` onder een andere `trip_id` geeft `409`.
-- **Verwijderen** geeft `204`, ook als het bezoek al weg was.
+- **Verwijderen** geeft `204`, ook als het bezoek al weg was. Verwijderen is definitief: een latere `PUT` met dezelfde `stay_id` geeft `410`, zodat een oude verzending uit de wachtrij het bezoek niet terugzet.
 - **Thuis.** De app registreert het thuisadres niet als bezoek; stuur zulke bezoeken dus ook niet. De server kent het thuisadres niet en kan ze niet wegfilteren.
 - Een rit die wordt verwijderd door het account te verwijderen, neemt zijn bezoeken mee.
 
@@ -71,6 +71,7 @@ Het antwoord bevat dezelfde velden plus `trip_id`, `duration_seconds` (door de s
 | `403` | Alleen-lezen sleutel gebruikt | Gebruik de sessie van de gebruiker |
 | `404` | Rit staat nog niet op de server | Synchroniseer eerst de rit, daarna het bezoek |
 | `409` | Bezoek-ID hoort bij een andere rit | Niet opnieuw proberen; log het |
+| `410` | Bezoek is eerder verwijderd | Niet opnieuw proberen; haal het uit de wachtrij |
 | `422` | Ongeldige invoer (bijvoorbeeld vertrek vóór aankomst) | Niet opnieuw proberen; log de `detail` |
 | `5xx` / geen verbinding | Tijdelijk | Bewaar in de wachtrij en probeer later opnieuw |
 

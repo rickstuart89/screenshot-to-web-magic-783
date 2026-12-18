@@ -2304,6 +2304,16 @@
                 }
               }
             }
+          },
+          "410": {
+            "description": "Dit bezoek is eerder verwijderd en wordt niet opnieuw opgeslagen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2335,7 +2345,7 @@
         "tags": [
           "location-stays"
         ],
-        "description": "Voor een bezoek dat op de iPhone is verwijderd of onterecht was herkend. Geeft ook 204 als het bezoek al weg is.",
+        "description": "Voor een bezoek dat op de iPhone is verwijderd of onterecht was herkend. Geeft ook 204 als het bezoek al weg is. Verwijderen is definitief: een latere PUT met dezelfde stay_id geeft 410.",
         "responses": {
           "204": {
             "description": "Bezoek is weg; geen antwoordbody."

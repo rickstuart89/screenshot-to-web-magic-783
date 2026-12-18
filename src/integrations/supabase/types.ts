@@ -490,6 +490,25 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_location_stay_deletions: {
+        Row: {
+          deleted_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string
+          id: string
+          user_id: string
+        }
+        Update: {
+          deleted_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ritora_location_stays: {
         Row: {
           address: string | null

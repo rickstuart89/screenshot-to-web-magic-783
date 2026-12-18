@@ -48,7 +48,7 @@ export async function listStays(caller: Caller, query: LocationStayListQuery): P
 /**
  * Stores the stay as sent. Repeating the call changes nothing, and a copy that is older than
  * the stored one (by client_updated_at) is ignored by the database itself, so a late retry of
- * "arrived" cannot wipe a departure that is already known.
+ * "arrived" cannot wipe a departure that is already known. A removed stay is answered with 410.
  */
 export async function putStay(caller: Caller, tripId: string, stayId: string, input: LocationStayInput): Promise<{ row: Row; created: boolean }> {
   if (input.id !== stayId) throw fail(422, 'Het id in het adres en in de gegevens komen niet overeen.');
@@ -81,9 +81,9 @@ export async function putStay(caller: Caller, tripId: string, stayId: string, in
   const written = rows(result, 'store location stay') as Row | null;
   if (written) return { row: stayResponse(written), created: !existing };
 
-  // The database kept the newer copy it already had.
+  // The database kept the newer copy it already had, or the stay was removed earlier and stays removed.
   const kept = await findStay(caller, stayId);
-  if (!kept) throw new Error('store location stay: no row after write');
+  if (!kept) throw fail(410, 'Dit locatiebezoek is verwijderd en wordt niet opnieuw opgeslagen.');
   return { row: stayResponse(kept), created: false };
 }
 
