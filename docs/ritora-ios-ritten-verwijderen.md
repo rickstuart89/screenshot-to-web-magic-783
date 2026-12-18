@@ -1,6 +1,6 @@
 # RITORA – ritten definitief verwijderen: briefing voor de iPhone-app
 
-Contract: `docs/ritora-openapi.json` versie **1.5.0**. Basisadres: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1`.
+Contract: `docs/ritora-openapi.json` versie **1.5.0**. Basisadres: `https://ritora.online/api/public/v1`.
 De routes werken op dat adres pas nadat de website opnieuw is gepubliceerd.
 
 ## Wat er in het contract is gewijzigd

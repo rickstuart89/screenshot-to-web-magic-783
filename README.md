@@ -4,7 +4,7 @@ Implement exactly the screenshot and nothing else
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://screenshot-to-web-magic-783.lovable.app
+**Live app**: https://ritora.online
 
 ## Build with Lovable
 

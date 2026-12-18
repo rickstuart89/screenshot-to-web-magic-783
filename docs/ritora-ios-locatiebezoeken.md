@@ -6,7 +6,7 @@ De RITORA-API kan nu locatiebezoeken (`TripLocationStay`) per rit opslaan en de 
 
 **Belangrijk:** de routes hieronder werken op het publieke adres pas nadat de website opnieuw is gepubliceerd. Controleer vóór het bouwen dat `GET {basis}/location-stays` met een geldige sessie `200` geeft (en geen `404`).
 
-Basisadres: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1`
+Basisadres: `https://ritora.online/api/public/v1`
 Authenticatie: `Authorization: Bearer <access_token>` van de ingelogde gebruiker, zoals bij ritten.
 
 ## Routes

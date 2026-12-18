@@ -4,9 +4,9 @@ Antwoord op de briefing "iPhone- en web-API weer synchroniseren". Getest op de g
 
 ## 1. Productie-base-URL
 
-`https://screenshot-to-web-magic-783.lovable.app/api/public/v1`
+`https://ritora.online/api/public/v1`
 
-Paden komen hier rechtstreeks achter. Hetzelfde antwoord komt ook van `/api/v1`. Het contract (OpenAPI 3.1, versie 1.2.0) staat zonder inloggen op `https://screenshot-to-web-magic-783.lovable.app/api/public/ritora-openapi.json`. `api.manandcam.nl` is niet in gebruik.
+Paden komen hier rechtstreeks achter. Hetzelfde antwoord komt ook van `/api/v1`. Het contract (OpenAPI 3.1, versie 1.2.0) staat zonder inloggen op `https://ritora.online/api/public/ritora-openapi.json`. `api.manandcam.nl` is niet in gebruik.
 
 ## 2. Live routes en gemeten statussen
 

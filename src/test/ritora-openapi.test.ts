@@ -30,7 +30,7 @@ describe('API guide for integrations', () => {
     );
   });
   it('takes the public address from the contract, never from the page it is shown on', () => {
-    expect(guide.publicHost).toBe('https://screenshot-to-web-magic-783.lovable.app');
+    expect(guide.publicHost).toBe('https://ritora.online');
     expect(describeContract({}).routes).toEqual([]);
   });
 });

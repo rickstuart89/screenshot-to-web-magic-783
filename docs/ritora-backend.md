@@ -106,7 +106,7 @@ Op verzoek van de gebruiker, naar de briefing van de iPhone-kant. Contractversie
 
 ## Status
 - 2026-12-16: de API is in dit project gebouwd en doorlopen met een testaccount: registreren, inloggen, vernieuwen, voertuigen, klanten, projecten, ritten, versiebotsing (409, niets overschreven), classificeren, rapporten, export, afscherming tussen twee accounts, uitloggen en account verwijderen. Daarna dezelfde flow in de website.
-- Adres voor de iPhone-app na publiceren: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` (vast alternatief: `https://project--43192cba-9ebf-42fa-b185-8d8256625ee1.lovable.app/api/public/v1`).
+- Adres voor de iPhone-app na publiceren: `https://ritora.online/api/public/v1` (eigen domein sinds 2026-12-18; `www.ritora.online` en het oude adres `https://screenshot-to-web-magic-783.lovable.app` verwijzen door en zijn geen API-adres meer; vast alternatief zonder doorverwijzing: `https://project--43192cba-9ebf-42fa-b185-8d8256625ee1.lovable.app/api/public/v1`). Zie `docs/ritora-ios-domein.md`.
 - Deze wijzigingen zijn in de preview gecontroleerd. Het publieke adres levert pas deze nieuwe API-versie na opnieuw publiceren; de huidige publieke versie is deze ronde niet getest.
 
 ## Ontbreekt in het contract

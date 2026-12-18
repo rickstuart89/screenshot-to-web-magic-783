@@ -1,6 +1,6 @@
 # RITORA — bevindingen ritten iPhone → website (18 december 2026)
 
-Gemeten in de opslag achter `https://screenshot-to-web-magic-783.lovable.app/api/public/v1`. De website toont precies wat de server heeft; de punten hieronder moeten in de iPhone-app worden opgelost.
+Gemeten in de opslag achter `https://ritora.online/api/public/v1`. De website toont precies wat de server heeft; de punten hieronder moeten in de iPhone-app worden opgelost.
 
 ## Wat de server op dit moment heeft
 

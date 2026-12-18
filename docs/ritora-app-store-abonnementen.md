@@ -69,7 +69,7 @@ App → **App-informatie** → *App Store-servermeldingen*.
 
 | Veld | Waarde |
 | --- | --- |
-| Productie-URL | `https://screenshot-to-web-magic-783.lovable.app/api/public/v1/app-store/notifications` |
+| Productie-URL | `https://ritora.online/api/public/v1/app-store/notifications` |
 | Sandbox-URL | dezelfde URL |
 | Versie | **Versie 2** |
 
@@ -92,8 +92,8 @@ Naam en duur van het abonnement, de prijs per periode, en werkende links naar **
 Bouw in de bestaande RITORA iPhone-app de aankoop van abonnementen met **StoreKit 2**. Werk in de bestaande architectuur; laat login, voertuigen en de iPhone-koppeling ongemoeid. De RITORA-server is de waarheid over wat een account mag: de app koopt bij Apple, levert het ondertekende bewijs in bij RITORA en leest daarna de status van RITORA. Gebruik geen eigen betaalroute, geen externe kooplink en geen licentiesleutels.
 
 ### Server
-- Base-URL: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` (dezelfde als nu).
-- Contract: `https://screenshot-to-web-magic-783.lovable.app/api/public/ritora-openapi.json`, versie 1.3.0, tag `subscription`.
+- Base-URL: `https://ritora.online/api/public/v1` (dezelfde als nu).
+- Contract: `https://ritora.online/api/public/ritora-openapi.json`, versie 1.3.0, tag `subscription`.
 - Beide app-routes vragen `Authorization: Bearer <access_token>` van het ingelogde account, met de bestaande tokenverversing bij 401.
 - Een 404 op deze routes betekent dat de nieuwe API-versie nog niet is gepubliceerd; een 503 dat de Bundle Identifier nog niet op de server staat. Toon in beide gevallen "Abonnementen zijn nog niet beschikbaar", niet "geen abonnement".
 

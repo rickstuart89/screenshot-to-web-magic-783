@@ -6,7 +6,7 @@ Voeg aan de bestaande RITORA iPhone-app een scherm toe om dit toestel via een co
 De website maakt de code aan bij **Instellingen → iPhone-koppeling → Koppelcode aanmaken**. De gebruiker voert hem in de iPhone-app in. Alleen na succesvolle bevestiging toont de website het toestel als gekoppeld. Eén gekoppelde iPhone per account. Koppelen is een bevestiging, geen Bluetooth-verbinding, live online-indicator of nieuwe loginmethode. De code geeft geen toegang tot een ander account.
 
 ## Server en contract
-- Gebruik als productie-base-URL: `https://screenshot-to-web-magic-783.lovable.app/api/public/v1`.
+- Gebruik als productie-base-URL: `https://ritora.online/api/public/v1`.
 - Deze nieuwe endpoints zijn in de Lovable-preview getest. **De eigenaar moet eerst opnieuw publiceren voordat de iPhone deze versie op het publieke adres kan gebruiken.** Geef een 404 op de nieuwe endpoints niet weer als “niet gekoppeld”, maar als een niet-beschikbare API-versie.
 - Gebruik niet `api.manandcam.nl`: dat is niet als host voor deze API ingesteld.
 - Voeg de paden hieronder toe aan de base-URL zonder nogmaals `/api/v1` of `/api/public/v1` toe te voegen.
