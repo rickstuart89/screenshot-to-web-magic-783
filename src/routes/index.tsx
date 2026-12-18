@@ -4,16 +4,16 @@ import { Landing } from '@/features/ritora/landing';
 export const Route = createFileRoute('/')({
   head: () => ({
     meta: [
-      { title: 'RITORA · Trip logging for everyone' },
+      { title: 'RITORA · Mileage tracking, made simple' },
       {
         name: 'description',
         content:
-          'Log trips and kilometres, keep business and private apart and see monthly and yearly overviews. For entrepreneurs and everyone who drives.',
+          'Keep every journey and kilometre in one clear trip log, with business and private mileage separated and monthly and annual reports.',
       },
-      { property: 'og:title', content: 'RITORA · Trip logging for everyone' },
+      { property: 'og:title', content: 'RITORA · Mileage tracking, made simple' },
       {
         property: 'og:description',
-        content: 'Trips, kilometres, vehicles and reports in one place. Website and iPhone app with one account.',
+        content: 'Journeys, mileage, vehicles and reports in one place. One account for the web and iPhone app.',
       },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

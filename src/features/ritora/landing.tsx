@@ -20,80 +20,100 @@ import { Button } from '@/components/ui/button';
 const features = [
   {
     icon: RouteIcon,
-    title: 'Log your trips',
-    text: 'Departure, destination, time and distance per trip. You can always enter or complete them afterwards.',
+    title: 'Capture every journey',
+    text: 'Keep start and end points, times and distances together in one trip log. Add any missing details whenever it suits you.',
   },
   {
     icon: Split,
-    title: 'Business and private apart',
-    text: 'Every trip is business, private or mixed. A trip only becomes business when you say so.',
+    title: 'Separate business and private mileage',
+    text: 'Mark each journey as business, private or mixed. Nothing counts as business mileage until you say it does.',
   },
   {
     icon: Gauge,
-    title: 'Kilometres that add up',
-    text: 'GPS distance, corrected distance and odometer readings stay separately visible, so you can see where a number comes from.',
+    title: 'Know where every kilometre comes from',
+    text: 'GPS distances, corrected distances and odometer readings are shown separately, so every figure is easy to trace.',
   },
   {
     icon: CarFront,
-    title: 'Several vehicles',
-    text: 'Car, van or motorcycle: every vehicle with its own registration, fuel type and odometer.',
+    title: 'All your vehicles',
+    text: 'Cars, vans and motorcycles, each with its own registration, fuel type and odometer readings.',
   },
   {
     icon: Users,
     title: 'Customers and projects',
-    text: 'Link trips to a customer or project and see per assignment how much you have driven.',
+    text: 'Assign journeys to a customer or project and see exactly how far you drive for each job.',
   },
   {
     icon: ChartNoAxesColumn,
-    title: 'Monthly and yearly overviews',
-    text: 'Totals per month and per year, split into business and private.',
+    title: 'Reports by month and year',
+    text: 'See your monthly and annual totals at a glance, with business and private mileage clearly separated.',
   },
   {
     icon: History,
-    title: 'Changes stay visible',
-    text: 'A correction never silently overwrites anything: you see what was adjusted and why.',
+    title: 'A clear history of every change',
+    text: 'Corrections never overwrite the past. You can always see what changed and why.',
   },
   {
     icon: KeyRound,
-    title: 'Connect with other systems',
-    text: 'Give your accounting or another system its own key that can only read along, and revoke it whenever you want.',
+    title: 'Connect your other tools',
+    text: 'Give your accounting software or another system read-only access with its own key, and revoke it at any time.',
   },
 ] as const;
 
 const steps = [
-  { title: 'Create an account', text: 'One account for the website and the iPhone app. You are set up in a minute.' },
-  { title: 'Add your vehicle', text: 'Enter the make, the registration and the current odometer reading.' },
-  { title: 'Log your trips', text: 'Say per trip whether it was business or private, and see your totals under Reports.' },
+  {
+    title: 'Create your account',
+    text: 'Use the same account on the web and in the iPhone app. You will be ready in about a minute.',
+  },
+  { title: 'Add your vehicle', text: 'Enter the make, registration and current odometer reading.' },
+  {
+    title: 'Start logging',
+    text: 'Mark each journey as business or private, then keep track of your totals in Reports.',
+  },
 ] as const;
 
 const audiences = [
-  { icon: Briefcase, title: 'Freelancers and entrepreneurs', text: 'Business kilometres per customer and project, all in one place.' },
-  { icon: CarFront, title: 'Drivers with a company car', text: 'Business and private kilometres clearly kept apart.' },
-  { icon: FolderOpen, title: 'Small teams', text: 'Several vehicles, neatly in one environment.' },
-  { icon: Gauge, title: 'Anyone who wants to keep track', text: 'Just know how much you drive, per month and per year.' },
+  {
+    icon: Briefcase,
+    title: 'Freelancers and business owners',
+    text: 'Keep business mileage organised by customer and project.',
+  },
+  { icon: CarFront, title: 'Company car drivers', text: 'Keep business and private mileage clearly separated.' },
+  { icon: FolderOpen, title: 'Small teams', text: 'Manage several vehicles in one tidy workspace.' },
+  {
+    icon: Gauge,
+    title: 'Everyday drivers',
+    text: 'A simple way to see how much you drive, month by month and year by year.',
+  },
 ] as const;
 
 const plans = [
   {
     name: 'Personal',
-    forWhom: 'For anyone who wants to keep track of their own trips.',
+    forWhom: 'For individuals who want a simple, reliable trip log.',
     month: '4.95',
     year: '49',
     featured: false,
-    items: ['One vehicle', 'Unlimited trips', 'Business and private apart', 'Monthly and yearly overviews', 'Website and iPhone app'],
+    items: [
+      'One vehicle',
+      'Unlimited journeys',
+      'Business and private mileage separated',
+      'Monthly and annual reports',
+      'Access on the web and iPhone',
+    ],
   },
   {
     name: 'Business',
-    forWhom: 'For entrepreneurs and small teams.',
+    forWhom: 'For business owners and small teams.',
     month: '8.95',
     year: '89',
     featured: true,
     items: [
       'Everything in Personal',
-      'Several vehicles',
+      'Multiple vehicles',
       'Customers and projects',
-      'Overview of all changes',
-      'Keys for your accounting or other systems',
+      'Full change history',
+      'Read-only keys for accounting and other systems',
     ],
   },
 ] as const;
@@ -132,33 +152,33 @@ export function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <div className="landing-kicker">TRIP LOGGING FOR EVERYONE</div>
+            <div className="landing-kicker">MILEAGE TRACKING, MADE SIMPLE</div>
             <h1>
-              All your trips and kilometres. <span>Clear, in one place.</span>
+              Every journey. Every kilometre. <span>All in one place.</span>
             </h1>
             <p>
-              RITORA keeps track of where you drove, how many kilometres it was and whether it was business or private. For
-              entrepreneurs, for drivers with a company car and for anyone who wants a grip on their kilometres.
+              RITORA brings your journeys, mileage and business/private split together in one clear trip log. Built for
+              business owners, company car drivers and anyone who wants to keep track of their driving.
             </p>
             <div className="landing-cta">
               <Button size="lg" asChild>
                 <Link to="/auth">
-                  Create an account <ArrowRight />
+                  Create your account <ArrowRight />
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="#functies">See the features</a>
+                <a href="#functies">Explore features</a>
               </Button>
             </div>
             <ul className="landing-checks">
               <li>
-                <Check /> Website and iPhone app with one account
+                <Check /> One account for web and iPhone
               </li>
               <li>
-                <Check /> Business and private apart
+                <Check /> Business and private mileage, clearly separated
               </li>
               <li>
-                <Check /> Your data, visible only to you
+                <Check /> Your data stays private to you
               </li>
             </ul>
           </div>
@@ -209,9 +229,12 @@ export function Landing() {
 
         <section id="functies" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">FEATURES</div>
-            <h2>Everything you need for a tidy trip administration</h2>
-            <p>No more separate lists or spreadsheets. RITORA keeps it together and shows how every number came about.</p>
+            <div className="landing-kicker">EVERYTHING IN ONE PLACE</div>
+            <h2>A complete trip log, without the spreadsheet</h2>
+            <p>
+              No scattered notes, no end-of-month guesswork. RITORA keeps your records organised and shows exactly how every
+              total is calculated.
+            </p>
           </div>
           <div className="landing-features">
             {features.map((feature) => (
@@ -229,7 +252,7 @@ export function Landing() {
         <section id="zo-werkt-het" className="landing-section">
           <div className="landing-section-head">
             <div className="landing-kicker">HOW IT WORKS</div>
-            <h2>Up and running in three steps</h2>
+            <h2>Start logging in three simple steps</h2>
           </div>
           <ol className="landing-steps">
             {steps.map((step, index) => (
@@ -244,36 +267,36 @@ export function Landing() {
 
         <section className="landing-section landing-split">
           <div className="landing-split-copy">
-            <div className="landing-kicker">WEBSITE AND IPHONE</div>
-            <h2>One account, at your desk and on the road</h2>
+            <div className="landing-kicker">AT YOUR DESK. ON THE ROAD.</div>
+            <h2>One account, wherever the day takes you</h2>
             <p>
-              Sign in to the iPhone app with the same account. Your vehicles then appear in both places, and you pair your iPhone
-              safely with a one-time code from the website.
+              Use the same sign-in for the website and iPhone app. Your vehicles stay in sync across both, and pairing your
+              iPhone takes just a one-time code from the website.
             </p>
             <p className="landing-note">
-              Trips you log in the iPhone app do not appear on the website yet. This is being worked on.
+              Trip syncing from the iPhone app is still incomplete, so some journeys may not appear on the website yet.
             </p>
           </div>
           <ul className="landing-split-list">
             <li>
               <Smartphone />
               <div>
-                <strong>Pairing with a code</strong>
-                <span>Your iPhone is only listed as paired after you confirm the code in the app.</span>
+                <strong>Simple, secure pairing</strong>
+                <span>Your iPhone only appears as connected after you confirm the website’s one-time code in the app.</span>
               </div>
             </li>
             <li>
               <CarFront />
               <div>
-                <strong>The same vehicles</strong>
-                <span>A vehicle you add on the website also appears in the app, and the other way around.</span>
+                <strong>Your vehicles, wherever you sign in</strong>
+                <span>Add a vehicle on the web or in the app and it will appear in both.</span>
               </div>
             </li>
             <li>
               <ShieldCheck />
               <div>
-                <strong>Only your data</strong>
-                <span>Trips, vehicles and reports are visible only to your own account.</span>
+                <strong>Your data stays yours</strong>
+                <span>Your journeys, vehicles and reports are visible only to your account.</span>
               </div>
             </li>
           </ul>
@@ -281,8 +304,8 @@ export function Landing() {
 
         <section id="voor-wie" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">WHO IT IS FOR</div>
-            <h2>Made for everyone who drives</h2>
+            <div className="landing-kicker">WHO RITORA IS FOR</div>
+            <h2>For work, for life, and everything in between</h2>
           </div>
           <div className="landing-audiences">
             {audiences.map((audience) => (
@@ -298,8 +321,11 @@ export function Landing() {
         <section id="prijzen" className="landing-section">
           <div className="landing-section-head">
             <div className="landing-kicker">PRICING</div>
-            <h2>One clear price per month</h2>
-            <p>Choose what suits you. You will take out your subscription in the iPhone app; after that you sign in to the website with the same account.</p>
+            <h2>Simple pricing. No surprises.</h2>
+            <p>
+              Choose the plan that fits the way you drive. Subscriptions will be available in the iPhone app, with the same
+              account giving you access to the web workspace.
+            </p>
           </div>
           <div className="landing-plans">
             {plans.map((plan) => (
@@ -330,13 +356,14 @@ export function Landing() {
             ))}
           </div>
           <p className="landing-plans-note">
-            Prices include VAT. Paying and managing your subscription will happen through the App Store. This is not active yet; creating an account already works.
+            All prices include VAT. Subscriptions will be purchased and managed through the App Store. Payments are not live
+            yet, but you can already create your account.
           </p>
         </section>
 
         <section className="landing-final">
-          <h2>Start your trip log today</h2>
-          <p>Create an account, add your vehicle and log your first trip.</p>
+          <h2>Ready for a clearer trip log?</h2>
+          <p>Create your account, add your vehicle and record your first journey.</p>
           <Button size="lg" asChild>
             <Link to="/auth">
               Get started <ArrowRight />
