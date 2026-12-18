@@ -2,13 +2,13 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RITORA API",
-    "version": "1.5.0",
-    "description": "RITORA API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location) and the permanent removal of trips at the user's request. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
+    "version": "1.6.0",
+    "description": "RITORA API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location), permanent trip removal and account-specific distance display units. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
   },
   "servers": [
     {
       "url": "https://ritora.online",
-      "description": "Publieke host (eigen domein sinds 2026-12-18)."
+      "description": "Public host (custom domain since 2026-12-18)."
     }
   ],
   "tags": [
@@ -29,6 +29,9 @@
     },
     {
       "name": "location-stays"
+    },
+    {
+      "name": "settings"
     }
   ],
   "security": [
@@ -58,7 +61,7 @@
             "description": "Not signed in or session expired."
           },
           "422": {
-            "description": "Ongeldige invoer."
+            "description": "Invalid input."
           },
           "500": {
             "description": "API not available."
@@ -78,7 +81,7 @@
             "description": "Not signed in or session expired."
           },
           "422": {
-            "description": "Ongeldige invoer."
+            "description": "Invalid input."
           },
           "500": {
             "description": "API not available."
@@ -95,7 +98,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Nieuwe code en vervaltijd.",
+            "description": "New code and expiry time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -108,7 +111,7 @@
             "description": "Not signed in or session expired."
           },
           "422": {
-            "description": "Ongeldige invoer."
+            "description": "Invalid input."
           },
           "500": {
             "description": "API not available."
@@ -135,7 +138,7 @@
         },
         "responses": {
           "200": {
-            "description": "iPhone gekoppeld.",
+            "description": "iPhone paired.",
             "content": {
               "application/json": {
                 "schema": {
@@ -158,7 +161,7 @@
             "description": "Not signed in or session expired."
           },
           "422": {
-            "description": "Ongeldige invoer."
+            "description": "Invalid input."
           },
           "500": {
             "description": "API not available."
@@ -174,7 +177,7 @@
         ],
         "responses": {
           "201": {
-            "description": "Account aangemaakt.",
+            "description": "Account created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -184,7 +187,7 @@
             }
           },
           "409": {
-            "description": "E-mailadres is al in gebruik.",
+            "description": "Email address is already in use.",
             "content": {
               "application/json": {
                 "schema": {
@@ -194,7 +197,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -245,7 +248,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -270,7 +273,7 @@
     },
     "/api/v1/auth/refresh": {
       "post": {
-        "summary": "Roteer refresh-token en ontvang nieuwe tokens",
+        "summary": "Rotate the refresh token and receive new tokens",
         "tags": [
           "authentication"
         ],
@@ -296,7 +299,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -361,7 +364,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -405,7 +408,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -466,7 +469,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -491,7 +494,7 @@
         ],
         "responses": {
           "204": {
-            "description": "Account en gekoppelde gegevens verwijderd."
+            "description": "Account and associated data deleted."
           },
           "401": {
             "description": "Password is incorrect or session invalid.",
@@ -504,7 +507,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -531,6 +534,73 @@
         }
       }
     },
+    "/api/v1/settings": {
+      "get": {
+        "summary": "Read distance display settings",
+        "tags": [
+          "settings"
+        ],
+        "responses": {
+          "200": {
+            "description": "The account display settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisplaySettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or session expired."
+          },
+          "422": {
+            "description": "Invalid input."
+          },
+          "500": {
+            "description": "API not available."
+          }
+        }
+      },
+      "put": {
+        "summary": "Save distance display settings",
+        "description": "Choose kilometres or miles for the account interface. This changes presentation only; stored measurements remain kilometres. Integration keys cannot change preferences.",
+        "tags": [
+          "settings"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisplaySettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account display settings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisplaySettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in or session expired."
+          },
+          "422": {
+            "description": "Invalid input."
+          },
+          "500": {
+            "description": "API not available."
+          }
+        }
+      }
+    },
     "/api/v1/vehicles": {
       "get": {
         "summary": "List of vehicles of the signed-in user",
@@ -539,7 +609,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Voertuigen.",
+            "description": "Vehicles.",
             "content": {
               "application/json": {
                 "schema": {
@@ -572,7 +642,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -628,7 +698,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -703,7 +773,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -774,7 +844,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -804,7 +874,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Klanten.",
+            "description": "Customers.",
             "content": {
               "application/json": {
                 "schema": {
@@ -837,7 +907,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -893,7 +963,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -968,7 +1038,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1008,7 +1078,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Projecten.",
+            "description": "Projects.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1041,7 +1111,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1108,7 +1178,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1183,7 +1253,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1256,7 +1326,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1396,7 +1466,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1475,7 +1545,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1502,7 +1572,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "description": "Verwijderd op of na dit moment (inclusief)."
+            "description": "Deleted at or after this time (inclusive)."
           },
           {
             "name": "limit",
@@ -1576,7 +1646,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1657,7 +1727,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1719,7 +1789,7 @@
             }
           },
           "403": {
-            "description": "Sleutels voor externe systemen mogen niets verwijderen.",
+            "description": "External system keys cannot delete anything.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1729,7 +1799,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1809,7 +1879,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1853,13 +1923,13 @@
     },
     "/api/v1/reports/monthly": {
       "get": {
-        "summary": "Maandrapport voor Europe/Amsterdam",
+        "summary": "Monthly report for Europe/Amsterdam",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Maandtotalen en ontbrekende velden.",
+            "description": "Monthly totals and missing fields.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1889,7 +1959,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1933,13 +2003,13 @@
     },
     "/api/v1/reports/yearly": {
       "get": {
-        "summary": "Jaarrapport voor Europe/Amsterdam (zelfde responsevorm als maandrapport)",
+        "summary": "Yearly report for Europe/Amsterdam (same response shape as the monthly report)",
         "tags": [
           "mileage"
         ],
         "responses": {
           "200": {
-            "description": "Jaartotalen.",
+            "description": "Yearly totals.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1969,7 +2039,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2014,7 +2084,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Sleutels, nieuwste eerst.",
+            "description": "Keys, newest first.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2110,7 +2180,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2260,7 +2330,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer."
+            "description": "Invalid input."
           },
           "503": {
             "description": "App Store subscriptions are not set up on the server yet.",
@@ -2316,7 +2386,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer."
+            "description": "Invalid input."
           },
           "503": {
             "description": "App Store subscriptions are not set up on the server yet.",
@@ -2372,7 +2442,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2423,7 +2493,7 @@
             }
           },
           "201": {
-            "description": "Bezoek aangemaakt.",
+            "description": "Location visit created.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2453,7 +2523,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2548,7 +2618,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2581,7 +2651,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Bezoeken in aflopende aankomsttijd.",
+            "description": "Visits in descending arrival time.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2614,7 +2684,7 @@
             }
           },
           "422": {
-            "description": "Ongeldige invoer.",
+            "description": "Invalid input.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2638,7 +2708,7 @@
               "type": "string",
               "format": "date-time"
             },
-            "description": "Aankomst op of na dit moment."
+            "description": "Arrival at or after this time."
           },
           {
             "name": "arrived_before",
@@ -2798,7 +2868,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "description": "12 hextekens; spaties en koppeltekens zijn toegestaan en worden verwijderd."
+            "description": "12 hexadecimal characters; spaces and hyphens are allowed and removed."
           },
           "device_id": {
             "type": "string",
@@ -2951,6 +3021,23 @@
           }
         }
       },
+      "DisplaySettings": {
+        "type": "object",
+        "required": [
+          "distance_unit"
+        ],
+        "properties": {
+          "distance_unit": {
+            "type": "string",
+            "enum": [
+              "km",
+              "mi"
+            ],
+            "default": "km",
+            "description": "Display unit for distances and odometer readings. Stored measurements remain kilometres."
+          }
+        }
+      },
       "VehiclePayload": {
         "type": "object",
         "required": [
@@ -2974,11 +3061,11 @@
           },
           "vehicle_type": {
             "type": "string",
-            "default": "Personenauto"
+            "default": "Car"
           },
           "fuel_type": {
             "type": "string",
-            "default": "Elektrisch"
+            "default": "Electric"
           },
           "initial_odometer": {
             "anyOf": [
@@ -3392,7 +3479,7 @@
           },
           "detection_method": {
             "type": "string",
-            "default": "Handmatig"
+            "default": "Manual"
           },
           "route_points": {
             "type": "array",

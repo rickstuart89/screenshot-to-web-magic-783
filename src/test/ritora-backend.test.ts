@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  displaySettingsSchema,
   mergeAuditEntries,
   provided,
   registerSchema,
@@ -20,9 +21,16 @@ describe('RITORA API rules', () => {
     expect(registerSchema.safeParse({ email: 'a@b.nl', full_name: 'Rick', password: 'twaalftekens!' }).success).toBe(true);
   });
 
+  it('accepts only kilometres or miles as the account display unit', () => {
+    expect(displaySettingsSchema.parse({ distance_unit: 'km' })).toEqual({ distance_unit: 'km' });
+    expect(displaySettingsSchema.parse({ distance_unit: 'mi' })).toEqual({ distance_unit: 'mi' });
+    expect(displaySettingsSchema.safeParse({ distance_unit: 'miles' }).success).toBe(false);
+  });
+
   it('a new trip is pending until the caller classifies it', () => {
     const values = tripInsertValues(tripCreateSchema.parse(base));
     expect(values['classification']).toBe('pending');
+    expect(values['detection_method']).toBe('Manual');
     expect(values['audit_entries']).toEqual([]);
     expect(tripInsertValues(tripCreateSchema.parse({ ...base, classification: 'business' }))['classification']).toBe('business');
   });
@@ -70,7 +78,7 @@ describe('integration keys', () => {
     const { integrationKeyAllows, isIntegrationKey, INTEGRATION_KEY_PATTERN } = await import('@/lib/ritora/backend/schemas');
     for (const area of ['trips', 'vehicles', 'customers', 'projects', 'reports']) expect(integrationKeyAllows('GET', area)).toBe(true);
     for (const method of ['POST', 'PUT', 'DELETE']) expect(integrationKeyAllows(method, 'trips')).toBe(false);
-    for (const area of ['auth', 'devices', 'integrations', undefined]) expect(integrationKeyAllows('GET', area)).toBe(false);
+    for (const area of ['auth', 'devices', 'integrations', 'settings', undefined]) expect(integrationKeyAllows('GET', area)).toBe(false);
     expect(isIntegrationKey('rit_' + 'a'.repeat(40))).toBe(true);
     expect(isIntegrationKey('eyJhbGciOi.payload.signature')).toBe(false);
     expect(INTEGRATION_KEY_PATTERN.test('rit_short')).toBe(false);

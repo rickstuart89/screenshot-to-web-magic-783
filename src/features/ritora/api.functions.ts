@@ -6,6 +6,7 @@ import type {
   ApiCall,
   Connection,
   Customer,
+  DisplaySettings,
   JsonValue,
   LocationStay,
   LocationStayMonth,
@@ -21,6 +22,16 @@ import { contractGuide } from '@/lib/ritora/openapi.server';
 import type { ApiGuide } from '@/lib/ritora/openapi';
 import type { IntegrationKey, NewIntegrationKey } from '@/lib/ritora/integrations';
 import type { Subscription } from '@/lib/ritora/subscription';
+
+export const displaySettingsFn = createServerFn({ method: 'GET' }).handler(async (): Promise<DisplaySettings> => {
+  const result = await apiCall<DisplaySettings>('/settings');
+  if (!result.ok) throw new Error(result.message);
+  return result.data;
+});
+
+export const saveDisplaySettingsFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ distance_unit: z.enum(['km', 'mi']) }))
+  .handler(async ({ data }) => apiCall<DisplaySettings>('/settings', { method: 'PUT', body: data }));
 
 export const subscriptionFn = createServerFn({ method: 'GET' }).handler(async (): Promise<Subscription> => {
   const result = await apiCall<Subscription>('/subscription');

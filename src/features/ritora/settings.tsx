@@ -8,6 +8,7 @@ import { PageHeading } from './shell';
 import { IphoneSettings } from './iphone-settings';
 import { IntegrationsSettings } from './integrations-settings';
 import { SubscriptionSettings } from './subscription-settings';
+import { DistanceSettings } from './distance-settings';
 
 export function SettingsPage({ email }: { email: string }) {
   const navigate = useNavigate();
@@ -71,6 +72,8 @@ export function SettingsPage({ email }: { email: string }) {
           {notice}
         </div>
       )}
+
+      <DistanceSettings />
 
       <SubscriptionSettings />
 

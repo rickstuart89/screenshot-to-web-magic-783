@@ -26,6 +26,7 @@ export const refreshSchema = z.object({ refresh_token: z.string().min(1).max(400
 export const passwordResetRequestSchema = z.object({ email: z.string().trim().email().max(320) });
 export const passwordResetConfirmSchema = z.object({ token: z.string().min(1).max(4000), new_password: z.string().min(12).max(256) });
 export const deleteAccountSchema = z.object({ password: z.string().min(1).max(256) });
+export const displaySettingsSchema = z.object({ distance_unit: z.enum(['km', 'mi']) });
 
 export const integrationKeySchema = z.object({ name: z.string().trim().min(1).max(100) });
 
@@ -299,7 +300,7 @@ export function provided(input: Row, skip: readonly string[] = []): Row {
 
 /** A new trip starts unclassified: it only becomes business when the caller says so. */
 export function tripInsertValues(input: TripCreateInput): Row {
-  return { classification: 'pending', ...provided(input, ['audit_entries']), audit_entries: input.audit_entries ?? [] };
+  return { classification: 'pending', detection_method: 'Manual', ...provided(input, ['audit_entries']), audit_entries: input.audit_entries ?? [] };
 }
 
 /**

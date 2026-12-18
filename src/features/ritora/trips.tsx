@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, Plus, Route as RouteIcon, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatKm, tripDistance, vehicleLabel } from '@/lib/ritora/contract';
+import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatDistance, vehicleLabel } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
+import { useDistanceUnit } from './distance-unit';
 import { TripForm } from './trip-form';
 import type { TripList, Vehicle } from '@/lib/ritora/types';
 
@@ -18,6 +19,7 @@ export interface TripFilterState {
 export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicles: Vehicle[]; filters: TripFilterState }) {
   const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
+  const unit = useDistanceUnit();
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -141,8 +143,8 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
                       <small>{trip.origin_address || 'No starting point'}</small>
                     </td>
                     <td>{trip.destination_address || '—'}</td>
-                    <td>{trip.gps_distance_kilometers === null ? '—' : `${formatKm(trip.gps_distance_kilometers)} km`}</td>
-                    <td>{trip.corrected_distance_kilometers === null ? '—' : `${formatKm(trip.corrected_distance_kilometers)} km`}</td>
+                    <td>{trip.gps_distance_kilometers === null ? '—' : `${formatDistance(trip.gps_distance_kilometers, unit)} ${unit}`}</td>
+                    <td>{trip.corrected_distance_kilometers === null ? '—' : `${formatDistance(trip.corrected_distance_kilometers, unit)} ${unit}`}</td>
                     <td>
                       <span
                         className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'pending' ? 'tag-peach' : 'tag-sky'}`}

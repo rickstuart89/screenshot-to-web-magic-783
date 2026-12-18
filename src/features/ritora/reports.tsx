@@ -2,8 +2,9 @@ import type { FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { CalendarRange, ChartNoAxesColumn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatKm, monthLabel } from '@/lib/ritora/contract';
+import { formatDistance, monthLabel } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
+import { useDistanceUnit } from './distance-unit';
 import type { MileageReport } from '@/lib/ritora/types';
 
 export interface ReportState {
@@ -23,6 +24,7 @@ export function ReportsPage({
   state: ReportState;
 }) {
   const navigate = useNavigate();
+  const unit = useDistanceUnit();
 
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,7 +66,7 @@ export function ReportsPage({
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.total_kilometers)} <small>km</small>
+            {formatDistance(monthly?.total_kilometers, unit)} <small>{unit}</small>
           </div>
           <div className="metric-foot">{monthly ? `${monthly.trip_count} trips` : 'no data from the API'}</div>
         </div>
@@ -74,7 +76,7 @@ export function ReportsPage({
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.business_kilometers)} <small>km</small>
+            {formatDistance(monthly?.business_kilometers, unit)} <small>{unit}</small>
           </div>
           <div className="metric-foot">this month</div>
         </div>
@@ -84,7 +86,7 @@ export function ReportsPage({
             <ChartNoAxesColumn />
           </div>
           <div className="metric-value">
-            {formatKm(monthly?.private_kilometers)} <small>km</small>
+            {formatDistance(monthly?.private_kilometers, unit)} <small>{unit}</small>
           </div>
           <div className="metric-foot">this month</div>
         </div>
@@ -117,7 +119,7 @@ export function ReportsPage({
             Year overview {yearly?.period ?? state.year}
           </div>
           <span className="tag">
-            {yearly ? `${formatKm(yearly.total_kilometers)} km · ${yearly.trip_count} trips` : 'no data from the API'}
+            {yearly ? `${formatDistance(yearly.total_kilometers, unit)} ${unit} · ${yearly.trip_count} trips` : 'no data from the API'}
           </span>
         </div>
         {months.length === 0 ? (
@@ -145,9 +147,9 @@ export function ReportsPage({
                   <tr key={month.period}>
                     <td>{month.period}</td>
                     <td>{month.trip_count}</td>
-                    <td>{formatKm(month.total_kilometers)} km</td>
-                    <td>{formatKm(month.business_kilometers)} km</td>
-                    <td>{formatKm(month.private_kilometers)} km</td>
+                    <td>{formatDistance(month.total_kilometers, unit)} {unit}</td>
+                    <td>{formatDistance(month.business_kilometers, unit)} {unit}</td>
+                    <td>{formatDistance(month.private_kilometers, unit)} {unit}</td>
                     <td>{month.pending_count}</td>
                     <td>{month.missing_data_count}</td>
                   </tr>

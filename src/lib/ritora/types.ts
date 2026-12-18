@@ -150,3 +150,10 @@ export interface Session {
   signedIn: boolean;
   email: string;
 }
+
+export type DistanceUnit = 'km' | 'mi';
+
+/** Display preference only; API measurements and stored records always remain kilometres. */
+export interface DisplaySettings {
+  distance_unit: DistanceUnit;
+}

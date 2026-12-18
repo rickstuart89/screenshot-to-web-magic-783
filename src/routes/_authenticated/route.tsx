@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
-import { sessionQuery } from '@/features/ritora/queries';
+import { displaySettingsQuery, sessionQuery } from '@/features/ritora/queries';
+import { DistanceUnitProvider } from '@/features/ritora/distance-unit';
 
 /**
  * Every private page sits behind this guard.
@@ -11,6 +12,11 @@ export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async ({ context }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery);
     if (!session.signedIn) throw redirect({ to: '/auth' });
+    await context.queryClient.ensureQueryData(displaySettingsQuery);
   },
-  component: () => <Outlet />,
+  component: () => (
+    <DistanceUnitProvider>
+      <Outlet />
+    </DistanceUnitProvider>
+  ),
 });

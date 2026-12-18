@@ -14,12 +14,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { auditSummary, classificationLabel, defaultTripSearch, formatDate, formatDateTime, formatKm, formatTime, formatWholeKm, tripDistance, tripSplit } from '@/lib/ritora/contract';
+import { auditSummary, classificationLabel, defaultTripSearch, detectionMethodLabel, formatDate, formatDateTime, formatDistance, formatTime, formatWholeDistance, tripDistance, tripSplit } from '@/lib/ritora/contract';
 import { classifyTripFn, deleteTripFn } from './api.functions';
+import { useDistanceUnit } from './distance-unit';
 import { PageHeading } from './shell';
 import { TripForm } from './trip-form';
 import { StayList, StaySummary } from './location-stays';
-import type { LocationStay, Trip } from '@/lib/ritora/types';
+import type { DistanceUnit, LocationStay, Trip } from '@/lib/ritora/types';
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -30,13 +31,13 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function show(value: number | null): string {
-  return value === null ? '—' : `${formatKm(value)} km`;
+function show(value: number | null, unit: DistanceUnit): string {
+  return value === null ? '—' : `${formatDistance(value, unit)} ${unit}`;
 }
 
-/** An odometer is read in whole kilometres, so it never shows "310,000.0". */
-function showOdometer(value: number | null): string {
-  return value === null ? '—' : `${formatWholeKm(value)} km`;
+/** Odometer readings stay whole in either display unit. */
+function showOdometer(value: number | null, unit: DistanceUnit): string {
+  return value === null ? '—' : `${formatWholeDistance(value, unit)} ${unit}`;
 }
 
 export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationStay[] }) {
@@ -45,6 +46,7 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const split = tripSplit(trip);
+  const unit = useDistanceUnit();
 
   async function classify(value: 'business' | 'private') {
     setBusy(true);
@@ -113,16 +115,16 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
               <Row label="Arrival" value={formatDateTime(trip.ended_at)} />
               <Row label="Starting point" value={trip.origin_address || '—'} />
               <Row label="Destination" value={trip.destination_address || '—'} />
-              <Row label="GPS distance" value={show(trip.gps_distance_kilometers)} />
-              <Row label="Corrected distance" value={show(trip.corrected_distance_kilometers)} />
-              <Row label="Opening odometer" value={showOdometer(trip.odometer_start)} />
-              <Row label="Closing odometer" value={showOdometer(trip.odometer_end)} />
-              <Row label="Counts for the administration" value={`${formatKm(tripDistance(trip))} km`} />
+              <Row label="GPS distance" value={show(trip.gps_distance_kilometers, unit)} />
+              <Row label="Corrected distance" value={show(trip.corrected_distance_kilometers, unit)} />
+              <Row label="Opening odometer" value={showOdometer(trip.odometer_start, unit)} />
+              <Row label="Closing odometer" value={showOdometer(trip.odometer_end, unit)} />
+              <Row label="Counts for the administration" value={`${formatDistance(tripDistance(trip), unit)} ${unit}`} />
               <Row label="Business purpose" value={trip.business_purpose || '—'} />
-              <Row label="Business kilometres" value={show(split.business)} />
-              <Row label="Private kilometres" value={show(split.private)} />
+              <Row label="Business distance" value={show(split.business, unit)} />
+              <Row label="Private distance" value={show(split.private, unit)} />
               <Row label="Detour reason" value={trip.detour_reason || '—'} />
-              <Row label="How it was recorded" value={trip.detection_method || '—'} />
+              <Row label="How it was recorded" value={trip.detection_method ? detectionMethodLabel(trip.detection_method) : '—'} />
               <Row label="Version" value={String(trip.version)} />
             </div>
 
@@ -135,7 +137,7 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
                   Private
                 </Button>
                 <span className="text-xs text-muted-foreground self-center">
-                  For a mixed trip you enter the business and private kilometres under &ldquo;Edit trip&rdquo; below.
+                  For a mixed trip you enter the business and private distances under &ldquo;Edit trip&rdquo; below.
                 </span>
               </div>
             )}
@@ -227,7 +229,7 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete this trip for good?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    The trip of {formatDateTime(trip.started_at)} ({formatKm(tripDistance(trip))} km) will be deleted, including its route and time on location. You cannot
+                    The trip of {formatDateTime(trip.started_at)} ({formatDistance(tripDistance(trip), unit)} {unit}) will be deleted, including its route and time on location. You cannot
                     undo this, and the trip cannot be stored again afterwards.
                   </AlertDialogDescription>
                 </AlertDialogHeader>

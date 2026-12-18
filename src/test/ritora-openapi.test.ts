@@ -7,7 +7,7 @@ const find = (method: string, path: string) => guide.routes.find((route) => rout
 
 describe('API guide for integrations', () => {
   it('lists every route of the contract below the API base address', () => {
-    expect(guide.routes).toHaveLength(41);
+    expect(guide.routes).toHaveLength(43);
     expect(guide.routes.every((route) => route.path.startsWith('/') && !route.path.startsWith('/api'))).toBe(true);
   });
   it('marks a route as open only when the contract says no token is needed', () => {
@@ -16,6 +16,10 @@ describe('API guide for integrations', () => {
     expect(find('GET', '/reports/monthly')?.requiresSignIn).toBe(true);
     expect(find('POST', '/devices/iphone/confirm')?.requiresSignIn).toBe(true);
     expect(find('GET', '/subscription')?.requiresSignIn).toBe(true);
+    expect(find('GET', '/settings')?.requiresSignIn).toBe(true);
+    expect(find('PUT', '/settings')?.requiresSignIn).toBe(true);
+    expect(find('GET', '/settings')?.acceptsKey).toBe(false);
+    expect(find('PUT', '/settings')?.acceptsKey).toBe(false);
     expect(find('POST', '/subscription/app-store')?.requiresSignIn).toBe(true);
     expect(find('POST', '/app-store/notifications')?.requiresSignIn).toBe(false);
     expect(find('PUT', '/trips/{trip_id}/location-stays/{stay_id}')?.requiresSignIn).toBe(true);

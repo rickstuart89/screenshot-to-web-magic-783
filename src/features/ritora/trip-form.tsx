@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { CLASSIFICATIONS, classificationLabel, vehicleLabel } from '@/lib/ritora/contract';
+import { CLASSIFICATIONS, classificationLabel, distanceInputValue, distanceToKilometres, vehicleLabel } from '@/lib/ritora/contract';
 import { saveTripFn } from './api.functions';
+import { useDistanceUnit } from './distance-unit';
 import { customersQuery, projectsQuery, vehiclesQuery } from './queries';
 import type { Classification, Trip } from '@/lib/ritora/types';
 
@@ -27,6 +28,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
   const { data: vehicles = [] } = useQuery(vehiclesQuery);
   const { data: customers = [] } = useQuery(customersQuery);
   const { data: projects = [] } = useQuery(projectsQuery);
+  const unit = useDistanceUnit();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,12 +49,13 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
     const projectId = textValue(fields, 'project_id');
     const purpose = textValue(fields, 'business_purpose');
     const detour = textValue(fields, 'detour_reason');
-    const gps = numberValue(fields, 'gps_distance_kilometers');
-    const corrected = numberValue(fields, 'corrected_distance_kilometers');
-    const odometerStart = numberValue(fields, 'odometer_start');
-    const odometerEnd = numberValue(fields, 'odometer_end');
-    const businessKm = numberValue(fields, 'business_distance_kilometers');
-    const privateKm = numberValue(fields, 'private_distance_kilometers');
+    const toKilometres = (value: number | null) => (value === null ? null : distanceToKilometres(value, unit));
+    const gps = toKilometres(numberValue(fields, 'gps_distance_kilometers'));
+    const corrected = toKilometres(numberValue(fields, 'corrected_distance_kilometers'));
+    const odometerStart = toKilometres(numberValue(fields, 'odometer_start'));
+    const odometerEnd = toKilometres(numberValue(fields, 'odometer_end'));
+    const businessKm = toKilometres(numberValue(fields, 'business_distance_kilometers'));
+    const privateKm = toKilometres(numberValue(fields, 'private_distance_kilometers'));
 
     const payload = {
       ...(trip ? { id: trip.id, expected_version: trip.version } : {}),
@@ -91,7 +94,7 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
       <div className="form-grid">
         <label className="form-field">
           Vehicle
-          <select name="vehicle_id" defaultValue={trip?.vehicle_id ?? ''} required>
+          <select name="vehicle_id" data-testid="trip-vehicle-select" defaultValue={trip?.vehicle_id ?? ''} required>
             <option value="" disabled>
               Choose a vehicle
             </option>
@@ -129,20 +132,20 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
           <input name="destination_address" defaultValue={trip?.destination_address ?? ''} placeholder="Address or place" />
         </label>
         <label className="form-field">
-          GPS distance (km)
-          <input name="gps_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.gps_distance_kilometers ?? ''} placeholder="empty = unknown" />
+          GPS distance ({unit})
+          <input name="gps_distance_kilometers" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.gps_distance_kilometers, unit)} placeholder="empty = unknown" />
         </label>
         <label className="form-field">
-          Corrected distance (km)
-          <input name="corrected_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.corrected_distance_kilometers ?? ''} placeholder="empty = GPS" />
+          Corrected distance ({unit})
+          <input name="corrected_distance_kilometers" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.corrected_distance_kilometers, unit)} placeholder="empty = GPS" />
         </label>
         <label className="form-field">
-          Opening odometer
-          <input name="odometer_start" type="number" min="0" step="0.1" defaultValue={trip?.odometer_start ?? ''} />
+          Opening odometer ({unit})
+          <input name="odometer_start" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.odometer_start, unit)} />
         </label>
         <label className="form-field">
-          Closing odometer
-          <input name="odometer_end" type="number" min="0" step="0.1" defaultValue={trip?.odometer_end ?? ''} />
+          Closing odometer ({unit})
+          <input name="odometer_end" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.odometer_end, unit)} />
         </label>
         <label className="form-field">
           Customer
@@ -173,12 +176,12 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
         {classification === 'mixed' && (
           <>
             <label className="form-field">
-              Business kilometres
-              <input name="business_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.business_distance_kilometers ?? ''} />
+              Business distance ({unit})
+              <input name="business_distance_kilometers" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.business_distance_kilometers, unit)} />
             </label>
             <label className="form-field">
-              Private kilometres
-              <input name="private_distance_kilometers" type="number" min="0" step="0.1" defaultValue={trip?.private_distance_kilometers ?? ''} />
+              Private distance ({unit})
+              <input name="private_distance_kilometers" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.private_distance_kilometers, unit)} />
             </label>
             <label className="form-field full">
               Detour reason

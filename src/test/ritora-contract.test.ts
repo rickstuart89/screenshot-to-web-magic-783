@@ -6,7 +6,13 @@ import {
   asTripList,
   auditSummary,
   classificationLabel,
+  detectionMethodLabel,
+  distanceFromKilometres,
+  distanceInputValue,
+  distanceToKilometres,
   exclusiveUpperBound,
+  formatDistance,
+  formatWholeDistance,
   formatWholeKm,
   isVersionConflict,
   tripDistance,
@@ -14,6 +20,7 @@ import {
   tripQuery,
   tripSplit,
   vehicleLabel,
+  vehicleMetadataLabel,
   vehicleOdometer,
 } from '@/lib/ritora/contract';
 import type { Trip, Vehicle } from '@/lib/ritora/types';
@@ -151,6 +158,12 @@ describe('classification and distance', () => {
     expect(classificationLabel('pending')).toBe('Unclassified');
   });
 
+  it('shows older Dutch detection methods in English without changing the stored value', () => {
+    expect(detectionMethodLabel('Handmatig')).toBe('Manual');
+    expect(detectionMethodLabel('Automatisch')).toBe('Automatic');
+    expect(detectionMethodLabel('GPS')).toBe('GPS');
+  });
+
   it('lets a manual correction win over the GPS measurement', () => {
     expect(tripDistance(trip({ gps_distance_kilometers: 12.4, corrected_distance_kilometers: 11 }))).toBe(11);
     expect(tripDistance(trip({ gps_distance_kilometers: 12.4, corrected_distance_kilometers: null }))).toBe(12.4);
@@ -170,6 +183,13 @@ describe('vehicles and audit entries', () => {
   it('prefers the latest odometer reading and falls back to the opening one', () => {
     expect(vehicleOdometer(vehicle({ initial_odometer: 10, current_odometer: 250 }))).toBe(250);
     expect(vehicleOdometer(vehicle({ initial_odometer: 10, current_odometer: null }))).toBe(10);
+  });
+
+  it('shows legacy Dutch vehicle defaults in English', () => {
+    expect(vehicleMetadataLabel('Personenauto')).toBe('Car');
+    expect(vehicleMetadataLabel('Elektrisch')).toBe('Electric');
+    expect(vehicleMetadataLabel('Benzine')).toBe('Petrol');
+    expect(vehicleMetadataLabel('Custom vehicle')).toBe('Custom vehicle');
   });
 
   it('summarises a free-form audit entry without guessing its keys', () => {
@@ -207,6 +227,27 @@ describe('business and private per trip', () => {
 
   it('counts an unclassified trip nowhere', () => {
     expect(tripSplit(trip({ classification: 'pending', gps_distance_kilometers: 3 }))).toEqual({ business: null, private: null });
+  });
+});
+
+describe('distance display units', () => {
+  it('uses the exact international mile conversion without changing stored kilometres', () => {
+    expect(distanceFromKilometres(1.609344, 'mi')).toBe(1);
+    expect(distanceToKilometres(1, 'mi')).toBe(1.609344);
+    expect(distanceFromKilometres(12.4, 'km')).toBe(12.4);
+  });
+
+  it('formats distances and odometer readings in the selected unit', () => {
+    expect(formatDistance(1.609344, 'mi')).toBe('1.0');
+    expect(formatDistance(12.34, 'km')).toBe('12.3');
+    expect(formatWholeDistance(160934.4, 'mi')).toBe('100,000');
+    expect(formatWholeDistance(310000, 'km')).toBe('310,000');
+  });
+
+  it('turns an existing kilometre value into an editable mile value', () => {
+    expect(distanceInputValue(1.609344, 'mi')).toBe('1');
+    expect(distanceInputValue(12.34, 'km')).toBe('12.3');
+    expect(distanceInputValue(null, 'mi')).toBe('');
   });
 });
 

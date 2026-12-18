@@ -3,12 +3,12 @@
 The RITORA REST API runs in this project itself (decision 2026-12-16). The website and the iPhone app use the same API and the same accounts.
 
 ## Leading contract
-`docs/ritora-openapi.json` is the shared contract (OpenAPI 3.1.0, contract version 1.3.0). On 2026-12-17 four iPhone actions were added at the user's request. Field names, classifications and error shapes follow it; the website translates those into the words on screen.
+`docs/ritora-openapi.json` is the shared contract (OpenAPI 3.1.0, contract version 1.6.0). On 2026-12-17 four iPhone actions were added at the user's request. Field names, classifications and error shapes follow it; the website translates those into the words on screen.
 
 ## Parts
 - API: `src/lib/ritora/backend/` — `router.server.ts` (addresses), `auth.server.ts` (accounts), `records.server.ts` (vehicles, customers, projects, trips, reports), `schemas.ts` (input rules, tested).
 - Addresses: `/api/public/v1/...` (for the iPhone app and other outsiders) and the same under `/api/v1/...`.
-- Storage: tables `ritora_vehicles`, `ritora_customers`, `ritora_projects`, `ritora_trips` in Lovable Cloud; every user sees only their own rows.
+- Storage: tables `ritora_vehicles`, `ritora_customers`, `ritora_projects`, `ritora_trips` and `ritora_user_preferences` in Lovable Cloud; every user sees only their own rows.
 - Website: `src/lib/ritora/api.server.ts` calls the same API handler from the server and keeps tokens in httpOnly cookies. With `VITE_RITORA_API_BASE_URL` the website can point at an external server with the same contract.
 - Server functions: `src/features/ritora/api.functions.ts`.
 - Contract helpers and formatting: `src/lib/ritora/contract.ts`; types in `src/lib/ritora/types.ts`.
@@ -32,6 +32,12 @@ The RITORA REST API runs in this project itself (decision 2026-12-16). The websi
 - Filters on `GET /trips`: `vehicle_id`, `classification`, `started_after`, `started_before` (exclusive), `limit`, `offset`. The website sends the chosen last day as the day after it, otherwise that day itself drops out.
 - Pagination: the API gives a bare list without a total. The website asks for one trip extra; if that comes back, there is a next page.
 - Reports: `period`, `trip_count`, `total_kilometers`, `business_kilometers`, `private_kilometers`, `pending_count`, `missing_data_count`. `/reports/yearly` gives only the yearly totals, so the website builds the month table from twelve monthly reports.
+
+## Distance display units (2026-12-18, contract 1.6.0)
+- `GET /settings` returns `distance_unit: "km" | "mi"`; accounts without a saved preference get `km`. `PUT /settings` saves the choice. Both routes require a signed-in session and refuse integration keys.
+- The preference belongs to the account and survives signing out and signing in again. It is included as `preferences` in the account export and removed with the account.
+- Stored trips, odometer readings and report responses remain kilometres. The website converts only what it displays and what the user enters, using the exact factor 1 mile = 1.609344 kilometres.
+- The choice applies to the dashboard, trip lists and details, trip and vehicle forms, vehicles and reports. Storage is `ritora_user_preferences`, with owner-only read, insert and update policies.
 
 ## Conflicts
 - A write attempt carries `expected_version`. If the API answers 409, the user sees that the trip was changed elsewhere and nothing is overwritten.

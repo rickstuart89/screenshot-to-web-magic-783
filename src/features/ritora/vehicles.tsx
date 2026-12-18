@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CarFront, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatWholeKm, odometerRunsBackwards, vehicleLabel } from '@/lib/ritora/contract';
+import { distanceInputValue, distanceToKilometres, formatWholeDistance, odometerRunsBackwards, vehicleLabel, vehicleMetadataLabel } from '@/lib/ritora/contract';
 import { deleteVehicleFn, saveVehicleFn } from './api.functions';
+import { useDistanceUnit } from './distance-unit';
 import { PageHeading } from './shell';
 import type { Vehicle } from '@/lib/ritora/types';
 
@@ -25,6 +26,7 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
   const [editing, setEditing] = useState<Vehicle | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const unit = useDistanceUnit();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +34,8 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
     setError('');
     const fields = new FormData(event.currentTarget);
 
+    const initialOdometer = numberOrNull(fields, 'initial_odometer');
+    const currentOdometer = numberOrNull(fields, 'current_odometer');
     const payload = {
       ...(editing ? { id: editing.id } : {}),
       manufacturer: text(fields, 'manufacturer'),
@@ -39,8 +43,8 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
       registration_number: text(fields, 'registration_number'),
       vehicle_type: text(fields, 'vehicle_type') || 'Car',
       fuel_type: text(fields, 'fuel_type') || 'Electric',
-      initial_odometer: numberOrNull(fields, 'initial_odometer'),
-      current_odometer: numberOrNull(fields, 'current_odometer'),
+      initial_odometer: initialOdometer === null ? null : distanceToKilometres(initialOdometer, unit),
+      current_odometer: currentOdometer === null ? null : distanceToKilometres(currentOdometer, unit),
       is_default: fields.get('is_default') !== null,
     };
 
@@ -119,19 +123,19 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
               </label>
               <label className="form-field">
                 Vehicle type
-                <input name="vehicle_type" defaultValue={editing?.vehicle_type ?? 'Car'} />
+                <input name="vehicle_type" defaultValue={vehicleMetadataLabel(editing?.vehicle_type ?? 'Car')} />
               </label>
               <label className="form-field">
                 Fuel
-                <input name="fuel_type" defaultValue={editing?.fuel_type ?? 'Electric'} />
+                <input name="fuel_type" defaultValue={vehicleMetadataLabel(editing?.fuel_type ?? 'Electric')} />
               </label>
               <label className="form-field">
-                Opening reading (km)
-                <input name="initial_odometer" type="number" min="0" step="0.1" defaultValue={editing?.initial_odometer ?? ''} />
+                Opening reading ({unit})
+                <input name="initial_odometer" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(editing?.initial_odometer, unit)} />
               </label>
               <label className="form-field">
-                Current reading (km)
-                <input name="current_odometer" type="number" min="0" step="0.1" defaultValue={editing?.current_odometer ?? ''} />
+                Current reading ({unit})
+                <input name="current_odometer" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(editing?.current_odometer, unit)} />
               </label>
               <label className="form-field">
                 <span className="flex items-center gap-2">
@@ -182,11 +186,11 @@ export function VehiclesPage({ vehicles }: { vehicles: Vehicle[] }) {
                       {vehicleLabel(vehicle)}
                       {vehicle.is_default ? <small>default</small> : null}
                     </td>
-                    <td>{vehicle.vehicle_type || '—'}</td>
-                    <td>{vehicle.fuel_type || '—'}</td>
-                    <td>{vehicle.initial_odometer === null ? '—' : `${formatWholeKm(vehicle.initial_odometer)} km`}</td>
+                    <td>{vehicle.vehicle_type ? vehicleMetadataLabel(vehicle.vehicle_type) : '—'}</td>
+                    <td>{vehicle.fuel_type ? vehicleMetadataLabel(vehicle.fuel_type) : '—'}</td>
+                    <td>{vehicle.initial_odometer === null ? '—' : `${formatWholeDistance(vehicle.initial_odometer, unit)} ${unit}`}</td>
                     <td>
-                      {vehicle.current_odometer === null ? '—' : `${formatWholeKm(vehicle.current_odometer)} km`}
+                      {vehicle.current_odometer === null ? '—' : `${formatWholeDistance(vehicle.current_odometer, unit)} ${unit}`}
                       {odometerRunsBackwards(vehicle) ? <small role="alert">Lower than the opening reading. Check both readings.</small> : null}
                     </td>
                     <td>

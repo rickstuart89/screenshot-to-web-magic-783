@@ -8,6 +8,7 @@ import { apiGuideQuery, connectionQuery } from './queries';
 
 const GROUPS: { tag: string; title: string }[] = [
   { tag: 'authentication', title: 'Account and signing in' },
+  { tag: 'settings', title: 'Display preferences' },
   { tag: 'mileage', title: 'Trips, vehicles, customers, projects and reports' },
   { tag: 'location-stays', title: 'Time on location' },
   { tag: 'devices', title: 'iPhone pairing' },

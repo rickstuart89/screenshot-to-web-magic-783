@@ -5,7 +5,8 @@ import * as iphone from './iphone.server';
 import * as keys from './keys.server';
 import * as subscription from './subscription.server';
 import * as stays from './stays.server';
-import { appStoreNotificationSchema, appStoreSubmitSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
+import * as preferences from './preferences.server';
+import { appStoreNotificationSchema, appStoreSubmitSchema, displaySettingsSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
@@ -98,6 +99,13 @@ async function route(request: Request, method: string, parts: string[], url: URL
     if (at('devices', 'iphone', 'pairing') && method === 'POST') return json(await iphone.createIphoneCode(caller), 201);
     if (at('devices', 'iphone', 'confirm') && method === 'POST') return json(await iphone.confirmIphone(caller, await body(request, iphoneConfirmSchema)));
     throw fail(404, 'Not Found');
+  }
+
+  if (area === 'settings') {
+    const caller = await requireCaller(request);
+    if (at('settings') && method === 'GET') return json(await preferences.getDisplaySettings(caller));
+    if (at('settings') && method === 'PUT') return json(await preferences.saveDisplaySettings(caller, await body(request, displaySettingsSchema)));
+    throw fail(parts.length === 1 ? 405 : 404, parts.length === 1 ? 'Method Not Allowed' : 'Not Found');
   }
 
   if (area === 'auth') {
@@ -219,6 +227,6 @@ export async function handleRitoraApi(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof ApiError) return json(error.body, error.status);
     console.error('[ritora] api error', error);
-    return json({ detail: 'Interne serverfout.' }, 500);
+    return json({ detail: 'Internal server error.' }, 500);
   }
 }

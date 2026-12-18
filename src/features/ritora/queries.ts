@@ -5,6 +5,7 @@ import {
   connectionFn,
   iphoneFn,
   customersFn,
+  displaySettingsFn,
   monthlyFn,
   monthStaysFn,
   overviewFn,
@@ -20,6 +21,12 @@ import {
 import type { MileageReport, TripFilters } from '@/lib/ritora/types';
 
 export const sessionQuery = queryOptions({ queryKey: ['ritora', 'session'], queryFn: () => sessionFn(), staleTime: 30_000 });
+
+export const displaySettingsQuery = queryOptions({
+  queryKey: ['ritora', 'display-settings'],
+  queryFn: () => displaySettingsFn(),
+  staleTime: 30_000,
+});
 
 export const iphoneQuery = queryOptions({ queryKey: ['ritora', 'iphone'], queryFn: () => iphoneFn(), staleTime: 0, retry: false });
 

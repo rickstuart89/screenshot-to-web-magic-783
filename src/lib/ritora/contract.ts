@@ -1,4 +1,4 @@
-import type { LocationStay, Trip, TripFilters, TripList, Vehicle } from './types';
+import type { DistanceUnit, LocationStay, Trip, TripFilters, TripList, Vehicle } from './types';
 
 /** The four classifications the API accepts. `pending` is the starting state. */
 export const CLASSIFICATIONS = ['pending', 'business', 'private', 'mixed'] as const;
@@ -8,6 +8,24 @@ export function classificationLabel(value: string): string {
   if (value === 'private') return 'Private';
   if (value === 'mixed') return 'Mixed';
   return 'Unclassified';
+}
+
+/** Older API rows used Dutch detection labels; keep the stored value but show English. */
+export function detectionMethodLabel(value: string): string {
+  if (value === 'Handmatig') return 'Manual';
+  if (value === 'Automatisch') return 'Automatic';
+  return value;
+}
+
+/** Translate legacy vehicle defaults while leaving user-entered values untouched. */
+export function vehicleMetadataLabel(value: string): string {
+  if (value === 'Personenauto') return 'Car';
+  if (value === 'Bestelwagen') return 'Van';
+  if (value === 'Motorfiets') return 'Motorcycle';
+  if (value === 'Elektrisch') return 'Electric';
+  if (value === 'Benzine') return 'Petrol';
+  if (value === 'Hybride') return 'Hybrid';
+  return value;
 }
 
 /** Starting point for the trips filter state, used by links that jump to the list. */
@@ -127,6 +145,29 @@ export function formatKm(value: number | null | undefined): string {
 /** An odometer is read in whole kilometres, so it never shows decimals like "310,000.0". */
 export function formatWholeKm(value: number | null | undefined): string {
   return new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 }).format(value ?? 0);
+}
+
+/** The international mile conversion is exact; only the presentation is rounded. */
+export function distanceFromKilometres(value: number, unit: DistanceUnit): number {
+  return unit === 'mi' ? value / 1.609344 : value;
+}
+
+export function distanceToKilometres(value: number, unit: DistanceUnit): number {
+  return unit === 'mi' ? value * 1.609344 : value;
+}
+
+export function formatDistance(value: number | null | undefined, unit: DistanceUnit): string {
+  return formatKm(distanceFromKilometres(value ?? 0, unit));
+}
+
+export function formatWholeDistance(value: number | null | undefined, unit: DistanceUnit): string {
+  return formatWholeKm(distanceFromKilometres(value ?? 0, unit));
+}
+
+/** Existing kilometre values become editable values in the selected unit. */
+export function distanceInputValue(value: number | null | undefined, unit: DistanceUnit): string {
+  if (value === null || value === undefined) return '';
+  return String(Number(distanceFromKilometres(value, unit).toFixed(unit === 'mi' ? 3 : 1)));
 }
 
 export function formatDate(value: string | null): string {

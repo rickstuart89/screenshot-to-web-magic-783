@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { CarFront, Gauge, Route as RouteIcon, ShieldAlert, Users } from 'lucide-react';
-import { classificationLabel, defaultTripSearch, formatDateTime, formatKm, formatWholeKm, tripDistance, tripSplit, vehicleLabel, vehicleOdometer } from '@/lib/ritora/contract';
+import { classificationLabel, defaultTripSearch, formatDateTime, formatDistance, formatWholeDistance, tripDistance, tripSplit, vehicleLabel, vehicleMetadataLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
+import { useDistanceUnit } from './distance-unit';
 import type { Customer, Project, Trip, TripList, Vehicle } from '@/lib/ritora/types';
 
 export interface Overview {
@@ -22,19 +23,20 @@ export function Dashboard({ data }: { data: Overview }) {
   const privateKm = trips.reduce((sum, trip) => sum + (tripSplit(trip).private ?? 0), 0);
   const unclassified = trips.filter((trip) => trip.classification === 'pending').length;
   const loaded = trips.length;
+  const unit = useDistanceUnit();
 
   return (
     <>
-      <PageHeading title="Good morning" subtitle="An overview of your trips, kilometres and what still needs a classification." />
+      <PageHeading title="Good morning" subtitle="An overview of your trips, distance and what still needs a classification." />
 
       <div className="metrics">
         <div className="metric">
           <div className="metric-top">
-            <span>Total kilometres</span>
+            <span>Total distance</span>
             <Gauge />
           </div>
           <div className="metric-value">
-            {formatKm(totalKm)} <small>km</small>
+            {formatDistance(totalKm, unit)} <small>{unit}</small>
           </div>
           <div className="metric-foot">across the {loaded} most recent trips</div>
         </div>
@@ -44,7 +46,7 @@ export function Dashboard({ data }: { data: Overview }) {
             <RouteIcon />
           </div>
           <div className="metric-value">
-            {formatKm(businessKm)} <small>km</small>
+            {formatDistance(businessKm, unit)} <small>{unit}</small>
           </div>
           <div className="metric-foot">business trips and the business part of mixed trips</div>
         </div>
@@ -54,7 +56,7 @@ export function Dashboard({ data }: { data: Overview }) {
             <CarFront />
           </div>
           <div className="metric-value">
-            {formatKm(privateKm)} <small>km</small>
+            {formatDistance(privateKm, unit)} <small>{unit}</small>
           </div>
           <div className="metric-foot">private trips and the private part of mixed trips</div>
         </div>
@@ -108,7 +110,7 @@ export function Dashboard({ data }: { data: Overview }) {
                         <small>{trip.origin_address || 'No starting point'}</small>
                       </td>
                       <td>{trip.destination_address || '—'}</td>
-                      <td>{formatKm(tripDistance(trip))} km</td>
+                      <td>{formatDistance(tripDistance(trip), unit)} {unit}</td>
                       <td>
                         <span
                           className={`tag ${trip.classification === 'business' ? 'tag-green' : trip.classification === 'pending' ? 'tag-peach' : 'tag-sky'}`}
@@ -147,10 +149,10 @@ export function Dashboard({ data }: { data: Overview }) {
                   <span>
                     {vehicleLabel(vehicle)}
                     <small className="block text-[10px] text-muted-foreground">
-                      {vehicle.vehicle_type} {vehicle.fuel_type ? `· ${vehicle.fuel_type}` : ''}
+                      {vehicleMetadataLabel(vehicle.vehicle_type)} {vehicle.fuel_type ? `· ${vehicleMetadataLabel(vehicle.fuel_type)}` : ''}
                     </small>
                   </span>
-                  <strong>{vehicleOdometer(vehicle) === null ? '—' : `${formatWholeKm(vehicleOdometer(vehicle))} km`}</strong>
+                  <strong>{vehicleOdometer(vehicle) === null ? '—' : `${formatWholeDistance(vehicleOdometer(vehicle), unit)} ${unit}`}</strong>
                 </div>
               ))}
             </div>
