@@ -7,14 +7,12 @@ import {
   Clock,
   ChevronDown,
   ChevronRight,
-  FolderOpen,
   LayoutDashboard,
   LogOut,
   Menu,
   Route,
   Settings2,
   ShieldCheck,
-  Users,
   Wifi,
   WifiOff,
 } from 'lucide-react';
@@ -27,8 +25,6 @@ const nav = [
   { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { title: 'Trips', to: '/trips', icon: Route },
   { title: 'Time on location', to: '/time-on-location', icon: Clock },
-  { title: 'Customers', to: '/customers', icon: Users },
-  { title: 'Projects', to: '/projects', icon: FolderOpen },
   { title: 'Vehicles', to: '/vehicles', icon: CarFront },
   { title: 'Reports', to: '/reports', icon: ChartNoAxesColumn },
 ] as const;

@@ -66,7 +66,7 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
     <>
       <PageHeading
         title="Time on location"
-        subtitle="How long you were at a location, apart from your driving time."
+        subtitle="Time spent at work locations for business trips only, separate from driving time."
         action={
           <div className="month-switch">
             <Link to="/time-on-location" search={previous} aria-label="Previous month">
@@ -83,6 +83,8 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
           </div>
         }
       />
+
+      <div className="connection-bar ok" role="note">Work locations only. Private, mixed and unclassified trips are not included.</div>
 
       {!month.complete && (
         <div className="conflict-note" role="alert">
@@ -134,9 +136,9 @@ export function LocationTimePage({ month, state }: { month: LocationStayMonth; s
         ) : (
           <div className="empty-state">
             <MapPin />
-            <strong>No location visits received in {label}</strong>
+            <strong>No business location visits received in {label}</strong>
             <p>The iPhone app only sends location visits after an update of the app.</p>
-            <p>No total is shown therefore. An empty list does not mean you spent zero hours on location.</p>
+            <p>No total is shown therefore. An empty list does not mean you spent zero hours at work locations.</p>
           </div>
         )}
         <div className="trip-bottom">Driving time does not count as time on location. Pauses between trips are not filled in as location visits.</div>

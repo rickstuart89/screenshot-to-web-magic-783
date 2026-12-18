@@ -114,7 +114,7 @@ export function SettingsPage({ email }: { email: string }) {
             <div className="settings-row">
               <div>
                 Download everything
-                <small>Your account, vehicles, customers, projects and trips as one JSON file.</small>
+                <small>Your account data and trip records as one JSON file.</small>
               </div>
               <Button variant="outline" size="sm" disabled={busy} onClick={() => void exportData()}>
                 <Download className="mr-2 size-4" />

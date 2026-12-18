@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   Smartphone,
   Split,
-  Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -39,9 +38,9 @@ const features = [
     text: 'Cars, vans and motorcycles, each with its own registration, fuel type and odometer readings.',
   },
   {
-    icon: Users,
-    title: 'Customers and projects',
-    text: 'Assign journeys to a customer or project and see exactly how far you drive for each job.',
+    icon: Briefcase,
+    title: 'Time on location, for work only',
+    text: 'See time spent on location for business trips, separately from driving time. Private trips are excluded.'
   },
   {
     icon: ChartNoAxesColumn,
@@ -76,7 +75,7 @@ const audiences = [
   {
     icon: Briefcase,
     title: 'Freelancers and business owners',
-    text: 'Keep business mileage organised by customer and project.',
+    text: 'Keep business mileage and time on work locations clearly organised.',
   },
   { icon: CarFront, title: 'Company car drivers', text: 'Keep business and private mileage clearly separated.' },
   { icon: FolderOpen, title: 'Small teams', text: 'Manage several vehicles in one tidy workspace.' },
@@ -111,7 +110,6 @@ const plans = [
     items: [
       'Everything in Personal',
       'Multiple vehicles',
-      'Customers and projects',
       'Full change history',
       'Read-only keys for accounting and other systems',
     ],

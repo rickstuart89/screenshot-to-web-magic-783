@@ -1,6 +1,9 @@
 # RITORA
 
 ## Now
+- [x] Restrict location visits to explicitly business trips in storage access, API and website; test private/mixed/unclassified exclusion.
+- [x] Remove Customers and Projects from website navigation, forms and homepage; keep existing data and API compatibility (confirmed by user).
+- [x] Update the Xcode briefings: work-only location visits and no Customers/Projects screens.
 - [x] Deliver the Xcode briefing with shared English terminology from the web workspace: `docs/ritora-ios-english-copy.md`.
 - [ ] Apply the shared English copy in the existing iPhone app — outside this project (Xcode); awaits iOS changes and device checks.
 - [x] Kilometres/miles display setting (2026-12-18, contract 1.6.0): `GET` and `PUT /settings`, an account-wide Kilometres (km) / Miles (mi) choice under Settings, conversion in every workspace distance display and form; stored values remain kilometres. Persistence, mile input and mobile checked in the browser.
@@ -10,7 +13,7 @@
 - [ ] Send and fetch deletions in the iPhone app — outside this project (Xcode); only after publishing again. Then check with a real iPhone.
 - [x] Time on location: own page and entry in the workspace, with an honest note that the data is not available yet.
 - [x] Location visits in the API and on the website (2026-12-18, contract 1.4.0): store, fill in a later departure, repeatable, shown per trip and per month; briefing in `docs/ritora-ios-locatiebezoeken.md`.
-- [ ] Send location visits from the iPhone app — outside this project (Xcode); only after publishing again. Then check one real trip with visits end to end.
+- [ ] Implement work-only location stay collection in the iPhone app — outside this project (Xcode), then check on a real device. Do not collect visits for private, mixed or unclassified trips. Publish the changed API before testing public endpoints.
 - [x] Pricing section on the landing page (Personal € 4.95, Business € 8.95 per month; proposed by the agent on request, 2026-12-18).
 - [x] App Store subscriptions, RITORA side (2026-12-18): check of Apple's signature, linking to the account, notifications from Apple (renewing, cancelling, refunding, expiring), `GET /subscription`, Subscription part under Settings, briefing in `docs/ritora-app-store-abonnementen.md`.
 - [x] Bundle Identifier of the iPhone app filled in: `nl.manandcam.ritora` (given by the iPhone side, 2026-12-18). Works on the public address only after publishing again.

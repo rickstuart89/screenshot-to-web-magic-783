@@ -134,6 +134,13 @@
       "when": 1797618689200,
       "tag": "0018_ritora_user_distance_unit",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797619913954,
+      "tag": "0019_ritora_business_location_stays",
+      "breakpoints": true
     }
   ]
 }

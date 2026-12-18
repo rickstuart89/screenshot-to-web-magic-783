@@ -9,6 +9,18 @@ The RITORA API can now store location visits (`TripLocationStay`) per trip and t
 Base address: `https://ritora.online/api/public/v1`
 Authentication: `Authorization: Bearer <access_token>` of the signed-in user, as with trips.
 
+## Privacy requirement — work only (18 December 2026)
+
+Time on location is only for explicitly business-classified trips. Do not collect, cache or upload location visits for private, mixed or unclassified trips. A mixed trip does not identify which stop was business: do not infer this. This rule concerns location stays; it does not silently change the separate trip mileage/GPS contract.
+
+- Save the trip and its business classification before sending its location visits.
+- The server returns 403 for non-business visit writes. Stop retrying these as if they were network errors.
+- Non-business visit reads return an empty list; monthly lists and account exports exclude them.
+- After reclassification away from business, stop collecting visits and hide any cached visits immediately. Do not re-upload them under another trip id.
+- Existing historical server rows are not erased by this change, but access is blocked while the trip is non-business.
+- Hide the Time on location section on private, mixed and unclassified trip details. Label the overview: **Work locations only. Private, mixed and unclassified trips are not included.**
+- Test business write/read, private/mixed/pending refusal, reclassification, offline queues and app resume. Never claim private location-stay tracking is disabled on iPhone until these device tests pass.
+
 ## Routes
 
 | Method | Path | Purpose |

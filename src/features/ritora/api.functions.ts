@@ -223,21 +223,15 @@ export const logoutFn = createServerFn({ method: 'POST' }).handler(async () => {
 });
 
 export const overviewFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const [vehicles, trips, customers, projects] = await Promise.all([
+  const [vehicles, trips] = await Promise.all([
     apiCall<JsonValue>('/vehicles'),
     apiCall<JsonValue>('/trips', { query: { limit: 200, offset: 0 } }),
-    apiCall<JsonValue>('/customers'),
-    apiCall<JsonValue>('/projects'),
   ]);
   if (!vehicles.ok) throw new Error(vehicles.message);
   if (!trips.ok) throw new Error(trips.message);
-  if (!customers.ok) throw new Error(customers.message);
-  if (!projects.ok) throw new Error(projects.message);
   return {
     vehicles: asArray<Vehicle>(vehicles.data),
     trips: asTripList(trips.data, 200, 0),
-    customers: asArray<Customer>(customers.data),
-    projects: asArray<Project>(projects.data),
   };
 });
 

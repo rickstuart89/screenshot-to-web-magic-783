@@ -17,9 +17,9 @@ export const Route = createFileRoute('/_authenticated/time-on-location')({
   head: () => ({
     meta: [
       { title: 'Time on location · RITORA' },
-      { name: 'description', content: 'Your location visits and how long you stayed, apart from your driving time.' },
+      { name: 'description', content: 'Time at work locations for business trips only, separate from driving time.' },
       { property: 'og:title', content: 'Time on location · RITORA' },
-      { property: 'og:description', content: 'Your location visits and how long you stayed, apart from your driving time.' },
+      { property: 'og:description', content: 'Time at work locations for business trips only, separate from driving time.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },

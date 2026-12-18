@@ -9,7 +9,7 @@ import { apiGuideQuery, connectionQuery } from './queries';
 const GROUPS: { tag: string; title: string }[] = [
   { tag: 'authentication', title: 'Account and signing in' },
   { tag: 'settings', title: 'Display preferences' },
-  { tag: 'mileage', title: 'Trips, vehicles, customers, projects and reports' },
+  { tag: 'mileage', title: 'Trips, vehicles and reports' },
   { tag: 'location-stays', title: 'Time on location' },
   { tag: 'devices', title: 'iPhone pairing' },
   { tag: 'integrations', title: 'Keys for external systems' },
@@ -34,7 +34,7 @@ export function IntegrationsSettings() {
   const guide = useQuery(apiGuideQuery);
   const connection = useQuery(connectionQuery);
   const base = guide.data ? (USES_BUILT_IN_API ? guide.data.publicHost + API_BASE_URL : API_BASE_URL) : '';
-  const routes = guide.data?.routes ?? [];
+  const routes = (guide.data?.routes ?? []).filter((route) => !/^\/(customers|projects)(\/|$)/.test(route.path));
   const known = new Set(GROUPS.map((group) => group.tag));
   const groups = [...GROUPS, { tag: '', title: 'Other' }]
     .map((group) => ({ ...group, routes: routes.filter((route) => (group.tag === '' ? !known.has(route.group) : route.group === group.tag)) }))

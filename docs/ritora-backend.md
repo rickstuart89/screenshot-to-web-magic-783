@@ -128,3 +128,8 @@ At the user's request, following the briefing from the iPhone side. Contract ver
 
 ## State of the iPhone synchronisation (18 December 2026)
 - The iPhone app synchronises the account, vehicles and the iPhone pairing; trips, route points, customers and projects not yet. Live test and field comparison: `docs/ritora-ios-sync-rapport.md`.
+
+## Work-only location visits (18 December 2026)
+Location visits are only stored and returned for explicitly business-classified trips. Private, mixed and pending trips return an empty visit list; PUT answers 403. Restrictive row policies and a write trigger enforce this for direct authenticated access too. Monthly lists and account exports exclude these visits. Historical non-business rows are not erased, but cannot be read by the app; they can become visible if a trip is explicitly reclassified business. The iPhone must stop collecting and sending non-business visits; that requires Xcode changes.
+
+Customers and Projects are removed from website navigation, forms and marketing. Their existing records, export data and contract endpoints remain for compatibility, as requested. Old website addresses redirect to Dashboard.

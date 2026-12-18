@@ -2471,7 +2471,8 @@
           {
             "$ref": "#/components/parameters/trip_id"
           }
-        ]
+        ],
+        "description": "Only explicitly business-classified trips are eligible. Private, mixed and unclassified trips are excluded. Non-business trip reads return an empty list; the account list only returns business visits. "
       }
     },
     "/api/v1/trips/{trip_id}/location-stays/{stay_id}": {
@@ -2480,7 +2481,7 @@
         "tags": [
           "location-stays"
         ],
-        "description": "Sends the whole visit. If the visit ID does not exist yet, it is created (201); otherwise updated (200). Repeating with the same content changes nothing. An open visit has departed_at null and is sent again later with the same stay_id and a departure time. A copy with an older client_updated_at than the server already has is ignored: the answer is then 200 with the visit as the server stores it.",
+        "description": "Only explicitly business-classified trips are eligible. Private, mixed and unclassified trips are excluded. Writes for non-business trips return 403. Sends the whole visit. If the visit ID does not exist yet, it is created (201); otherwise updated (200). Repeating with the same content changes nothing. An open visit has departed_at null and is sent again later with the same stay_id and a departure time. A copy with an older client_updated_at than the server already has is ignored: the answer is then 200 with the visit as the server stores it.",
         "responses": {
           "200": {
             "description": "Visit updated, or the newer visit that was kept.",
@@ -2513,14 +2514,7 @@
             }
           },
           "403": {
-            "description": "Keys for external systems have no access to location visits.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
+            "description": "Location visits are only available for business trips, or an integration key was used."
           },
           "422": {
             "description": "Invalid input.",
@@ -2741,7 +2735,8 @@
               "default": 0
             }
           }
-        ]
+        ],
+        "description": "Only explicitly business-classified trips are eligible. Private, mixed and unclassified trips are excluded. Non-business trip reads return an empty list; the account list only returns business visits. "
       }
     }
   },

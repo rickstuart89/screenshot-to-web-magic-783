@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { CLASSIFICATIONS, classificationLabel, distanceInputValue, distanceToKilometres, vehicleLabel } from '@/lib/ritora/contract';
 import { saveTripFn } from './api.functions';
 import { useDistanceUnit } from './distance-unit';
-import { customersQuery, projectsQuery, vehiclesQuery } from './queries';
+import { vehiclesQuery } from './queries';
 import type { Classification, Trip } from '@/lib/ritora/types';
 
 function numberValue(fields: FormData, key: string): number | null {
@@ -26,8 +26,6 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
   const [error, setError] = useState('');
   const [classification, setClassification] = useState<Classification>(trip?.classification ?? 'pending');
   const { data: vehicles = [] } = useQuery(vehiclesQuery);
-  const { data: customers = [] } = useQuery(customersQuery);
-  const { data: projects = [] } = useQuery(projectsQuery);
   const unit = useDistanceUnit();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -45,8 +43,6 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
     }
 
     const endedAt = textValue(fields, 'ended_at');
-    const customerId = textValue(fields, 'customer_id');
-    const projectId = textValue(fields, 'project_id');
     const purpose = textValue(fields, 'business_purpose');
     const detour = textValue(fields, 'detour_reason');
     const toKilometres = (value: number | null) => (value === null ? null : distanceToKilometres(value, unit));
@@ -69,8 +65,6 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
       ...(corrected !== null ? { corrected_distance_kilometers: corrected } : {}),
       ...(odometerStart !== null ? { odometer_start: odometerStart } : {}),
       ...(odometerEnd !== null ? { odometer_end: odometerEnd } : {}),
-      customer_id: customerId || null,
-      project_id: projectId || null,
       ...(purpose ? { business_purpose: purpose } : {}),
       ...(classification === 'mixed'
         ? { business_distance_kilometers: businessKm, private_distance_kilometers: privateKm, ...(detour ? { detour_reason: detour } : {}) }
@@ -146,28 +140,6 @@ export function TripForm({ trip, onDone }: { trip?: Trip; onDone?: () => void })
         <label className="form-field">
           Closing odometer ({unit})
           <input name="odometer_end" type="number" min="0" step={unit === 'mi' ? '0.001' : '0.1'} defaultValue={distanceInputValue(trip?.odometer_end, unit)} />
-        </label>
-        <label className="form-field">
-          Customer
-          <select name="customer_id" defaultValue={trip?.customer_id ?? ''}>
-            <option value="">No customer</option>
-            {customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="form-field">
-          Project
-          <select name="project_id" defaultValue={trip?.project_id ?? ''}>
-            <option value="">No project</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
         </label>
         <label className="form-field full">
           Business purpose

@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { integrationKeyAllows, locationStaySchema, stayResponse, staySeconds } from '@/lib/ritora/backend/schemas';
+import { describe, expect, it, vi } from 'vitest';
+import { listTripStays, putStay } from '@/lib/ritora/backend/stays.server';
+import type { Caller } from '@/lib/ritora/backend/supabase.server';
+import { allowsLocationStays, integrationKeyAllows, locationStaySchema, stayResponse, staySeconds } from '@/lib/ritora/backend/schemas';
 import { formatDuration, monthBounds, shiftMonth, stayTotals } from '@/lib/ritora/contract';
 import type { LocationStay } from '@/lib/ritora/types';
 
@@ -16,6 +18,12 @@ const stay = (duration: number | null): LocationStay => ({
 });
 
 describe('location stays', () => {
+  it('only explicitly business trips allow location stays', () => {
+    expect(allowsLocationStays('business')).toBe(true);
+  });
+  it.each(['private', 'mixed', 'pending', null, undefined])('excludes %s trips from work locations', (classification) => {
+    expect(allowsLocationStays(classification)).toBe(false);
+  });
   it('a stay can be stored while the departure is still unknown', () => {
     const parsed = locationStaySchema.parse(base);
     expect(parsed.departed_at ?? null).toBeNull();
@@ -70,5 +78,24 @@ describe('location stays', () => {
 
   it('integration keys get no route to location stays of their own', () => {
     expect(integrationKeyAllows('GET', 'location-stays')).toBe(false);
+  });
+});
+
+
+describe('work-only location stay API access', () => {
+  it.each(['private', 'mixed', 'pending'])('does not read or store visits for %s trips', async (classification) => {
+    const query = { select: vi.fn(), eq: vi.fn(), maybeSingle: vi.fn() };
+    query.select.mockReturnValue(query);
+    query.eq.mockReturnValue(query);
+    query.maybeSingle.mockResolvedValue({ data: { id: 'T1', classification }, error: null });
+    const from = vi.fn().mockReturnValue(query);
+    const caller = { userId: 'u', db: { from } } as unknown as Caller;
+    expect(await listTripStays(caller, 'T1')).toEqual([]);
+    expect(from).toHaveBeenCalledTimes(1);
+    expect(from).toHaveBeenCalledWith('ritora_trips');
+    from.mockClear();
+    await expect(putStay(caller, 'T1', 'S1', locationStaySchema.parse(base))).rejects.toMatchObject({ status: 403 });
+    expect(from).toHaveBeenCalledTimes(1);
+    expect(from).toHaveBeenCalledWith('ritora_trips');
   });
 });

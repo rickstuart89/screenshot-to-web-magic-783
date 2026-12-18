@@ -20,6 +20,12 @@ De iOS-broncode staat niet in dit Lovable-project. Inventariseer daarom eerst al
 - Geen claims over belastinggoedkeuring, volledige synchronisatie of succesvolle betaling zonder bevestiging.
 - Systeemdialogen van iOS vallen buiten de eigen appteksten en kunnen de systeemtaal volgen.
 
+## Aanvullende productkeuze — 18 december 2026
+
+**Time on location is uitsluitend voor werk.** Gebruik: **Work locations only. Private, mixed and unclassified trips are not included.** Verzamel en verstuur geen locatiebezoeken bij privé-, gemengde of ongeclassificeerde ritten. Verberg de sectie op die ritdetails; zie de bijgewerkte locatiebezoeken-briefing voor 403 en herclassificatie. Dit is geen claim dat de bestaande iPhone-app dit al uitvoert.
+
+**Customers en Projects zijn uit de webschermen en formulieren verwijderd.** Neem die schermen en velden niet over in de iPhone-interface. Hun bestaande gegevens en API-afspraken blijven intact. De historische termen hieronder voor deze functies zijn alleen ter referentie, niet meer als schermopdracht.
+
 ## 1. Navigatie — exacte webtermen
 
 | Nederlands begrip | Engelse schermnaam |
@@ -27,8 +33,6 @@ De iOS-broncode staat niet in dit Lovable-project. Inventariseer daarom eerst al
 | Overzicht / dashboard | Dashboard |
 | Ritten | Trips |
 | Tijd op locatie | Time on location |
-| Klanten | Customers |
-| Projecten | Projects |
 | Voertuigen | Vehicles |
 | Rapporten | Reports |
 | Instellingen | Settings |
@@ -161,7 +165,7 @@ Waarschuwing bij teruglopende teller: **Lower than the opening reading. Check bo
 
 Dit zijn bekende oudere systeem-/standaardlabels. Vertaal geen willekeurige eigen voertuignamen of onbekende waarden. Onbekend is niet automatisch Manual of Automatic.
 
-## 6. Klanten en projecten — exacte webtermen
+## 6. Klanten en projecten — historische referentie, niet meer in schermen
 
 Klanten: **New customer**, **Name**, **Company name**, **Address**, **Contact details**, **Notes**, **No customers yet**.
 

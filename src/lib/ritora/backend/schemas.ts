@@ -344,3 +344,8 @@ export function validationBody(error: z.ZodError, where: 'body' | 'query') {
     })),
   };
 }
+
+/** Location stays are work-only; mixed trips cannot identify which stop was private. */
+export function allowsLocationStays(classification: unknown): boolean {
+  return classification === 'business';
+}

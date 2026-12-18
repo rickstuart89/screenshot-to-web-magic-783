@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { allowsLocationStays } from '@/lib/ritora/backend/schemas';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Clock, Route as RouteIcon, Trash2 } from 'lucide-react';
@@ -173,7 +174,7 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
         </section>
       </div>
 
-      <section className="panel activity-panel" aria-label="Time on location">
+      {allowsLocationStays(trip.classification) && <section className="panel activity-panel" aria-label="Time on location">
         <div className="panel-header">
           <div className="panel-heading">
             <Clock />
@@ -190,8 +191,8 @@ export function TripDetailPage({ trip, stays }: { trip: Trip; stays: LocationSta
             The iPhone app only sends location visits after an update of the app. An empty list does not mean you never stopped anywhere.
           </div>
         )}
-        <div className="trip-bottom">Time on location is separate from driving time and is not derived from pauses between trips.</div>
-      </section>
+        <div className="trip-bottom">Time on location is for business trips only, separate from driving time.</div>
+      </section>}
 
       <section className="panel activity-panel">
         <div className="panel-header">

@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Shell } from '@/features/ritora/shell';
 import { TripDetailPage } from '@/features/ritora/trip-detail';
-import { customersQuery, projectsQuery, tripQuery, tripStaysQuery, vehiclesQuery } from '@/features/ritora/queries';
+import { tripQuery, tripStaysQuery, vehiclesQuery } from '@/features/ritora/queries';
 
 export const Route = createFileRoute('/_authenticated/trips/$tripId')({
   head: () => ({
@@ -21,8 +21,6 @@ export const Route = createFileRoute('/_authenticated/trips/$tripId')({
       context.queryClient.ensureQueryData(tripQuery(params.tripId)),
       context.queryClient.ensureQueryData(tripStaysQuery(params.tripId)),
       context.queryClient.ensureQueryData(vehiclesQuery),
-      context.queryClient.ensureQueryData(customersQuery),
-      context.queryClient.ensureQueryData(projectsQuery),
     ]),
   component: Page,
   errorComponent: ({ error }) => (

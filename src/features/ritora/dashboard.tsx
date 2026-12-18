@@ -1,15 +1,13 @@
 import { Link } from '@tanstack/react-router';
-import { CarFront, Gauge, Route as RouteIcon, ShieldAlert, Users } from 'lucide-react';
+import { CarFront, Gauge, Route as RouteIcon, ShieldAlert } from 'lucide-react';
 import { classificationLabel, defaultTripSearch, formatDateTime, formatDistance, formatWholeDistance, tripDistance, tripSplit, vehicleLabel, vehicleMetadataLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
 import { useDistanceUnit } from './distance-unit';
-import type { Customer, Project, Trip, TripList, Vehicle } from '@/lib/ritora/types';
+import type { Trip, TripList, Vehicle } from '@/lib/ritora/types';
 
 export interface Overview {
   vehicles: Vehicle[];
   trips: TripList;
-  customers: Customer[];
-  projects: Project[];
 }
 
 function sumBy(trips: Trip[], predicate: (trip: Trip) => boolean): number {
@@ -157,10 +155,6 @@ export function Dashboard({ data }: { data: Overview }) {
               ))}
             </div>
           )}
-          <div className="trip-bottom">
-            <Users className="size-3" />
-            {data.customers.length} customers · {data.projects.length} projects
-          </div>
         </section>
       </div>
     </>

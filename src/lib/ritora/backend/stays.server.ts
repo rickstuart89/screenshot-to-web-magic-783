@@ -1,4 +1,4 @@
-import { stayResponse, type LocationStayInput, type LocationStayListQuery } from './schemas';
+import { allowsLocationStays, stayResponse, type LocationStayInput, type LocationStayListQuery } from './schemas';
 import { tripIsDeleted } from './records.server';
 import { fail, type Caller } from './supabase.server';
 
@@ -16,9 +16,13 @@ function rows<T>(result: { data: T; error: DbError }, what: string): T {
 }
 
 /** For a write, a removed trip answers 410 so the sender stops retrying; a read just finds nothing. */
-async function requireTrip(caller: Caller, tripId: string, writing = false): Promise<void> {
-  const trip = rows(await caller.db.from('ritora_trips').select('id').eq('user_id', caller.userId).eq('id', tripId).maybeSingle(), 'read trip');
-  if (trip) return;
+async function requireTrip(caller: Caller, tripId: string, writing = false): Promise<boolean> {
+  const trip = rows(await caller.db.from('ritora_trips').select('id, classification').eq('user_id', caller.userId).eq('id', tripId).maybeSingle(), 'read trip');
+  if (trip) {
+    const allowed = allowsLocationStays(trip.classification);
+    if (writing && !allowed) throw fail(403, 'Location visits are only available for business trips.');
+    return allowed;
+  }
   if (writing && (await tripIsDeleted(caller, tripId))) throw fail(410, 'The trip of this location visit has been deleted; the visit is not stored.');
   throw fail(404, 'Trip not found.');
 }
@@ -29,7 +33,7 @@ async function findStay(caller: Caller, id: string): Promise<Row | null> {
 
 /** The stays of one trip, in the order the driver arrived. */
 export async function listTripStays(caller: Caller, tripId: string): Promise<Row[]> {
-  await requireTrip(caller, tripId);
+  if (!(await requireTrip(caller, tripId))) return [];
   const found = rows(
     await caller.db.from(TABLE).select('*').eq('user_id', caller.userId).eq('trip_id', tripId).order('arrived_at', { ascending: true }).order('id', { ascending: true }).limit(1000),
     'list trip location stays',
@@ -39,14 +43,14 @@ export async function listTripStays(caller: Caller, tripId: string): Promise<Row
 
 /** All stays of the caller, newest arrival first; a bare page like GET /trips. */
 export async function listStays(caller: Caller, query: LocationStayListQuery): Promise<Row[]> {
-  let request = caller.db.from(TABLE).select('*').eq('user_id', caller.userId);
+  let request = caller.db.from(TABLE).select('*, ritora_trips!inner(classification)').eq('user_id', caller.userId).eq('ritora_trips.classification', 'business');
   if (query.arrived_after) request = request.gte('arrived_at', new Date(query.arrived_after).toISOString());
   if (query.arrived_before) request = request.lt('arrived_at', new Date(query.arrived_before).toISOString());
   const found = rows(
     await request.order('arrived_at', { ascending: false }).order('id', { ascending: true }).range(query.offset, query.offset + query.limit - 1),
     'list location stays',
   ) as Row[];
-  return found.map(stayResponse);
+  return found.map(({ ritora_trips: _trip, ...row }) => stayResponse(row));
 }
 
 /**
@@ -80,6 +84,7 @@ export async function putStay(caller: Caller, tripId: string, stayId: string, in
     )
     .select('*')
     .maybeSingle();
+  if (result.error?.message.includes('only available for business trips') || result.error?.code === '42501') throw fail(403, 'Location visits are only available for business trips.');
   if (result.error?.message.includes('belongs to another trip')) throw otherTrip;
   // The trip went away between the check above and this write: say 410 when it was removed, so the sender stops.
   if (result.error?.code === '23503') {
@@ -105,10 +110,10 @@ export async function exportStays(caller: Caller): Promise<Row[]> {
   const out: Row[] = [];
   for (;;) {
     const page = rows(
-      await caller.db.from(TABLE).select('*').eq('user_id', caller.userId).order('arrived_at', { ascending: true }).order('id', { ascending: true }).range(out.length, out.length + 499),
+      await caller.db.from(TABLE).select('*, ritora_trips!inner(classification)').eq('user_id', caller.userId).eq('ritora_trips.classification', 'business').order('arrived_at', { ascending: true }).order('id', { ascending: true }).range(out.length, out.length + 499),
       'export location stays',
     ) as Row[];
-    out.push(...page.map(stayResponse));
+    out.push(...page.map(({ ritora_trips: _trip, ...row }) => stayResponse(row)));
     if (page.length < 500) return out;
   }
 }
