@@ -19,10 +19,10 @@ export interface Subscription {
 }
 
 /**
- * Bundle identifier of the RITORA iPhone app. Empty until the owner supplies it:
- * while empty the API refuses every App Store purchase and notification.
+ * Bundle identifier of the RITORA iPhone app, as reported by the iPhone side on 2026-12-18.
+ * Purchases and notifications of any other app are refused; left empty, the API refuses all of them.
  */
-export const APP_STORE_BUNDLE_ID: string = '';
+export const APP_STORE_BUNDLE_ID: string = 'nl.manandcam.ritora';
 
 /** The four App Store products; a product id that is not listed here never gives access. */
 export const APP_STORE_PRODUCTS: Readonly<Record<string, { plan: Plan; period: Period }>> = {

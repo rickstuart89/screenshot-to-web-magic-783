@@ -3,7 +3,8 @@
 ## Nu
 - [x] Prijssectie op de landingspagina (Persoonlijk € 4,95, Zakelijk € 8,95 per maand; door de agent voorgesteld op verzoek, 2026-12-18).
 - [x] App Store-abonnementen, RITORA-kant (2026-12-18): controle van Apple's handtekening, koppeling aan het account, meldingen van Apple (verlengen, opzeggen, terugbetalen, verlopen), `GET /subscription`, onderdeel Abonnement bij Instellingen, briefing in `docs/ritora-app-store-abonnementen.md`.
-- [ ] Bundle Identifier van de iPhone-app invullen (`APP_STORE_BUNDLE_ID`) — wacht op de gebruiker; tot dan weigert de API elke aankoop (503).
+- [x] Bundle Identifier van de iPhone-app ingevuld: `nl.manandcam.ritora` (opgegeven door de iPhone-kant, 2026-12-18). Werkt op het publieke adres pas na opnieuw publiceren.
+- [x] StoreKit 2 is in de iPhone-app gebouwd (melding iPhone-kant 2026-12-18); nog geen Sandbox-aankoop getest.
 - [ ] Producten aanmaken in App Store Connect en StoreKit inbouwen in de iPhone-app — buiten dit project (gebruiker / Xcode).
 - [ ] Echte testaankoop (Sandbox/TestFlight) end-to-end controleren zodra app en publicatie er zijn.
 - [ ] Pakketgrenzen afdwingen (Persoonlijk: één voertuig; Zakelijk: klanten, projecten, sleutels) — pas wanneer kopen in de app werkt, anders is iedereen buitengesloten.

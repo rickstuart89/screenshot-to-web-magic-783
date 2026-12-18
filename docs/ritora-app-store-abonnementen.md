@@ -2,7 +2,7 @@
 
 Stand 18 december 2026. Deel A is voor de eigenaar (App Store Connect), deel B is de opdracht voor de Xcode-AI. De RITORA-server is hiervoor klaar, met twee voorbehouden:
 
-1. **De Bundle Identifier van de iPhone-app is nog niet aan RITORA doorgegeven.** Tot dat gebeurt weigert de server elke aankoop met HTTP 503. Geef hem door aan Lovable; daarna opnieuw publiceren.
+1. **De Bundle Identifier `nl.manandcam.ritora` staat op de server (18 december 2026).** Aankopen van een andere app worden geweigerd met HTTP 400. Op het publieke adres geldt dit pas na opnieuw publiceren; tot dan antwoordt dat adres 503.
 2. Deze versie staat nog niet op het gepubliceerde adres. Na opnieuw publiceren zijn de adressen hieronder bereikbaar.
 
 Er is nog geen echte App Store-aankoop mee getest; de server is getest met nagemaakte, op dezelfde manier ondertekende aankopen.
