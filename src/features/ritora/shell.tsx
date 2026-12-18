@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CarFront,
   ChartNoAxesColumn,
+  Clock,
   ChevronDown,
   ChevronRight,
   FolderOpen,
@@ -25,6 +26,7 @@ import { connectionQuery, sessionQuery } from './queries';
 const nav = [
   { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { title: 'Ritten', to: '/ritten', icon: Route },
+  { title: 'Tijd op locatie', to: '/tijd-op-locatie', icon: Clock },
   { title: 'Klanten', to: '/klanten', icon: Users },
   { title: 'Projecten', to: '/projecten', icon: FolderOpen },
   { title: 'Voertuigen', to: '/voertuigen', icon: CarFront },

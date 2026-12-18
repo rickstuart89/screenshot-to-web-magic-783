@@ -17,6 +17,7 @@ import { Route as AuthenticatedInstellingenRouteImport } from './routes/_authent
 import { Route as AuthenticatedKlantenRouteImport } from './routes/_authenticated/klanten'
 import { Route as AuthenticatedProjectenRouteImport } from './routes/_authenticated/projecten'
 import { Route as AuthenticatedRapportenRouteImport } from './routes/_authenticated/rapporten'
+import { Route as AuthenticatedTijdOpLocatieRouteImport } from './routes/_authenticated/tijd-op-locatie'
 import { Route as AuthenticatedVoertuigenRouteImport } from './routes/_authenticated/voertuigen'
 import { Route as AuthenticatedRittenIndexRouteImport } from './routes/_authenticated/ritten.index'
 import { Route as AuthenticatedRittenTripIdRouteImport } from './routes/_authenticated/ritten.$tripId'
@@ -64,6 +65,12 @@ const AuthenticatedRapportenRoute = AuthenticatedRapportenRouteImport.update({
   path: '/rapporten',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTijdOpLocatieRoute =
+  AuthenticatedTijdOpLocatieRouteImport.update({
+    id: '/tijd-op-locatie',
+    path: '/tijd-op-locatie',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedVoertuigenRoute = AuthenticatedVoertuigenRouteImport.update({
   id: '/voertuigen',
   path: '/voertuigen',
@@ -106,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/klanten': typeof AuthenticatedKlantenRoute
   '/projecten': typeof AuthenticatedProjectenRoute
   '/rapporten': typeof AuthenticatedRapportenRoute
+  '/tijd-op-locatie': typeof AuthenticatedTijdOpLocatieRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
   '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
   '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
@@ -121,6 +129,7 @@ export interface FileRoutesByTo {
   '/klanten': typeof AuthenticatedKlantenRoute
   '/projecten': typeof AuthenticatedProjectenRoute
   '/rapporten': typeof AuthenticatedRapportenRoute
+  '/tijd-op-locatie': typeof AuthenticatedTijdOpLocatieRoute
   '/voertuigen': typeof AuthenticatedVoertuigenRoute
   '/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
   '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
@@ -138,6 +147,7 @@ export interface FileRoutesById {
   '/_authenticated/klanten': typeof AuthenticatedKlantenRoute
   '/_authenticated/projecten': typeof AuthenticatedProjectenRoute
   '/_authenticated/rapporten': typeof AuthenticatedRapportenRoute
+  '/_authenticated/tijd-op-locatie': typeof AuthenticatedTijdOpLocatieRoute
   '/_authenticated/voertuigen': typeof AuthenticatedVoertuigenRoute
   '/_authenticated/ritten/$tripId': typeof AuthenticatedRittenTripIdRoute
   '/api/public/ritora-openapi.json': typeof ApiPublicRitoraOpenapiDotjsonRoute
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/klanten'
     | '/projecten'
     | '/rapporten'
+    | '/tijd-op-locatie'
     | '/voertuigen'
     | '/ritten/$tripId'
     | '/api/public/ritora-openapi.json'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/klanten'
     | '/projecten'
     | '/rapporten'
+    | '/tijd-op-locatie'
     | '/voertuigen'
     | '/ritten/$tripId'
     | '/api/public/ritora-openapi.json'
@@ -186,6 +198,7 @@ export interface FileRouteTypes {
     | '/_authenticated/klanten'
     | '/_authenticated/projecten'
     | '/_authenticated/rapporten'
+    | '/_authenticated/tijd-op-locatie'
     | '/_authenticated/voertuigen'
     | '/_authenticated/ritten/$tripId'
     | '/api/public/ritora-openapi.json'
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRapportenRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tijd-op-locatie': {
+      id: '/_authenticated/tijd-op-locatie'
+      path: '/tijd-op-locatie'
+      fullPath: '/tijd-op-locatie'
+      preLoaderRoute: typeof AuthenticatedTijdOpLocatieRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/voertuigen': {
       id: '/_authenticated/voertuigen'
       path: '/voertuigen'
@@ -312,6 +332,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKlantenRoute: typeof AuthenticatedKlantenRoute
   AuthenticatedProjectenRoute: typeof AuthenticatedProjectenRoute
   AuthenticatedRapportenRoute: typeof AuthenticatedRapportenRoute
+  AuthenticatedTijdOpLocatieRoute: typeof AuthenticatedTijdOpLocatieRoute
   AuthenticatedVoertuigenRoute: typeof AuthenticatedVoertuigenRoute
   AuthenticatedRittenTripIdRoute: typeof AuthenticatedRittenTripIdRoute
   AuthenticatedRittenIndexRoute: typeof AuthenticatedRittenIndexRoute
@@ -323,6 +344,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKlantenRoute: AuthenticatedKlantenRoute,
   AuthenticatedProjectenRoute: AuthenticatedProjectenRoute,
   AuthenticatedRapportenRoute: AuthenticatedRapportenRoute,
+  AuthenticatedTijdOpLocatieRoute: AuthenticatedTijdOpLocatieRoute,
   AuthenticatedVoertuigenRoute: AuthenticatedVoertuigenRoute,
   AuthenticatedRittenTripIdRoute: AuthenticatedRittenTripIdRoute,
   AuthenticatedRittenIndexRoute: AuthenticatedRittenIndexRoute,

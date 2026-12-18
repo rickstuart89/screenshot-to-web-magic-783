@@ -1,6 +1,8 @@
 # RITORA
 
 ## Nu
+- [x] Tijd op locatie: eigen pagina en ingang in de werkomgeving, met eerlijke melding dat de gegevens nog niet beschikbaar zijn.
+- [ ] Tijd op locatie vullen met iPhone-bezoeken (aankomst, vertrek, verblijfsduur) — wacht op Xcode-briefing met de gebruikte velden en verzendroute; de bestaande API heeft geen locatiebezoeken. Geen tijden uit ritpauzes afleiden.
 - [x] Prijssectie op de landingspagina (Persoonlijk € 4,95, Zakelijk € 8,95 per maand; door de agent voorgesteld op verzoek, 2026-12-18).
 - [x] App Store-abonnementen, RITORA-kant (2026-12-18): controle van Apple's handtekening, koppeling aan het account, meldingen van Apple (verlengen, opzeggen, terugbetalen, verlopen), `GET /subscription`, onderdeel Abonnement bij Instellingen, briefing in `docs/ritora-app-store-abonnementen.md`.
 - [x] Bundle Identifier van de iPhone-app ingevuld: `nl.manandcam.ritora` (opgegeven door de iPhone-kant, 2026-12-18). Werkt op het publieke adres pas na opnieuw publiceren.
