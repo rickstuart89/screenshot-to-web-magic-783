@@ -263,19 +263,19 @@ export const tripStaysFn = createServerFn({ method: 'GET' })
     asArray<LocationStay>(await unwrap(await apiCall<JsonValue>(`/trips/${encodeURIComponent(data.tripId)}/location-stays`))),
   );
 
-/** The endpoint answers in pages without a total, so the month is read page by page until a short page comes back. */
+/** Read earlier arrivals too: a visit may continue into the selected month. */
 export const monthStaysFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12) }))
   .handler(async ({ data }): Promise<LocationStayMonth> => {
     const { after, before } = monthBounds(data.year, data.month);
     const items: LocationStay[] = [];
     for (let page = 0; page < 20; page += 1) {
-      const result = await apiCall<JsonValue>('/location-stays', { query: { arrived_after: after, arrived_before: before, limit: 500, offset: items.length } });
+      const result = await apiCall<JsonValue>('/location-stays', { query: { arrived_before: before, limit: 500, offset: items.length } });
       const rows = asArray<LocationStay>(await unwrap(result));
       items.push(...rows);
-      if (rows.length < 500) return { items, complete: true };
+      if (rows.length === 0) return { items: items.filter((stay) => stay.departed_at ? stay.departed_at >= after : stay.arrived_at >= after), complete: true };
     }
-    return { items, complete: false };
+    return { items: items.filter((stay) => stay.departed_at ? stay.departed_at >= after : stay.arrived_at >= after), complete: false };
   });
 
 export const monthlyFn = createServerFn({ method: 'GET' })

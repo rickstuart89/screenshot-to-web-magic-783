@@ -1,6 +1,7 @@
 # RITORA
 
 ## Now
+- [x] Filter Time on location by date, location and visit status; show daily/location totals and decimal hours for invoice preparation. URL persistence, overnight/month-boundary allocation, shortcuts and mobile checked; 92 tests pass.
 - [x] Restrict location visits to explicitly business trips in storage access, API and website; test private/mixed/unclassified exclusion.
 - [x] Remove Customers and Projects from website navigation, forms and homepage; keep existing data and API compatibility (confirmed by user).
 - [x] Update the Xcode briefings: work-only location visits and no Customers/Projects screens.
