@@ -107,8 +107,25 @@ export interface LocationStayMonth {
  * The API returns a bare page with no total. One extra row is requested so the
  * interface can tell whether a next page exists.
  */
+/** One correction of a vehicle's odometer reading. An administration line, never a trip or a distance. */
+export interface OdometerCorrection {
+  id: string;
+  vehicle_id: string;
+  recorded_at: string;
+  /** Null when no earlier reading was known. Always kilometres. */
+  previous_reading_kilometers: number | null;
+  reading_kilometers: number;
+  source: string;
+  note: string;
+  client_updated_at: string;
+  updated_at: string;
+  created_at: string;
+}
+
 export interface TripList {
   items: Trip[];
+  /** Odometer corrections recorded in the period this page covers; they never count as trips. */
+  corrections: OdometerCorrection[];
   hasMore: boolean;
   limit: number;
   offset: number;

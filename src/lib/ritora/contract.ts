@@ -1,4 +1,4 @@
-import type { DistanceUnit, LocationStay, Trip, TripFilters, TripList, Vehicle } from './types';
+import type { DistanceUnit, LocationStay, OdometerCorrection, Trip, TripFilters, TripList, Vehicle } from './types';
 
 /** The four classifications the API accepts. `pending` is the starting state. */
 export const CLASSIFICATIONS = ['pending', 'business', 'private', 'mixed'] as const;
@@ -100,7 +100,42 @@ export function asReport<T>(body: unknown): T | null {
 export function asTripList(body: unknown, limit: number, offset: number): TripList {
   const items = asArray<Trip>(body);
   const hasMore = items.length > limit;
-  return { items: hasMore ? items.slice(0, limit) : items, hasMore, limit, offset };
+  return { items: hasMore ? items.slice(0, limit) : items, corrections: [], hasMore, limit, offset };
+}
+
+/**
+ * The period of odometer corrections that belongs on one page of trips. Trips run newest first,
+ * so a page covers from its oldest trip (when older trips follow) up to the oldest trip of the
+ * page before it; that way every correction shows on exactly one page. Null means: show none.
+ */
+export function correctionWindow(
+  page: { items: readonly Pick<Trip, 'started_at'>[]; hasMore: boolean; offset: number },
+  previous: Pick<Trip, 'started_at'> | null,
+  filters: Pick<TripFilters, 'started_after' | 'started_before' | 'classification'>,
+): { recorded_after?: string; recorded_before?: string } | null {
+  // A correction has no classification, so it never matches a classification filter.
+  if (filters.classification) return null;
+  if (page.offset > 0 && !previous) return null;
+  const moments = (values: (string | undefined)[]) => values.filter((value): value is string => Boolean(value) && !Number.isNaN(Date.parse(value ?? '')));
+  const last = page.items[page.items.length - 1];
+  const lower = moments([filters.started_after, page.hasMore ? last?.started_at : undefined]).sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+  const upper = moments([filters.started_before, previous?.started_at]).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  if (lower && upper && Date.parse(lower) >= Date.parse(upper)) return null;
+  return { ...(lower ? { recorded_after: new Date(lower).toISOString() } : {}), ...(upper ? { recorded_before: new Date(upper).toISOString() } : {}) };
+}
+
+export type TimelineEntry = { kind: 'trip'; at: string; trip: Trip } | { kind: 'correction'; at: string; correction: OdometerCorrection };
+
+/** Trips and odometer corrections in one list, newest first; a correction with a trip's exact time follows that trip. */
+export function tripTimeline(trips: readonly Trip[], corrections: readonly OdometerCorrection[]): TimelineEntry[] {
+  const entries: TimelineEntry[] = [
+    ...trips.map((trip): TimelineEntry => ({ kind: 'trip', at: trip.started_at, trip })),
+    ...corrections.map((correction): TimelineEntry => ({ kind: 'correction', at: correction.recorded_at, correction })),
+  ];
+  return entries
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => Date.parse(b.entry.at) - Date.parse(a.entry.at) || a.index - b.index)
+    .map(({ entry }) => entry);
 }
 
 /** The distance that counts for the administration: a manual correction wins over the GPS measurement. */

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { apiCall, checkConnection, clearTokens, storeTokens, storedTokens } from '@/lib/ritora/api.server';
-import { asArray, asObject, asReport, asTripList, monthBounds, tripQuery } from '@/lib/ritora/contract';
+import { asArray, asObject, asReport, asTripList, correctionWindow, monthBounds, tripQuery } from '@/lib/ritora/contract';
 import type {
   ApiCall,
   Connection,
@@ -11,6 +11,7 @@ import type {
   LocationStay,
   LocationStayMonth,
   MileageReport,
+  OdometerCorrection,
   Project,
   Session,
   Trip,
@@ -264,10 +265,35 @@ export const projectsFn = createServerFn({ method: 'GET' }).handler(async () => 
 export const tripsFn = createServerFn({ method: 'GET' })
   .inputValidator(tripFilterSchema)
   .handler(async ({ data }): Promise<TripList> => {
-    const { limit, ...filters } = data;
-    const query = tripQuery({ ...filters, limit: Math.min(500, limit + 1) });
-    return asTripList(await unwrap(await apiCall<JsonValue>('/trips', { query })), limit, data.offset);
+    const { limit, offset, ...filters } = data;
+    // One row before the page as well: its start is where the previous page's corrections end.
+    const lead = offset > 0 ? 1 : 0;
+    const query = tripQuery({ ...filters, offset: offset - lead, limit: Math.min(500, limit + 1 + lead) });
+    const rows = asArray<Trip>(await unwrap(await apiCall<JsonValue>('/trips', { query })));
+    const page = asTripList(rows.slice(lead), limit, offset);
+    const window = correctionWindow(page, lead ? (rows[0] ?? null) : null, filters);
+    if (!window) return page;
+
+    const corrections: OdometerCorrection[] = [];
+    for (let read = 0; read < 4; read += 1) {
+      const result = await apiCall<JsonValue>('/odometer-corrections', {
+        query: { ...window, ...(filters.vehicle_id ? { vehicle_id: filters.vehicle_id } : {}), limit: 500, offset: corrections.length },
+      });
+      // A server on an older contract has no corrections to show.
+      if (!result.ok && result.status === 404) break;
+      const found = asArray<OdometerCorrection>(await unwrap(result));
+      corrections.push(...found);
+      if (found.length < 500) break;
+    }
+    return { ...page, corrections };
   });
+
+/** Removing a correction is final and changes neither the vehicle's current reading nor any trip. */
+export const deleteOdometerCorrectionFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ vehicle_id: z.string().min(1).max(100), id: z.string().min(1).max(100) }))
+  .handler(async ({ data }): Promise<ApiCall<JsonValue>> =>
+    apiCall<JsonValue>(`/vehicles/${encodeURIComponent(data.vehicle_id)}/odometer-corrections/${encodeURIComponent(data.id)}`, { method: 'DELETE' }),
+  );
 
 export const tripFn = createServerFn({ method: 'GET' })
   .inputValidator(z.object({ id: z.string().min(1).max(100) }))

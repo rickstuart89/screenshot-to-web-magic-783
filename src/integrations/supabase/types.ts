@@ -314,6 +314,28 @@ export type Database = {
         }
         Relationships: []
       }
+      ritora_account_trials: {
+        Row: {
+          created_at: string
+          trial_ends_at: string
+          trial_started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          trial_ends_at: string
+          trial_started_at: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          trial_ends_at?: string
+          trial_started_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ritora_app_store_subscriptions: {
         Row: {
           created_at: string
@@ -559,6 +581,79 @@ export type Database = {
             columns: ["user_id", "trip_id"]
             isOneToOne: false
             referencedRelation: "ritora_trips"
+            referencedColumns: ["user_id", "id"]
+          },
+        ]
+      }
+      ritora_odometer_correction_deletions: {
+        Row: {
+          deleted_at: string
+          id: string
+          user_id: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          deleted_at?: string
+          id: string
+          user_id: string
+          vehicle_id: string
+        }
+        Update: {
+          deleted_at?: string
+          id?: string
+          user_id?: string
+          vehicle_id?: string
+        }
+        Relationships: []
+      }
+      ritora_odometer_corrections: {
+        Row: {
+          client_updated_at: string
+          created_at: string
+          id: string
+          note: string
+          previous_reading_kilometers: number | null
+          reading_kilometers: number
+          recorded_at: string
+          source: string
+          updated_at: string
+          user_id: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_updated_at: string
+          created_at?: string
+          id: string
+          note?: string
+          previous_reading_kilometers?: number | null
+          reading_kilometers: number
+          recorded_at: string
+          source?: string
+          updated_at?: string
+          user_id: string
+          vehicle_id: string
+        }
+        Update: {
+          client_updated_at?: string
+          created_at?: string
+          id?: string
+          note?: string
+          previous_reading_kilometers?: number | null
+          reading_kilometers?: number
+          recorded_at?: string
+          source?: string
+          updated_at?: string
+          user_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ritora_odometer_corrections_vehicle_fk"
+            columns: ["user_id", "vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "ritora_vehicles"
             referencedColumns: ["user_id", "id"]
           },
         ]
@@ -1240,6 +1335,13 @@ export type Database = {
       }
       create_tenant: { Args: { p_name: string }; Returns: string }
       default_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      ritora_account_trial: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          trial_ends_at: string
+          trial_started_at: string
+        }[]
+      }
       ritora_apply_app_store_transaction: {
         Args: {
           p_environment: string
@@ -1278,6 +1380,10 @@ export type Database = {
       ritora_create_integration_key: {
         Args: { p_key_hash: string; p_key_prefix: string; p_name: string }
         Returns: Json
+      }
+      ritora_delete_odometer_correction: {
+        Args: { p_id: string; p_vehicle_id: string }
+        Returns: undefined
       }
       ritora_delete_trip: { Args: { p_trip_id: string }; Returns: undefined }
       ritora_issue_iphone_code: {

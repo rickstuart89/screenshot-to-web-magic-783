@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { APPLE_ROOT_CA_G3, AppleSignatureError, isSignedBy, verifyAppleJws } from '@/lib/ritora/backend/apple-jws';
 import { appStoreRenewal, appStoreTransaction } from '@/lib/ritora/backend/schemas';
-import { APP_STORE_PRODUCTS, subscriptionView, type SubscriptionRow } from '@/lib/ritora/subscription';
+import { APP_STORE_PRODUCTS, accessStatus, subscriptionView, type SubscriptionRow } from '@/lib/ritora/subscription';
 import {
   APPLE_WWDR_G6,
   OTHER_INTERMEDIATE,
@@ -136,5 +136,31 @@ describe('what an account is entitled to', () => {
     expect(subscriptionView([expiredBusiness, row({})], 'u', at)).toMatchObject({ active: true, plan: 'personal' });
     const business = row({ plan: 'business', product_id: 'ritora.zakelijk.maand' });
     expect(subscriptionView([row({}), business], 'u', at).plan).toBe('business');
+  });
+});
+
+describe('account-wide free trial', () => {
+  const at = new Date('2026-12-19T12:00:00Z');
+  const running = { trial_started_at: '2026-12-10T12:00:00.000Z', trial_ends_at: '2026-12-24T12:00:00.000Z' };
+  const ended = { trial_started_at: '2026-12-01T12:00:00.000Z', trial_ends_at: '2026-12-15T12:00:00.000Z' };
+
+  it('gives access during the 14 days and shows the end date', () => {
+    const view = subscriptionView([], 'user', at, running);
+    expect(view).toMatchObject({ access_status: 'trial', trial_ends_at: running.trial_ends_at, can_sync: true, can_export: true, active: false, status: 'none', plan: null });
+  });
+
+  it('ends on day 14 without a subscription, but does not block the website yet', () => {
+    const view = subscriptionView([], 'user', at, ended);
+    expect(view).toMatchObject({ access_status: 'expired', can_sync: false, can_export: false, can_use_website: true });
+    expect(accessStatus('none', { ...running, trial_ends_at: at.toISOString() }, at)).toBe('expired');
+  });
+
+  it('lets a paid plan or its grace period win, and a refund fall back to the trial state', () => {
+    expect(accessStatus('active', ended, at)).toBe('active');
+    expect(accessStatus('grace_period', ended, at)).toBe('grace_period');
+    expect(accessStatus('revoked', ended, at)).toBe('revoked');
+    expect(accessStatus('revoked', running, at)).toBe('trial');
+    expect(accessStatus('expired', ended, at)).toBe('expired');
+    expect(accessStatus('none', null, at)).toBe('none');
   });
 });

@@ -16,6 +16,43 @@ export interface Subscription {
   environment: 'Production' | 'Sandbox' | null;
   /** The value the iPhone app passes as appAccountToken when buying, so the purchase belongs to this account. */
   app_account_token: string;
+  /** The account's one free trial: 14 days from registration, the same on every device. Null when unknown. */
+  trial_started_at: string | null;
+  trial_ends_at: string | null;
+  /** What applies now: a paid plan wins over the trial; without either, `expired`, `revoked` or `none`. */
+  access_status: AccessStatus;
+  /** Always true for now: the owner decided the website is not blocked after the trial yet. */
+  can_use_website: boolean;
+  /** True during the trial, a paid plan or its grace period; the iPhone app holds uploads back otherwise. */
+  can_sync: boolean;
+  can_export: boolean;
+}
+
+export type AccessStatus = 'trial' | 'active' | 'grace_period' | 'expired' | 'revoked' | 'none';
+export interface AccountTrial {
+  trial_started_at: string;
+  trial_ends_at: string;
+}
+
+/** The server decides access from the verified subscription and the account's trial, never from what a client says. */
+export function accessStatus(status: SubscriptionStatus, trial: AccountTrial | null, now: Date): AccessStatus {
+  if (status === 'active' || status === 'grace_period') return status;
+  if (trial && Date.parse(trial.trial_ends_at) > now.getTime()) return 'trial';
+  if (status === 'revoked' || status === 'expired') return status;
+  return trial ? 'expired' : 'none';
+}
+
+function entitlements(status: SubscriptionStatus, trial: AccountTrial | null, now: Date) {
+  const access = accessStatus(status, trial, now);
+  const allowed = access === 'trial' || access === 'active' || access === 'grace_period';
+  return {
+    trial_started_at: trial?.trial_started_at ?? null,
+    trial_ends_at: trial?.trial_ends_at ?? null,
+    access_status: access,
+    can_use_website: true,
+    can_sync: allowed,
+    can_export: allowed,
+  };
 }
 
 /**
@@ -61,8 +98,8 @@ const RANK: Record<SubscriptionStatus, number> = { active: 3, grace_period: 2, e
  * What the account is entitled to right now. A refunded, replaced or lapsed purchase gives nothing;
  * with several purchases the one that gives access wins, then the larger plan, then the latest end date.
  */
-export function subscriptionView(rows: readonly SubscriptionRow[], userId: string, now: Date): Subscription {
-  const none: Subscription = { active: false, status: 'none', plan: null, period: null, product_id: null, expires_at: null, will_renew: null, environment: null, app_account_token: userId };
+export function subscriptionView(rows: readonly SubscriptionRow[], userId: string, now: Date, trial: AccountTrial | null = null): Subscription {
+  const none: Subscription = { active: false, status: 'none', plan: null, period: null, product_id: null, expires_at: null, will_renew: null, environment: null, app_account_token: userId, ...entitlements('none', trial, now) };
   let best: { row: SubscriptionRow; status: SubscriptionStatus } | null = null;
   for (const row of rows) {
     const status = rowStatus(row, now);
@@ -83,5 +120,6 @@ export function subscriptionView(rows: readonly SubscriptionRow[], userId: strin
     will_renew: active ? row.will_renew : false,
     environment: row.environment,
     app_account_token: userId,
+    ...entitlements(status, trial, now),
   };
 }

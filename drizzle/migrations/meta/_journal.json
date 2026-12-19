@@ -155,6 +155,20 @@
       "when": 1797686119296,
       "tag": "0021_ritora_assistant_stays_policy_initplan",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797707864963,
+      "tag": "0022_ritora_odometer_corrections",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797708072840,
+      "tag": "0023_ritora_account_trials",
+      "breakpoints": true
     }
   ]
 }

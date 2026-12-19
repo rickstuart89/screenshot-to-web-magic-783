@@ -14,8 +14,15 @@ function summary(data: Subscription): { title: string; detail: string; tag: stri
   if (data.status === 'grace_period') {
     return { title: plan, detail: `The last payment through the App Store failed. You keep access until ${until}; check your payment details on your iPhone.`, tag: 'Payment failed', good: true };
   }
+  const trialEnd = data.trial_ends_at ? formatDateTime(data.trial_ends_at) : '';
+  if (data.access_status === 'trial') {
+    return { title: 'Free trial', detail: `Your 14-day free trial runs until ${trialEnd}. It started when you created your account and is the same on every device.`, tag: 'Free trial', good: true };
+  }
   if (data.status === 'expired') return { title: plan, detail: `This subscription expired on ${until}.`, tag: 'Expired', good: false };
   if (data.status === 'revoked') return { title: plan, detail: 'This purchase was refunded or revoked by the App Store.', tag: 'Revoked', good: false };
+  if (trialEnd) {
+    return { title: 'No subscription', detail: `Your 14-day free trial ended on ${trialEnd}. No App Store subscription is known for this account.`, tag: 'Trial ended', good: false };
+  }
   return { title: 'No subscription', detail: 'No App Store subscription is known for this account.', tag: 'No subscription', good: false };
 }
 
@@ -47,6 +54,9 @@ export function SubscriptionSettings() {
             <p className="subtitle mt-4">
               You take out and manage a subscription through the App Store in the RITORA app on your iPhone, with the same account. That part of the iPhone app is not available yet. The website has no payment page of its own, and the plans do not limit any features here yet.
             </p>
+            {!status.data.active && status.data.access_status !== 'trial' && (
+              <p className="subtitle mt-2">The website stays available without a subscription for now. The iPhone app keeps your trips on the phone and holds uploads back until a subscription is active.</p>
+            )}
             {status.data.active && <p className="subtitle mt-2">You cancel under Subscriptions in the App Store. Deleting your account does not stop the subscription.</p>}
           </>
         )}

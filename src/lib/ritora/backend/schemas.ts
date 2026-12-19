@@ -371,3 +371,66 @@ export function validationBody(error: z.ZodError, where: 'body' | 'query') {
 export function allowsLocationStays(classification: unknown): boolean {
   return classification === 'business';
 }
+
+/**
+ * One correction of a vehicle's odometer reading, as the iPhone records it. It is an
+ * administration line, never a trip: it adds no distance to business or private totals.
+ */
+export const odometerCorrectionSchema = z.object({
+  id,
+  vehicle_id: id,
+  recorded_at: moment,
+  previous_reading_kilometers: amount,
+  reading_kilometers: z.number().min(0),
+  source: z.string().trim().max(100).optional(),
+  note: text(2000).optional(),
+  client_updated_at: moment,
+});
+export type OdometerCorrectionInput = z.infer<typeof odometerCorrectionSchema>;
+
+const page = {
+  limit: z.coerce.number().int().min(1).max(500).default(100),
+  offset: z.coerce.number().int().min(0).default(0),
+};
+
+export const odometerCorrectionListQuerySchema = z.object({
+  vehicle_id: id.optional(),
+  recorded_after: moment.optional(),
+  recorded_before: moment.optional(),
+  ...page,
+});
+export type OdometerCorrectionListQuery = z.infer<typeof odometerCorrectionListQuerySchema>;
+
+export const odometerCorrectionDeletionQuerySchema = z.object({ deleted_after: moment.optional(), ...page });
+export type OdometerCorrectionDeletionQuery = z.infer<typeof odometerCorrectionDeletionQuerySchema>;
+
+/** What is stored for a correction; text the sender left out gets its default. */
+export function odometerCorrectionValues(input: OdometerCorrectionInput): Row {
+  return {
+    id: input.id,
+    vehicle_id: input.vehicle_id,
+    recorded_at: new Date(input.recorded_at).toISOString(),
+    previous_reading_kilometers: input.previous_reading_kilometers ?? null,
+    reading_kilometers: input.reading_kilometers,
+    source: input.source ? input.source : 'Manual correction',
+    note: input.note ?? '',
+    client_updated_at: new Date(input.client_updated_at).toISOString(),
+  };
+}
+
+/** A stored correction as the API returns it: without the owner. */
+export function odometerCorrectionResponse(row: Row): Row {
+  const { user_id: _owner, ...rest } = row;
+  return rest;
+}
+
+/** Answer to a copy that is older than the stored one: nothing was overwritten, and the sender is told. */
+export function staleCorrectionBody(serverClientUpdatedAt: string) {
+  return {
+    detail: {
+      code: 'newer_copy_stored' as const,
+      server_client_updated_at: serverClientUpdatedAt,
+      message: 'A newer copy of this odometer correction is already stored. Fetch it; nothing was overwritten.',
+    },
+  };
+}

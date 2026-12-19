@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { exportRows } from './records.server';
 import { exportStays } from './stays.server';
+import { exportCorrections } from './corrections.server';
 import { getDisplaySettings } from './preferences.server';
 import { anonClient, fail, requireCaller } from './supabase.server';
 
@@ -55,6 +56,7 @@ export async function exportAccount(request: Request) {
     preferences: await getDisplaySettings(caller),
     ...(await exportRows(caller)),
     location_stays: await exportStays(caller),
+    odometer_corrections: await exportCorrections(caller),
   };
 }
 
@@ -77,7 +79,7 @@ export async function deleteAccount(request: Request, password: string): Promise
 }
 
 async function removeRecords(userId: string): Promise<void> {
-  for (const table of ['ritora_user_preferences', 'ritora_app_store_subscriptions', 'ritora_integration_keys', 'ritora_iphone_links', 'ritora_location_stays', 'ritora_trips', 'ritora_trip_deletions', 'ritora_location_stay_deletions', 'ritora_projects', 'ritora_customers', 'ritora_vehicles'] as const) {
+  for (const table of ['ritora_account_trials', 'ritora_user_preferences', 'ritora_app_store_subscriptions', 'ritora_integration_keys', 'ritora_iphone_links', 'ritora_location_stays', 'ritora_trips', 'ritora_trip_deletions', 'ritora_location_stay_deletions', 'ritora_odometer_corrections', 'ritora_odometer_correction_deletions', 'ritora_projects', 'ritora_customers', 'ritora_vehicles'] as const) {
     const { error } = await supabaseAdmin.from(table).delete().eq('user_id', userId);
     if (error) throw new Error(`delete ${table}: ${error.message}`);
   }

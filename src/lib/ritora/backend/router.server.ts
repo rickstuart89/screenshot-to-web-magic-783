@@ -6,6 +6,7 @@ import * as keys from './keys.server';
 import * as subscription from './subscription.server';
 import * as stays from './stays.server';
 import * as preferences from './preferences.server';
+import * as corrections from './corrections.server';
 import { apiPathParts, appStoreNotificationSchema, appStoreSubmitSchema, displaySettingsSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
@@ -14,6 +15,9 @@ import {
   locationStaySchema,
   loginSchema,
   monthlyQuerySchema,
+  odometerCorrectionDeletionQuerySchema,
+  odometerCorrectionListQuerySchema,
+  odometerCorrectionSchema,
   passwordResetConfirmSchema,
   passwordResetRequestSchema,
   projectSchema,
@@ -131,6 +135,31 @@ async function route(request: Request, method: string, parts: string[], url: URL
       return empty();
     }
     throw fail(404, 'Not Found');
+  }
+
+  // Odometer corrections are administration lines of a vehicle: a signed-in session only.
+  if (area === 'odometer-corrections') {
+    const caller = await requireCaller(request);
+    if (at('odometer-corrections') && method === 'GET') return json(await corrections.listCorrections(caller, query(url, odometerCorrectionListQuerySchema)));
+    if (at('odometer-corrections', 'deletions') && method === 'GET') return json(await corrections.listCorrectionDeletions(caller, query(url, odometerCorrectionDeletionQuerySchema)));
+    throw fail(parts.length === 1 ? 405 : 404, parts.length === 1 ? 'Method Not Allowed' : 'Not Found');
+  }
+
+  if (area === 'vehicles' && third === 'odometer-corrections' && second) {
+    const caller = await requireCaller(request);
+    const correctionId = parts[3];
+    if (parts.length === 3 && method === 'GET') return json(await corrections.listVehicleCorrections(caller, second, query(url, odometerCorrectionListQuerySchema)));
+    if (parts.length === 4 && correctionId) {
+      if (method === 'PUT') {
+        const result = await corrections.putCorrection(caller, second, correctionId, await body(request, odometerCorrectionSchema));
+        return json(result.row, result.created ? 201 : 200);
+      }
+      if (method === 'DELETE') {
+        await corrections.deleteCorrection(caller, second, correctionId);
+        return empty();
+      }
+    }
+    throw fail(parts.length <= 4 ? 405 : 404, parts.length <= 4 ? 'Method Not Allowed' : 'Not Found');
   }
 
   if (area === 'vehicles' || area === 'customers' || area === 'projects') {

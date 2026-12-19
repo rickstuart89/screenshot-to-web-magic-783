@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
-import { APP_STORE_BUNDLE_ID, APP_STORE_PRODUCTS, subscriptionView, type Subscription, type SubscriptionRow } from '../subscription';
+import { APP_STORE_BUNDLE_ID, APP_STORE_PRODUCTS, subscriptionView, type AccountTrial, type Subscription, type SubscriptionRow } from '../subscription';
 import { AppleSignatureError, verifyAppleJws } from './apple-jws';
 import { appStoreRenewal, appStoreTransaction, type AppStoreTransaction } from './schemas';
 import { fail, type Caller } from './supabase.server';
@@ -26,7 +26,12 @@ function bundleId(trust: Trust): string {
 export async function getSubscription(caller: Caller): Promise<Subscription> {
   const { data, error } = await caller.db.from('ritora_app_store_subscriptions').select(COLUMNS).eq('user_id', caller.userId).limit(50);
   if (error) throw new Error(`subscription: ${error.message}`);
-  return subscriptionView((data ?? []) as SubscriptionRow[], caller.userId, new Date());
+  // Recorded once per account from its registration; no device or browser can restart it.
+  const trial = await caller.db.rpc('ritora_account_trial');
+  if (trial.error) throw new Error(`account trial: ${trial.error.message}`);
+  const found = ((trial.data ?? []) as AccountTrial[])[0];
+  const period = found ? { trial_started_at: new Date(found.trial_started_at).toISOString(), trial_ends_at: new Date(found.trial_ends_at).toISOString() } : null;
+  return subscriptionView((data ?? []) as SubscriptionRow[], caller.userId, new Date(), period);
 }
 
 async function verified(jws: string, trust: Trust): Promise<Record<string, unknown>> {

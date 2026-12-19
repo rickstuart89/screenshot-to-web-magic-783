@@ -1,14 +1,26 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ChevronLeft, ChevronRight, Plus, Route as RouteIcon, SlidersHorizontal } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Gauge, Plus, Route as RouteIcon, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useWebMCP } from 'use-webmcp-tool';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { runWebMCPTool } from '@/lib/webmcp-telemetry';
-import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatDistance, vehicleLabel } from '@/lib/ritora/contract';
+import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatDistance, formatWholeDistance, tripTimeline, vehicleLabel } from '@/lib/ritora/contract';
+import { deleteOdometerCorrectionFn } from './api.functions';
 import { PageHeading } from './shell';
 import { useDistanceUnit } from './distance-unit';
 import { TripForm } from './trip-form';
-import type { TripList, Vehicle } from '@/lib/ritora/types';
+import type { OdometerCorrection, TripList, Vehicle } from '@/lib/ritora/types';
 
 export interface TripFilterState {
   started_after: string;
@@ -29,8 +41,34 @@ function validDateValue(value: string): boolean {
 
 export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicles: Vehicle[]; filters: TripFilterState }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
+  const [toDelete, setToDelete] = useState<OdometerCorrection | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const unit = useDistanceUnit();
+  const timeline = tripTimeline(data.items, data.corrections);
+  const reading = (value: number | null) => (value === null ? 'Unknown' : `${formatWholeDistance(value, unit)} ${unit}`);
+  const vehicleName = (id: string) => {
+    const vehicle = vehicles.find((item) => item.id === id);
+    return vehicle ? vehicleLabel(vehicle) : 'Vehicle';
+  };
+
+  async function removeCorrection(correction: OdometerCorrection) {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    const result = await deleteOdometerCorrectionFn({ data: { vehicle_id: correction.vehicle_id, id: correction.id } }).catch(() => null);
+    setBusy(false);
+    setToDelete(null);
+    if (!result || !result.ok) {
+      setError(result ? result.message : 'The odometer correction was not deleted: there is no connection. Check your internet and try again.');
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ['ritora', 'trips'] });
+    setNotice('Odometer correction deleted. The current reading of the vehicle and your trips are unchanged.');
+  }
 
   /** One action for the filter form and the browser assistant: validates, then changes the list. */
   async function applyFilters(values: Omit<TripFilterState, 'page'>) {
@@ -107,7 +145,7 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
     <>
       <PageHeading
         title="Trips"
-        subtitle="Filter on date, vehicle and classification. Click a trip for the full details. Trips from the iPhone app do not all arrive here yet."
+        subtitle="Filter on date, vehicle and classification. Click a trip for the full details. Odometer corrections appear between the trips. Trips from the iPhone app do not all arrive here yet."
         action={
           <Button size="sm" onClick={() => setShowForm((value) => !value)}>
             <Plus className="mr-2 size-4" />
@@ -115,6 +153,17 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
           </Button>
         }
       />
+
+      {error && (
+        <div className="conflict-note" role="alert">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="connection-bar ok" role="status">
+          {notice}
+        </div>
+      )}
 
       {showForm && (
         <section className="panel activity-panel">
@@ -176,12 +225,19 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
             <RouteIcon />
             {data.items.length} trips on this page
           </div>
-          <span className="tag">Page {filters.page}</span>
+          <div className="flex items-center gap-2">
+            {data.corrections.length > 0 && (
+              <span className="tag">
+                {data.corrections.length} odometer {data.corrections.length === 1 ? 'correction' : 'corrections'}
+              </span>
+            )}
+            <span className="tag">Page {filters.page}</span>
+          </div>
         </div>
-        {data.items.length === 0 ? (
+        {timeline.length === 0 ? (
           <div className="empty-state">
             <RouteIcon />
-            <strong>No trips found</strong>
+            <strong>No trips or odometer corrections found</strong>
             Adjust the filters or add a trip.
           </div>
         ) : (
@@ -197,7 +253,41 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
                 </tr>
               </thead>
               <tbody>
-                {data.items.map((trip) => (
+                {timeline.map((entry) => {
+                  if (entry.kind === 'correction') {
+                    const { correction } = entry;
+                    return (
+                      <tr key={`correction-${correction.id}`} className="correction-row">
+                        <td>
+                          {formatDateTime(correction.recorded_at)}
+                          <small>{vehicleName(correction.vehicle_id)}</small>
+                        </td>
+                        <td colSpan={3}>
+                          <Gauge className="mr-2 inline size-4 align-text-bottom text-muted-foreground" aria-hidden="true" />
+                          {reading(correction.previous_reading_kilometers)} → {reading(correction.reading_kilometers)}
+                          <small>
+                            {correction.note ? `${correction.source} · ${correction.note}` : correction.source} · Not a trip; adds no distance to your totals.
+                          </small>
+                        </td>
+                        <td>
+                          <div className="flex items-center gap-2">
+                            <span className="tag">Odometer correction</span>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={busy}
+                              aria-label={`Delete odometer correction of ${formatDateTime(correction.recorded_at)}`}
+                              onClick={() => setToDelete(correction)}
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  }
+                  const { trip } = entry;
+                  return (
                   <tr key={trip.id}>
                     <td>
                       <Link to="/trips/$tripId" params={{ tripId: trip.id }}>
@@ -216,7 +306,8 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
                       </span>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -237,6 +328,31 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
           </div>
         </div>
       </section>
+
+      <AlertDialog open={toDelete !== null} onOpenChange={(open) => !open && !busy && setToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this odometer correction?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {toDelete &&
+                `The correction of ${formatDateTime(toDelete.recorded_at)} for ${vehicleName(toDelete.vehicle_id)} (${reading(toDelete.previous_reading_kilometers)} → ${reading(toDelete.reading_kilometers)}) will be removed from the history. `}
+              The current reading of the vehicle and your trips stay as they are. You cannot undo this.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busy}
+              onClick={(event) => {
+                event.preventDefault();
+                if (toDelete) void removeCorrection(toDelete);
+              }}
+            >
+              Yes, delete the correction
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

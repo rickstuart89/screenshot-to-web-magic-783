@@ -3,7 +3,7 @@
 The RITORA REST API runs in this project itself (decision 2026-12-16). The website and the iPhone app use the same API and the same accounts.
 
 ## Leading contract
-`docs/ritora-openapi.json` is the shared contract (OpenAPI 3.1.0, contract version 1.6.0). On 2026-12-17 four iPhone actions were added at the user's request. Field names, classifications and error shapes follow it; the website translates those into the words on screen.
+`docs/ritora-openapi.json` is the shared contract (OpenAPI 3.1.0, contract version 1.7.0). On 2026-12-17 four iPhone actions were added at the user's request. Field names, classifications and error shapes follow it; the website translates those into the words on screen.
 
 ## Parts
 - API: `src/lib/ritora/backend/` — `router.server.ts` (addresses), `auth.server.ts` (accounts), `records.server.ts` (vehicles, customers, projects, trips, reports), `schemas.ts` (input rules, tested).
@@ -94,6 +94,25 @@ At the user's request, following the briefing from the iPhone side. Contract ver
 - There is no `deleted_at` on the trip itself and no change to existing trip fields. The change history of a deleted trip is not kept; only ID and moment remain.
 - Website: button with confirmation at the bottom of the trip page. Briefing for Xcode: `docs/ritora-ios-ritten-verwijderen.md`.
 - Tested with test accounts in API and website (30 checks, then cleaned up); not yet with a real iPhone.
+
+## Odometer corrections (2026-12-19, contract 1.7.0)
+Asked by the user through the briefing from the iPhone side. Reply for Xcode: `docs/ritora-ios-odometer-corrections.md`.
+- Routes: `GET /vehicles/{vehicle_id}/odometer-corrections`, `PUT` and `DELETE /vehicles/{vehicle_id}/odometer-corrections/{correction_id}`, `GET /odometer-corrections` (`vehicle_id`, `recorded_after`, `recorded_before` exclusive) and `GET /odometer-corrections/deletions` (`deleted_after` inclusive). Bare lists, oldest first, `limit` and `offset`.
+- A correction is an administration line: no trip is created, no total or report changes, and the vehicle's `current_odometer` is not touched by storing or deleting one.
+- `PUT` sends the whole correction: 201 new, 200 afterwards. An older `client_updated_at` is refused by the database itself and answered with 409 (`newer_copy_stored`); a correction cannot move to another vehicle (409).
+- Deleting always gives 204 and remembers the ID in `ritora_odometer_correction_deletions`, also for a correction that never arrived; a later `PUT` gives 410. Signed-in users cannot delete rows directly, only through `ritora_delete_odometer_correction`.
+- Only a signed-in session; keys for external systems and assistant connections get 403.
+- In the account export as `odometer_corrections`; removed with the vehicle or the account.
+- Website: shown between the trips on `/trips`, each on exactly one page, hidden under a classification filter, with delete after confirmation. The website does not create corrections itself; editing a vehicle's current reading there records no correction.
+- Gap: the website has no CSV or PDF export, so corrections are only in the JSON account export.
+- Tested with two test accounts in API and website (30 checks, then cleaned up); not with a real iPhone.
+
+## Account-wide free trial (2026-12-19, contract 1.7.0)
+- User decisions: 14 days from the account's registration, also for existing accounts; the website does not block anything yet.
+- `ritora_account_trials` holds start and end once per account; only the server writes it (backfill for existing accounts, `ritora_account_trial()` for new ones). A client cannot restart it.
+- `GET /subscription` adds `trial_started_at`, `trial_ends_at`, `access_status`, `can_use_website` (always true for now), `can_sync` and `can_export`. A paid plan or its grace period wins over the trial.
+- Nothing is enforced on the server: uploads are not refused and plan limits are not applied.
+- Gap: deleting an account and registering again with the same email address gives a new trial.
 
 ## Choices the contract says nothing about
 - `POST` on vehicles, customers and projects with an existing id updates that record, so a repeated synchronisation gives no error.

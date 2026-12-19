@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "RITORA API",
-    "version": "1.6.0",
-    "description": "RITORA API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location), permanent trip removal and account-specific distance display units. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
+    "version": "1.7.0",
+    "description": "RITORA API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location), permanent trip removal, account-specific distance display units and the history of odometer corrections per vehicle and an account-wide free trial. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
   },
   "servers": [
     {
@@ -32,6 +32,9 @@
     },
     {
       "name": "settings"
+    },
+    {
+      "name": "odometer-corrections"
     }
   ],
   "security": [
@@ -2254,7 +2257,7 @@
     "/api/v1/subscription": {
       "get": {
         "summary": "Subscription of the signed-in account",
-        "description": "Returns the plan that now applies. Subscriptions are bought in the iPhone app through the App Store; the website has no payment route of its own. app_account_token is the value the iPhone app passes as appAccountToken with a purchase.",
+        "description": "Returns the plan that now applies. Subscriptions are bought in the iPhone app through the App Store; the website has no payment route of its own. app_account_token is the value the iPhone app passes as appAccountToken with a purchase. Since contract 1.7.0 the answer also carries the account-wide 14-day trial (trial_started_at, trial_ends_at) and the access the server derives from it (access_status, can_use_website, can_sync, can_export); a client never declares a trial or a plan itself.",
         "tags": [
           "subscription"
         ],
@@ -2738,6 +2741,499 @@
         ],
         "description": "Only explicitly business-classified trips are eligible. Private, mixed and unclassified trips are excluded. Non-business trip reads return an empty list; the account list only returns business visits. "
       }
+    },
+    "/api/v1/vehicles/{vehicle_id}/odometer-corrections": {
+      "get": {
+        "summary": "Odometer corrections of one vehicle (bare array)",
+        "tags": [
+          "odometer-corrections"
+        ],
+        "description": "Bare array without a total, oldest first (recorded_at ascending, then id). Read pages with limit and offset until a page is shorter than limit.",
+        "responses": {
+          "200": {
+            "description": "Corrections in ascending order of recorded_at.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OdometerCorrectionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keys for external systems and assistant connections have no access to odometer corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/vehicle_id"
+          },
+          {
+            "name": "recorded_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Recorded at or after this time (inclusive)."
+          },
+          {
+            "name": "recorded_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Exclusive upper bound for recorded_at."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/odometer-corrections/{correction_id}": {
+      "put": {
+        "summary": "Store an odometer correction or update it (repeatable)",
+        "tags": [
+          "odometer-corrections"
+        ],
+        "description": "Sends the whole correction. If the correction ID does not exist yet, it is created (201); otherwise updated (200). Repeating with the same content changes nothing and gives 200. Only a copy with a client_updated_at equal to or newer than the stored one is written; an older copy gives 409 with code newer_copy_stored and nothing is overwritten. A correction cannot move to another vehicle (409). A deleted correction is never stored again (410). The vehicle's current_odometer and existing trips are not changed, and no trip is created.",
+        "responses": {
+          "200": {
+            "description": "Correction updated, or already stored with this content.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OdometerCorrectionResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Correction created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OdometerCorrectionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keys for external systems and assistant connections have no access to odometer corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Vehicle not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A newer copy is already stored (code newer_copy_stored), or this correction ID belongs to another vehicle (detail is a text).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OdometerCorrectionConflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "This correction was deleted earlier and will not be stored again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/vehicle_id"
+          },
+          {
+            "$ref": "#/components/parameters/correction_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OdometerCorrectionPayload"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an odometer correction (repeatable)",
+        "tags": [
+          "odometer-corrections"
+        ],
+        "description": "Also returns 204 when the correction is already gone or never reached the server; the ID is remembered either way, so a later PUT with the same correction_id gives 410. Deleting does not change the vehicle's current_odometer or any trip; changing the current reading needs a separate PUT /vehicles/{vehicle_id}.",
+        "responses": {
+          "204": {
+            "description": "Correction is gone; no response body."
+          },
+          "401": {
+            "description": "Authentication is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keys for external systems and assistant connections have no access to odometer corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This correction ID belongs to another vehicle.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/vehicle_id"
+          },
+          {
+            "$ref": "#/components/parameters/correction_id"
+          }
+        ]
+      }
+    },
+    "/api/v1/odometer-corrections": {
+      "get": {
+        "summary": "Odometer corrections of all vehicles (bare array)",
+        "tags": [
+          "odometer-corrections"
+        ],
+        "description": "Bare array without a total, oldest first (recorded_at ascending, then id). Read pages with limit and offset until a page is shorter than limit.",
+        "responses": {
+          "200": {
+            "description": "Corrections in ascending order of recorded_at.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OdometerCorrectionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keys for external systems and assistant connections have no access to odometer corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recorded_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Recorded at or after this time (inclusive)."
+          },
+          {
+            "name": "recorded_before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Exclusive upper bound for recorded_at."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/odometer-corrections/deletions": {
+      "get": {
+        "summary": "List of deleted odometer corrections (bare array), to apply deletions on other devices",
+        "tags": [
+          "odometer-corrections"
+        ],
+        "description": "Returns the IDs of deleted corrections, oldest deletion first (deleted_at ascending, then id). A client stores the deleted_at of the last processed item and asks for deleted_after with that value next time; the bound is inclusive, so the same item can come back once and must then be ignored. Corrections that disappeared together with their vehicle are listed too. The list is kept while the account exists.",
+        "responses": {
+          "200": {
+            "description": "Deleted corrections in ascending order of deletion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OdometerCorrectionDeletion"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication is missing or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keys for external systems and assistant connections have no access to odometer corrections.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "deleted_after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Deleted at or after this time (inclusive)."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2800,6 +3296,17 @@
           "maxLength": 100
         },
         "description": "Visit ID, chosen by the iPhone app and stable for this visit."
+      },
+      "correction_id": {
+        "name": "correction_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": "Correction ID, chosen by the client and stable for this correction."
       }
     },
     "schemas": {
@@ -3930,7 +4437,8 @@
           "customers",
           "projects",
           "trips",
-          "location_stays"
+          "location_stays",
+          "odometer_corrections"
         ],
         "properties": {
           "exported_at": {
@@ -3968,6 +4476,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LocationStayResponse"
+            }
+          },
+          "odometer_corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OdometerCorrectionResponse"
             }
           }
         }
@@ -4153,7 +4667,13 @@
           "expires_at",
           "will_renew",
           "environment",
-          "app_account_token"
+          "app_account_token",
+          "trial_started_at",
+          "trial_ends_at",
+          "access_status",
+          "can_use_website",
+          "can_sync",
+          "can_export"
         ],
         "properties": {
           "active": {
@@ -4230,6 +4750,46 @@
             "type": "string",
             "format": "uuid",
             "description": "Pass this value as appAccountToken when purchasing in StoreKit."
+          },
+          "trial_started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Start of the account's one free trial: the moment the account was registered. The same on every device; reinstalling, a second iPhone or a new session never restarts it."
+          },
+          "trial_ends_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "trial_started_at plus 14 days, in UTC."
+          },
+          "access_status": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "active",
+              "grace_period",
+              "expired",
+              "revoked",
+              "none"
+            ],
+            "description": "What applies now, decided by the server. active and grace_period come from the verified App Store subscription and win over the trial; trial while the 14 days run; otherwise expired or revoked, or none when no trial is known."
+          },
+          "can_use_website": {
+            "type": "boolean",
+            "description": "Always true for now: the website is not blocked after the trial yet (owner decision 2026-12-19)."
+          },
+          "can_sync": {
+            "type": "boolean",
+            "description": "True for trial, active and grace_period. When false the iPhone app keeps new trips locally and holds its upload queue back; the server itself does not refuse uploads yet."
+          },
+          "can_export": {
+            "type": "boolean",
+            "description": "True for trial, active and grace_period."
           }
         }
       },
@@ -4400,6 +4960,181 @@
             "type": "string",
             "format": "date-time",
             "description": "Moment when the server recorded the deletion."
+          }
+        }
+      },
+      "OdometerCorrectionPayload": {
+        "type": "object",
+        "description": "One correction of a vehicle's odometer reading. An administration line: it is not a trip and adds no distance to any total. Storing it does not change the vehicle's current_odometer; send that through POST or PUT /vehicles as before.",
+        "required": [
+          "id",
+          "vehicle_id",
+          "recorded_at",
+          "reading_kilometers",
+          "client_updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Equal to correction_id in the address."
+          },
+          "vehicle_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Equal to vehicle_id in the address."
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment the reading was corrected. Fractional seconds and any time zone offset are accepted; stored and returned in UTC."
+          },
+          "previous_reading_kilometers": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Reading before the correction, in kilometres. Null or omitted when no earlier reading was known."
+          },
+          "reading_kilometers": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Reading after the correction, in kilometres, also when the user sees miles."
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "Manual correction",
+            "description": "Free text: where the correction came from."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "default": ""
+          },
+          "client_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment the client last changed this correction. Decides which copy wins."
+          }
+        }
+      },
+      "OdometerCorrectionResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "vehicle_id",
+          "recorded_at",
+          "previous_reading_kilometers",
+          "reading_kilometers",
+          "source",
+          "note",
+          "client_updated_at",
+          "updated_at",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Equal to correction_id in the address."
+          },
+          "vehicle_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Equal to vehicle_id in the address."
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment the reading was corrected. Fractional seconds and any time zone offset are accepted; stored and returned in UTC."
+          },
+          "previous_reading_kilometers": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Reading before the correction, in kilometres. Null or omitted when no earlier reading was known."
+          },
+          "reading_kilometers": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Reading after the correction, in kilometres, also when the user sees miles."
+          },
+          "source": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "client_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment the client last changed this correction. Decides which copy wins."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "OdometerCorrectionDeletion": {
+        "type": "object",
+        "required": [
+          "id",
+          "vehicle_id",
+          "deleted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The client ID of the deleted correction."
+          },
+          "vehicle_id": {
+            "type": "string"
+          },
+          "deleted_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Moment when the server recorded the deletion."
+          }
+        }
+      },
+      "OdometerCorrectionConflict": {
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "object",
+            "required": [
+              "code",
+              "server_client_updated_at",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "const": "newer_copy_stored"
+              },
+              "server_client_updated_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
           }
         }
       }
