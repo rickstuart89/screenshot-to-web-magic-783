@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "sdk_version": "3.7.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://etpivugknwhzciouehrf.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "ritora",
+      "version": "0.1.0",
+      "title": "Ritora"
+    },
+    "tools": [
+      {
+        "name": "list_trips",
+        "title": "List trips",
+        "description": "List the signed-in user's trips, newest first, optionally filtered by period, vehicle and classification. Distances are in kilometres; GPS distance, corrected distance and odometer readings are separate fields. A trip is business only when classified as business.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "started_after": {
+              "description": "Only trips starting on or after this ISO 8601 date-time, e.g. 2026-12-01T00:00:00Z.",
+              "type": "string",
+              "maxLength": 40
+            },
+            "started_before": {
+              "description": "Only trips starting before this ISO 8601 date-time.",
+              "type": "string",
+              "maxLength": 40
+            },
+            "vehicle_id": {
+              "description": "Only trips of this vehicle; ids come from list_vehicles.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "classification": {
+              "description": "pending means not classified yet.",
+              "type": "string",
+              "enum": [
+                "pending",
+                "business",
+                "private",
+                "mixed"
+              ]
+            },
+            "limit": {
+              "description": "Number of trips to return, 50 by default.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "offset": {
+              "description": "Number of trips to skip, for the next page.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_trip",
+        "title": "Get trip",
+        "description": "Read one of the signed-in user's trips in full, including its change history. Distances are in kilometres.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "trip_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "The trip id, as returned by list_trips."
+            }
+          },
+          "required": [
+            "trip_id"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_vehicles",
+        "title": "List vehicles",
+        "description": "List the signed-in user's vehicles. Odometer readings are in kilometres.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_mileage_report",
+        "title": "Get mileage report",
+        "description": "Read the signed-in user's mileage totals for one month, or for a whole year when no month is given: trip count, total, business and private kilometres, and how many trips are still unclassified or incomplete.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2200,
+              "description": "Calendar year, e.g. 2026."
+            },
+            "month": {
+              "description": "Month 1-12; leave out for the yearly report.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "year"
+          ],
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
