@@ -2,7 +2,8 @@
 
 ## Now
 - [x] Create six RITORA-branded authentication email templates and protected managed email routes.
-- [ ] Activate custom auth email delivery — awaits sender domain verification for notify.manandcam.nl and publication. Password reset remains parked in the app.
+- [x] Connect the existing RITORA authentication templates to the selected ritora.online sender domain without replacing their branding.
+- [ ] Activate custom auth email delivery — awaits Lovable-managed verification for ritora.online and publication. Password reset remains parked in the app.
 - [x] Filter Time on location by date, location and visit status; show daily/location totals and decimal hours for invoice preparation. URL persistence, overnight/month-boundary allocation, shortcuts and mobile checked; 92 tests pass.
 - [x] Restrict location visits to explicitly business trips in storage access, API and website; test private/mixed/unclassified exclusion.
 - [x] Remove Customers and Projects from website navigation, forms and homepage; keep existing data and API compatibility (confirmed by user).

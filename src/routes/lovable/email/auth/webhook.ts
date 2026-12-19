@@ -10,8 +10,8 @@ import { ReauthenticationEmail } from "@/lib/email-templates/reauthentication";
 
 // Configuration
 const SITE_NAME = "RITORA";
-const SENDER_DOMAIN = "notify.manandcam.nl";
-const FROM_DOMAIN = "notify.manandcam.nl";
+const SENDER_DOMAIN = "ritora.online";
+const FROM_DOMAIN = "ritora.online";
 const SITE_URL = "https://ritora.online";
 
 // The SDK handler owns verification, dispatch, and retry semantics; this file
