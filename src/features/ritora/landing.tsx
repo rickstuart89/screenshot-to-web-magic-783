@@ -110,7 +110,7 @@ const plans = [
     items: [
       'Everything in Personal',
       'Multiple vehicles',
-      'Full change history',
+      'Audit trail',
       'Read-only keys for accounting and other systems',
     ],
   },
