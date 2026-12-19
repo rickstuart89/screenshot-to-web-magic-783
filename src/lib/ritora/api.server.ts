@@ -149,7 +149,7 @@ function messageFor(status: number, body: unknown): string {
   return detail || 'The API gave an unexpected answer.';
 }
 
-async function refreshTokens(refreshToken: string): Promise<string | null> {
+async function refreshTokens(refreshToken: string): Promise<{ access: string; refresh: string | null } | null> {
   const result = await safeRequest('/auth/refresh', { method: 'POST', body: { refresh_token: refreshToken }, auth: false }, null);
   if (result.status < 200 || result.status >= 300) return null;
   const body = result.body && typeof result.body === 'object' ? (result.body as Record<string, unknown>) : null;
@@ -157,7 +157,28 @@ async function refreshTokens(refreshToken: string): Promise<string | null> {
   if (!access) return null;
   const nextRefresh = body && typeof body['refresh_token'] === 'string' ? body['refresh_token'] : storedTokens().refresh;
   storeTokens({ access, refresh: nextRefresh, email: storedTokens().email });
-  return access;
+  return { access, refresh: nextRefresh };
+}
+
+function expiresSoon(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob((token.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: unknown };
+    return typeof payload.exp !== 'number' || payload.exp * 1000 < Date.now() + 60_000;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * The signed-in session with an access token that is still valid, refreshed first when needed.
+ * For server code that must act as the user towards the account service; never return it to the browser.
+ */
+export async function sessionTokens(): Promise<{ access: string; refresh: string } | null> {
+  const tokens = storedTokens();
+  if (!tokens.refresh) return null;
+  if (tokens.access && !expiresSoon(tokens.access)) return { access: tokens.access, refresh: tokens.refresh };
+  const refreshed = await refreshTokens(tokens.refresh);
+  return refreshed && refreshed.refresh ? { access: refreshed.access, refresh: refreshed.refresh } : null;
 }
 
 /**
@@ -174,7 +195,7 @@ export async function apiCall<T>(path: string, options: CallOptions = {}): Promi
   if (result.status === 401 && useAuth && tokens.refresh) {
     const refreshed = await refreshTokens(tokens.refresh);
     if (refreshed) {
-      access = refreshed;
+      access = refreshed.access;
       result = await safeRequest(path, options, access);
     } else {
       clearTokens();

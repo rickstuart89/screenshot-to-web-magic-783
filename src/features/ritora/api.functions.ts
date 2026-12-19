@@ -22,6 +22,7 @@ import { contractGuide } from '@/lib/ritora/openapi.server';
 import type { ApiGuide } from '@/lib/ritora/openapi';
 import type { IntegrationKey, NewIntegrationKey } from '@/lib/ritora/integrations';
 import type { Subscription } from '@/lib/ritora/subscription';
+import type { ConsentDecision, ConsentRequest } from '@/lib/ritora/oauth-consent.server';
 
 export const displaySettingsFn = createServerFn({ method: 'GET' }).handler(async (): Promise<DisplaySettings> => {
   const result = await apiCall<DisplaySettings>('/settings');
@@ -184,6 +185,21 @@ async function openSession(email: string, password: string): Promise<boolean> {
   storeTokens({ access, refresh: stringField(result.data, 'refresh_token'), email });
   return true;
 }
+
+/** The consent page for assistants: the request is looked up and decided server-side, as the signed-in user. */
+export const consentRequestFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ authorization_id: z.string().min(1).max(200) }))
+  .handler(async ({ data }): Promise<ConsentRequest> => {
+    const { consentRequest } = await import('@/lib/ritora/oauth-consent.server');
+    return consentRequest(data.authorization_id);
+  });
+
+export const decideConsentFn = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({ authorization_id: z.string().min(1).max(200), approve: z.boolean() }))
+  .handler(async ({ data }): Promise<ConsentDecision> => {
+    const { decideConsent } = await import('@/lib/ritora/oauth-consent.server');
+    return decideConsent(data.authorization_id, data.approve);
+  });
 
 export const sessionFn = createServerFn({ method: 'GET' }).handler(async (): Promise<Session> => {
   const { access, email } = storedTokens();

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, Plus, Route as RouteIcon, SlidersHorizontal } from 'lucide-react';
+import { useWebMCP } from 'use-webmcp-tool';
 import { Button } from '@/components/ui/button';
+import { runWebMCPTool } from '@/lib/webmcp-telemetry';
 import { CLASSIFICATIONS, classificationLabel, formatDateTime, formatDistance, vehicleLabel } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
 import { useDistanceUnit } from './distance-unit';
@@ -16,25 +18,86 @@ export interface TripFilterState {
   page: number;
 }
 
+/** Same acceptance as the date fields themselves: empty, or a date the browser's date input keeps. */
+function validDateValue(value: string): boolean {
+  if (value === '') return true;
+  const probe = document.createElement('input');
+  probe.type = 'date';
+  probe.value = value;
+  return probe.value === value;
+}
+
 export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicles: Vehicle[]; filters: TripFilterState }) {
   const navigate = useNavigate();
   const [showForm, setShowForm] = useState(false);
   const unit = useDistanceUnit();
 
+  /** One action for the filter form and the browser assistant: validates, then changes the list. */
+  async function applyFilters(values: Omit<TripFilterState, 'page'>) {
+    for (const [label, value] of [['From', values.started_after], ['To', values.started_before]] as const) {
+      if (typeof value !== 'string' || !validDateValue(value)) throw new Error(`${label} must be a date written as YYYY-MM-DD, or empty.`);
+    }
+    if (values.vehicle_id !== '' && !vehicles.some((vehicle) => vehicle.id === values.vehicle_id)) throw new Error('Unknown vehicle; use an id from the vehicle list, or leave it empty.');
+    if (values.classification !== '' && !(CLASSIFICATIONS as readonly string[]).includes(values.classification)) {
+      throw new Error(`Unknown classification; expected ${CLASSIFICATIONS.join(', ')} or empty.`);
+    }
+    await navigate({ to: '/trips', search: { ...values, page: 1 } });
+  }
+
   function apply(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    void navigate({
-      to: '/trips',
-      search: {
-        started_after: String(fields.get('started_after') ?? ''),
-        started_before: String(fields.get('started_before') ?? ''),
-        vehicle_id: String(fields.get('vehicle_id') ?? ''),
-        classification: String(fields.get('classification') ?? ''),
-        page: 1,
-      },
-    });
+    void applyFilters({
+      started_after: String(fields.get('started_after') ?? ''),
+      started_before: String(fields.get('started_before') ?? ''),
+      vehicle_id: String(fields.get('vehicle_id') ?? ''),
+      classification: String(fields.get('classification') ?? ''),
+    }).catch(() => undefined);
   }
+
+  useWebMCP({
+    name: 'list_shown_trips',
+    description: 'List the trips currently shown on the RITORA Trips page, with the active filters and page number. Distances are in the unit the user chose.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool('list_shown_trips', () => {
+        const active = `Page ${filters.page}; from ${filters.started_after || 'any'}; to ${filters.started_before || 'any'}; vehicle ${filters.vehicle_id || 'all'}; classification ${filters.classification || 'all'}.`;
+        const vehicleList = vehicles.length === 0 ? 'No vehicles.' : `Vehicles: ${vehicles.map((vehicle) => `${vehicle.id} = ${vehicleLabel(vehicle)}`).join('; ')}.`;
+        if (data.items.length === 0) return `${active}\n${vehicleList}\nNo trips shown.`;
+        const distance = (value: number | null) => (value === null ? 'none' : `${formatDistance(value, unit)} ${unit}`);
+        const rows = data.items.map(
+          (trip) =>
+            `${trip.id}: ${formatDateTime(trip.started_at)} | ${trip.origin_address || 'No starting point'} -> ${trip.destination_address || 'no destination'} | GPS ${distance(trip.gps_distance_kilometers)} | corrected ${distance(trip.corrected_distance_kilometers)} | ${classificationLabel(trip.classification)}`,
+        );
+        return `${active}\n${vehicleList}\n${rows.join('\n')}\n${data.hasMore ? 'There are more trips than this page.' : 'There are no more trips than these.'}`;
+      }),
+  });
+
+  useWebMCP({
+    name: 'filter_trips',
+    description: 'Change which trips the RITORA Trips page shows: by period, vehicle and classification. Every filter left out is cleared. Changes the view only, never the trips.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        started_after: { type: 'string', description: 'First day to show, YYYY-MM-DD.' },
+        started_before: { type: 'string', description: 'Last day to show, YYYY-MM-DD.' },
+        vehicle_id: { type: 'string', description: 'A vehicle id from list_shown_trips.' },
+        classification: { type: 'string', enum: [...CLASSIFICATIONS], description: 'Trip classification; pending means unclassified.' },
+      },
+      additionalProperties: false,
+    },
+    execute: (input: Partial<Omit<TripFilterState, 'page'>>) =>
+      runWebMCPTool('filter_trips', async () => {
+        await applyFilters({
+          started_after: input.started_after ?? '',
+          started_before: input.started_before ?? '',
+          vehicle_id: input.vehicle_id ?? '',
+          classification: input.classification ?? '',
+        });
+        return 'Filters applied; showing page 1.';
+      }),
+  });
 
   function go(page: number) {
     void navigate({ to: '/trips', search: { ...filters, page } });

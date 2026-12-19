@@ -5,7 +5,8 @@ import { ArrowRight, Mail, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { loginFn, registerFn } from './api.functions';
 
-export function AuthForm() {
+/** `next` is an already validated path on this site to return to after signing in. */
+export function AuthForm({ next = '' }: { next?: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -41,6 +42,11 @@ export function AuthForm() {
       return;
     }
 
+    if (next && next !== '/') {
+      // A connection request from an assistant waits at this address, with its request id.
+      await navigate({ href: next, replace: true });
+      return;
+    }
     await navigate({ to: '/dashboard', replace: true });
   }
 
@@ -51,7 +57,11 @@ export function AuthForm() {
       </div>
       <h1>{mode === 'signup' ? 'Create your RITORA account.' : 'Welcome back.'}</h1>
       <p className="subtitle mb-7">
-        {mode === 'signup' ? 'One account for the website and the iPhone app.' : 'Your trips and kilometres, in one place.'}
+        {next.startsWith('/.lovable/oauth/consent')
+          ? 'Sign in to continue connecting your assistant.'
+          : mode === 'signup'
+            ? 'One account for the website and the iPhone app.'
+            : 'Your trips and kilometres, in one place.'}
       </p>
       <form onSubmit={submit} className="flex flex-col gap-4">
         {mode === 'signup' && (
