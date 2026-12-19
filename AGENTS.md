@@ -50,4 +50,5 @@ use the editor.
 - App Store purchases count only after the server itself has verified Apple's signature chain, the app's bundle id and a known product; subscription rows are written solely by the server through `ritora_apply_app_store_transaction`, never by a client, and the Apple notification route trusts nothing but that signature.
 
 ## Email
+- Authentication email templates live in src/lib/email-templates and are dispatched by the managed email SDK in /lovable/email/auth; keep all six actions and SDK verification intact so authentication delivery remains secure and complete.
 - Export emails and password-reset emails are parked until the sender domain can be verified; do not promise an email in the interface or the API while sending is unavailable.
