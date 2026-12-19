@@ -24,7 +24,7 @@ export function LegalContact() {
   return (
     <p>
       RITORA is operated by MAN AND CAM. For questions about these terms or your privacy, email{' '}
-      <a href="mailto:info@ritora.online">info@ritora.online</a>.
+      <a href="mailto:info@stu-art.nl">info@stu-art.nl</a>.
     </p>
   );
 }

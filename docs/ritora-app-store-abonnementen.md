@@ -82,7 +82,7 @@ Through these notifications RITORA hears about renewals, cancellations, failed p
 - Test purchases (Sandbox and TestFlight) give access on RITORA as normal; under Settings → Subscription it then says that it is a test purchase.
 
 ### 7. What Apple requires on the purchase screen
-Name and duration of the subscription, the price per period, and working links to the **terms of use** and the **privacy policy**; the same links belong in App Store Connect (privacy policy URL and licence agreement). The pages now exist in the preview at `https://ritora.online/terms` and `https://ritora.online/privacy`. They list `info@ritora.online` as the contact address. Create that receiving mailbox or alias and publish the website before using the pages for submission.
+Name and duration of the subscription, the price per period, and working links to the **terms of use** and the **privacy policy**; the same links belong in App Store Connect (privacy policy URL and licence agreement). The pages now exist in the preview at `https://ritora.online/terms` and `https://ritora.online/privacy`. They list `info@stu-art.nl` as the contact address. The user selected this existing contact address. Publish the website before using the pages for submission.
 
 ---
 

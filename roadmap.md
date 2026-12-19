@@ -28,8 +28,8 @@
 - [ ] Check a real test purchase (Sandbox/TestFlight) end to end once the app and the publication are there.
 - [ ] Enforce plan limits (Personal: one vehicle; Business: customers, projects, keys) — only when buying in the app works, otherwise everyone is locked out.
 - [x] Public Terms of use and Privacy policy pages at /terms and /privacy, with RITORA styling and homepage links; publish before adding the URLs to the app and App Store Connect.
-- [x] Use info@ritora.online as the contact address on both legal pages.
-- [ ] Create and verify the receiving mailbox or alias info@ritora.online at the user's email provider; Lovable's sender-domain setup does not create an inbox.
+- [x] Use info@stu-art.nl as the contact address on both legal pages.
+- [x] Use the user’s existing info@stu-art.nl mailbox instead of provisioning a new RITORA inbox; app-email sending stays on ritora.online.
 - [x] Settings → Integrations · RITORA API: address, OpenAPI contract, authentication, status and routes (report from Xcode-AI 2026-12-17).
 - [x] Read-only keys per connection for external systems (user choice 2026-12-17): create, show once, revoke; only read trips, master data and reports.
 - [x] Add and test iPhone pairing through a one-time code (website and API).
