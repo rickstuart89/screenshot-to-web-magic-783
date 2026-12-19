@@ -150,7 +150,7 @@ export function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <div className="landing-kicker">MILEAGE TRACKING, MADE SIMPLE</div>
+            <div className="landing-kicker">14 DAYS FREE IN THE IPHONE APP</div>
             <h1>
               Every journey. Every kilometre. Every mile. <span>All in one place.</span>
             </h1>
@@ -169,6 +169,9 @@ export function Landing() {
               </Button>
             </div>
             <ul className="landing-checks">
+              <li>
+                <Check /> Your trial starts when you first use RITORA on your iPhone
+              </li>
               <li>
                 <Check /> One account for web and iPhone
               </li>
@@ -319,10 +322,18 @@ export function Landing() {
         <section id="prijzen" className="landing-section">
           <div className="landing-section-head">
             <div className="landing-kicker">PRICING</div>
-            <h2>Simple pricing. No surprises.</h2>
+            <h2>Try RITORA free for 14 days</h2>
             <p>
-              Choose the plan that fits the way you drive. Subscriptions will be available in the iPhone app, with the same
-              account giving you access to the web workspace.
+              Your trial starts when you first use the iPhone app on that device—not when you create your web account.
+              Website synchronisation is available during the trial. The trial is currently per iPhone, not per account.
+            </p>
+            <p>
+              After 14 days, the app asks you to choose a subscription. Your trips stay saved on your iPhone, but
+              synchronisation with the website pauses. It resumes once the app detects an active subscription.
+            </p>
+            <p>
+              Choose the plan that fits the way you drive below. Subscriptions will be available in the iPhone app,
+              with the same account giving you access to the web workspace.
             </p>
           </div>
           <div className="landing-plans">
@@ -361,7 +372,7 @@ export function Landing() {
 
         <section className="landing-final">
           <h2>Ready for a clearer trip log?</h2>
-          <p>Create your account, add your vehicle and record your first journey.</p>
+          <p>Create your account, then try the iPhone app free for 14 days from your first use on that device.</p>
           <Button size="lg" asChild>
             <Link to="/auth">
               Get started <ArrowRight />
