@@ -1,0 +1,75 @@
+import type { ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+
+export type LegalSectionProps = {
+  number: number;
+  title: string;
+  children: ReactNode;
+};
+
+export function LegalSection({ number, title, children }: LegalSectionProps) {
+  return (
+    <section className="legal-section" aria-labelledby={`legal-section-${number}`}>
+      <h2 id={`legal-section-${number}`}>
+        <span>{String(number).padStart(2, '0')}</span>
+        {title}
+      </h2>
+      <div className="legal-section-body">{children}</div>
+    </section>
+  );
+}
+
+export function LegalContact() {
+  return (
+    <p>
+      RITORA is operated by MAN AND CAM. For questions about these terms or your privacy, email{' '}
+      <a href="mailto:info@ritora.online">info@ritora.online</a>.
+    </p>
+  );
+}
+
+export function LegalPage({
+  eyebrow,
+  title,
+  description,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="legal-page">
+      <header className="legal-nav">
+        <Link to="/" className="brand-word" aria-label="RITORA home">
+          RITORA<span>.</span>
+        </Link>
+        <Link to="/" className="legal-back-link">
+          <ArrowLeft aria-hidden="true" /> Back to home
+        </Link>
+      </header>
+
+      <main className="legal-main">
+        <header className="legal-hero">
+          <div className="landing-kicker">{eyebrow}</div>
+          <h1>{title}</h1>
+          <p>{description}</p>
+          <div className="legal-updated">Last updated: 19 December 2026</div>
+        </header>
+
+        <div className="legal-content">{children}</div>
+      </main>
+
+      <footer className="legal-footer">
+        <span>© {new Date().getFullYear()} RITORA</span>
+        <nav aria-label="Legal pages">
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms of use</Link>
+          <Link to="/auth">Sign in</Link>
+        </nav>
+      </footer>
+    </div>
+  );
+}

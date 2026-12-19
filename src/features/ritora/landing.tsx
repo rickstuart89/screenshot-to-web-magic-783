@@ -372,7 +372,11 @@ export function Landing() {
 
       <footer className="landing-footer">
         <span>© {new Date().getFullYear()} RITORA</span>
-        <Link to="/auth">Sign in</Link>
+        <nav aria-label="Legal and account links">
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms of use</Link>
+          <Link to="/auth">Sign in</Link>
+        </nav>
       </footer>
     </div>
   );
