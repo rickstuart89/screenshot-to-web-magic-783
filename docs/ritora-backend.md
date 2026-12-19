@@ -133,3 +133,7 @@ At the user's request, following the briefing from the iPhone side. Contract ver
 Location visits are only stored and returned for explicitly business-classified trips. Private, mixed and pending trips return an empty visit list; PUT answers 403. Restrictive row policies and a write trigger enforce this for direct authenticated access too. Monthly lists and account exports exclude these visits. Historical non-business rows are not erased, but cannot be read by the app; they can become visible if a trip is explicitly reclassified business. The iPhone must stop collecting and sending non-business visits; that requires Xcode changes.
 
 Customers and Projects are removed from website navigation, forms and marketing. Their existing records, export data and contract endpoints remain for compatibility, as requested. Old website addresses redirect to Dashboard.
+
+## Assistant connections (MCP)
+
+Outside the REST contract, the project serves an MCP endpoint at `/mcp` for AI assistants. A caller needs an OAuth access token issued after the user signs in and approves the request on `/.lovable/oauth/consent`; website session tokens and integration keys (`rit_…`) are refused. The four tools (`list_trips`, `get_trip`, `list_vehicles`, `get_mileage_report`) are read-only and call the API handler in-process as that user. Location visits are not offered. No REST endpoint or response field was added for this.

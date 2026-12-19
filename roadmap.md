@@ -1,6 +1,8 @@
 # RITORA
 
 ## Now
+- [x] Agent integrations (2026-12-19): assistants connect at /mcp after sign-in and approval on /.lovable/oauth/consent; four read-only tools (trips, one trip, vehicles, mileage reports); two browser tools on the Trips page. Sign-in return, approval, token exchange and tool reads checked end to end against the preview; cancelling a request not exercised.
+- [ ] Publish so assistants can reach the connection on ritora.online — only on the user's explicit request.
 - [x] Create six RITORA-branded authentication email templates and protected managed email routes.
 - [x] Connect the existing RITORA authentication templates to the selected ritora.online sender domain without replacing their branding.
 - [ ] Activate custom auth email delivery — awaits Lovable-managed verification for ritora.online and publication. Password reset remains parked in the app.
