@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { isIntegrationKey } from './schemas';
+import { apiPathParts, assistantAllows, isIntegrationKey } from './schemas';
 
 /** Thrown anywhere in the API to answer with a status and a `detail` body. */
 export class ApiError extends Error {
@@ -45,6 +45,14 @@ export function bearerToken(request: Request): string {
   return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
 }
 
+const assistantRequests = new WeakSet<Request>();
+
+/** Marks a request as made by the assistant tools in src/lib/mcp; nothing arriving over HTTP is ever marked. */
+export function asAssistantRequest(request: Request): Request {
+  assistantRequests.add(request);
+  return request;
+}
+
 /**
  * Verify the bearer token and return a client that reads and writes as that user only.
  * Integration keys are refused here; read-only routes accept them through requireReader.
@@ -62,6 +70,13 @@ export async function requireCaller(request: Request): Promise<Caller> {
   const { data, error } = await db.auth.getClaims(token);
   const claims = data?.claims;
   if (error || !claims || typeof claims.sub !== 'string' || claims.sub === '') throw fail(401, 'Session is invalid or expired.');
+
+  // A token issued to an approved assistant carries its client id. It is only good for the
+  // assistant tools' own reads, never for the API at large.
+  const assistant = [claims['client_id'], claims['azp']].some((value) => typeof value === 'string' && value !== '');
+  if (assistant && !(assistantRequests.has(request) && assistantAllows(request.method.toUpperCase(), apiPathParts(new URL(request.url).pathname)))) {
+    throw fail(403, 'An assistant connection may only read trips, vehicles and reports through the RITORA assistant tools.');
+  }
 
   const metadata = (claims['user_metadata'] ?? {}) as Record<string, unknown>;
   return {

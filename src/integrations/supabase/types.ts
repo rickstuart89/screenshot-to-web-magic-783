@@ -1263,6 +1263,10 @@ export type Database = {
         }
         Returns: string
       }
+      ritora_assistant_gate: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       ritora_confirm_iphone: {
         Args: {
           p_code_hash: string

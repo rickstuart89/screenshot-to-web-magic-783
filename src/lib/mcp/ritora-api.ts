@@ -15,7 +15,8 @@ export async function readRitora(ctx: ToolContext, path: string, query: Record<s
     if (value !== undefined && value !== '') url.searchParams.set(key, String(value));
   }
   const { handleRitoraApi } = await import('../ritora/backend/router.server');
-  const response = await handleRitoraApi(new Request(url, { method: 'GET', headers: { accept: 'application/json', authorization: `Bearer ${token}` } }));
+  const { asAssistantRequest } = await import('../ritora/backend/supabase.server');
+  const response = await handleRitoraApi(asAssistantRequest(new Request(url, { method: 'GET', headers: { accept: 'application/json', authorization: `Bearer ${token}` } })));
   const text = await response.text();
   let body: Json = null;
   try {

@@ -6,7 +6,7 @@ import * as keys from './keys.server';
 import * as subscription from './subscription.server';
 import * as stays from './stays.server';
 import * as preferences from './preferences.server';
-import { appStoreNotificationSchema, appStoreSubmitSchema, displaySettingsSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
+import { apiPathParts, appStoreNotificationSchema, appStoreSubmitSchema, displaySettingsSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
@@ -218,11 +218,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
 export async function handleRitoraApi(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
-    const match = /\/v1(?:\/(.*))?$/.exec(url.pathname);
-    const parts = (match?.[1] ?? '')
-      .split('/')
-      .filter((part) => part !== '')
-      .map((part) => decodeURIComponent(part));
+    const parts = apiPathParts(url.pathname);
     return await route(request, request.method.toUpperCase(), parts, url);
   } catch (error) {
     if (error instanceof ApiError) return json(error.body, error.status);

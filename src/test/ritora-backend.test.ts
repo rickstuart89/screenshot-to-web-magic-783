@@ -104,3 +104,20 @@ describe('removing trips', () => {
     expect(tripDeletionListQuerySchema.safeParse({ deleted_after: 'gisteren' }).success).toBe(false);
   });
 });
+
+describe('assistant connections', () => {
+  it('may only read trips, one trip, vehicles and the two reports', async () => {
+    const { assistantAllows } = await import('@/lib/ritora/backend/schemas');
+    for (const parts of [['trips'], ['trips', 'abc'], ['vehicles'], ['reports', 'monthly'], ['reports', 'yearly']]) {
+      expect(assistantAllows('GET', parts)).toBe(true);
+    }
+    for (const parts of [['location-stays'], ['trips', 'abc', 'location-stays'], ['trips', 'deletions'], ['auth', 'export'], ['settings'], ['customers'], ['projects'], ['integrations', 'keys'], ['devices', 'iphone'], ['subscription'], []]) {
+      expect(assistantAllows('GET', parts)).toBe(false);
+    }
+    for (const method of ['POST', 'PUT', 'DELETE']) {
+      expect(assistantAllows(method, ['trips'])).toBe(false);
+      expect(assistantAllows(method, ['trips', 'abc'])).toBe(false);
+      expect(assistantAllows(method, ['vehicles'])).toBe(false);
+    }
+  });
+});

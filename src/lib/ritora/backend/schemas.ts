@@ -41,6 +41,28 @@ export function integrationKeyAllows(method: string, area: string | undefined): 
   return method === 'GET' && area !== undefined && KEY_AREAS.has(area);
 }
 
+/**
+ * What a connection approved for an AI assistant may do on the API: read trips, one trip,
+ * vehicles and the two reports. Nothing else, and never a write or a location visit.
+ */
+export function assistantAllows(method: string, parts: readonly string[]): boolean {
+  if (method !== 'GET') return false;
+  const [area, second] = parts;
+  if (area === 'vehicles') return parts.length === 1;
+  if (area === 'trips') return parts.length === 1 || (parts.length === 2 && second !== 'deletions');
+  if (area === 'reports') return parts.length === 2 && (second === 'monthly' || second === 'yearly');
+  return false;
+}
+
+/** The path below /v1 as decoded parts; shared by the router and the caller check. */
+export function apiPathParts(pathname: string): string[] {
+  const match = /\/v1(?:\/(.*))?$/.exec(pathname);
+  return (match?.[1] ?? '')
+    .split('/')
+    .filter((part) => part !== '')
+    .map((part) => decodeURIComponent(part));
+}
+
 export const vehicleSchema = z.object({
   id,
   manufacturer: text(200).optional(),
