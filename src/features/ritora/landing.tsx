@@ -9,6 +9,8 @@ import {
   Gauge,
   History,
   KeyRound,
+  Monitor,
+  Plug,
   Route as RouteIcon,
   ShieldCheck,
   Smartphone,
@@ -17,6 +19,16 @@ import {
 import { Button } from '@/components/ui/button';
 
 const features = [
+  {
+    icon: Plug,
+    title: 'Connect your accounting and other systems',
+    text: 'Your mileage is available through the RITORA API, so your bookkeeping, invoicing or own tools can read it directly instead of waiting for you to retype it.',
+  },
+  {
+    icon: KeyRound,
+    title: 'A separate key for every connection',
+    text: 'Each system gets its own read-only key. It can read your records but never change them, and you can revoke it at any time.',
+  },
   {
     icon: RouteIcon,
     title: 'Capture every journey',
@@ -33,11 +45,6 @@ const features = [
     text: 'GPS distances, corrected distances and odometer readings are shown separately, so every figure is easy to trace.',
   },
   {
-    icon: CarFront,
-    title: 'All your vehicles',
-    text: 'Cars, vans and motorcycles, each with its own registration, fuel type and odometer readings.',
-  },
-  {
     icon: Briefcase,
     title: 'Time on location, for work only',
     text: 'See time spent on location for business trips, separately from driving time. Private trips are excluded.'
@@ -49,25 +56,23 @@ const features = [
   },
   {
     icon: History,
-    title: 'A clear history of every change',
-    text: 'Corrections never overwrite the past. You can always see what changed and why.',
-  },
-  {
-    icon: KeyRound,
-    title: 'Connect your other tools',
-    text: 'Give your accounting software or another system read-only access with its own key, and revoke it at any time.',
+    title: 'An audit trail of every change',
+    text: 'Corrections never overwrite the past. You and your bookkeeper can always see what changed and why.',
   },
 ] as const;
 
 const steps = [
   {
-    title: 'Create your account',
-    text: 'Use the same account on the web and in the iPhone app. You will be ready in about a minute.',
+    title: 'Record on the road',
+    text: 'Log your journeys in the iPhone app. The same account opens your web workspace, where your records come together.',
   },
-  { title: 'Add your vehicle', text: 'Enter the make, registration and current odometer reading.' },
   {
-    title: 'Start logging',
-    text: 'Mark each journey as business or private, then keep track of your totals in Reports.',
+    title: 'Review on the web',
+    text: 'Check business and private mileage, odometer readings and every change on a full screen, and correct what needs correcting.',
+  },
+  {
+    title: 'Connect your bookkeeping',
+    text: 'Create a read-only key in Settings and let your accounting software or another system read your mileage through the RITORA API.',
   },
 ] as const;
 
@@ -75,10 +80,10 @@ const audiences = [
   {
     icon: Briefcase,
     title: 'Freelancers and business owners',
-    text: 'Keep business mileage and time on work locations clearly organised.',
+    text: 'Get business mileage out of your phone and into your bookkeeping, with time on work locations alongside.',
   },
   { icon: CarFront, title: 'Company car drivers', text: 'Keep business and private mileage clearly separated.' },
-  { icon: FolderOpen, title: 'Small teams', text: 'Manage several vehicles in one tidy workspace.' },
+  { icon: FolderOpen, title: 'Small teams', text: 'Manage several vehicles in one workspace and connect it to the systems you already use.' },
   {
     icon: Gauge,
     title: 'Everyday drivers',
@@ -116,12 +121,6 @@ const plans = [
   },
 ] as const;
 
-const previewTrips = [
-  { from: 'Utrecht', to: 'Amersfoort', km: '24.6', tag: 'Business', tone: 'tag-green' },
-  { from: 'Amersfoort', to: 'Zwolle', km: '68.2', tag: 'Business', tone: 'tag-green' },
-  { from: 'Zwolle', to: 'Utrecht', km: '89.4', tag: 'Private', tone: 'tag-sky' },
-] as const;
-
 export function Landing() {
   return (
     <div className="landing">
@@ -152,11 +151,12 @@ export function Landing() {
           <div className="landing-hero-copy">
             <div className="landing-kicker">14 DAYS FREE IN THE IPHONE APP</div>
             <h1>
-              Every journey. Every kilometre. Every mile. <span>All in one place.</span>
+              From the driver’s seat <span>straight to your books.</span>
             </h1>
             <p>
-              RITORA brings your journeys, mileage and business/private split together in one clear trip log. Built for
-              business owners, company car drivers and anyone who wants to keep track of their driving.
+              Most mileage trackers keep your trips inside a phone app. RITORA records your driving on your iPhone, brings
+              every kilometre and mile together in your web workspace, and lets your accounting software and other systems
+              read it from there.
             </p>
             <div className="landing-cta">
               <Button size="lg" asChild>
@@ -165,76 +165,105 @@ export function Landing() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <a href="#functies">Explore features</a>
+                <a href="#zo-werkt-het">See how it connects</a>
               </Button>
             </div>
             <ul className="landing-checks">
               <li>
-                <Check /> Your trial starts when you first use RITORA on your iPhone
+                <Check /> Connect accounting and other systems through the RITORA API
               </li>
               <li>
-                <Check /> One account for web and iPhone
+                <Check /> One account for the iPhone app and your web workspace
               </li>
               <li>
                 <Check /> Business and private mileage, clearly separated
               </li>
               <li>
-                <Check /> Your data stays private to you
+                <Check /> 14 days free, starting when you first use RITORA on your iPhone
               </li>
             </ul>
           </div>
 
-          <div className="landing-preview" aria-label="Example of the overview in RITORA">
+          <div className="landing-preview" aria-label="Example of how your mileage moves through RITORA">
             <div className="landing-preview-head">
               <span>
-                <RouteIcon /> This month
+                <RouteIcon /> From road to records
               </span>
               <span className="tag">Example</span>
             </div>
-            <div className="landing-preview-stats">
-              <div>
-                <small>Total</small>
-                <strong>
-                  1,284 <em>km</em>
-                </strong>
-              </div>
-              <div>
-                <small>Business</small>
-                <strong className="text-primary">
-                  962 <em>km</em>
-                </strong>
-              </div>
-              <div>
-                <small>Private</small>
-                <strong className="text-sky">
-                  322 <em>km</em>
-                </strong>
-              </div>
-            </div>
-            <div className="landing-preview-bar" aria-hidden="true">
-              <i />
-            </div>
-            <ul className="landing-preview-trips">
-              {previewTrips.map((trip) => (
-                <li key={trip.from + trip.to}>
-                  <span className="landing-preview-route">
-                    {trip.from} <ArrowRight /> {trip.to}
-                  </span>
-                  <span className="landing-preview-km">{trip.km} km</span>
-                  <span className={`tag ${trip.tone}`}>{trip.tag}</span>
-                </li>
-              ))}
-            </ul>
+            <ol className="landing-flow">
+              <li>
+                <span className="landing-flow-icon">
+                  <Smartphone />
+                </span>
+                <div>
+                  <small>1 · ON THE ROAD</small>
+                  <strong>RITORA on your iPhone</strong>
+                  <p>Your journeys are recorded where they happen.</p>
+                </div>
+              </li>
+              <li>
+                <span className="landing-flow-icon">
+                  <Monitor />
+                </span>
+                <div>
+                  <small>2 · YOUR WEB WORKSPACE</small>
+                  <strong>This month</strong>
+                  <div className="landing-preview-stats">
+                    <div>
+                      <small>Total</small>
+                      <strong>
+                        1,284 <em>km</em>
+                      </strong>
+                    </div>
+                    <div>
+                      <small>Business</small>
+                      <strong className="text-primary">
+                        962 <em>km</em>
+                      </strong>
+                    </div>
+                    <div>
+                      <small>Private</small>
+                      <strong className="text-sky">
+                        322 <em>km</em>
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="landing-preview-bar" aria-hidden="true">
+                    <i />
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span className="landing-flow-icon">
+                  <Plug />
+                </span>
+                <div>
+                  <small>3 · YOUR OTHER SYSTEMS</small>
+                  <strong>Accounting, invoicing and more</strong>
+                  <p>Read-only access through the RITORA API, with a key you can revoke.</p>
+                  <div className="landing-flow-chips">
+                    <span className="tag">Accounting</span>
+                    <span className="tag">Invoicing</span>
+                    <span className="tag">Your own tools</span>
+                  </div>
+                </div>
+              </li>
+            </ol>
           </div>
         </section>
 
         <section id="functies" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">EVERYTHING IN ONE PLACE</div>
-            <h2>A complete trip log, without the spreadsheet</h2>
+            <div className="landing-kicker">BUILT TO CONNECT</div>
+            <h2>Mileage your administration can actually use</h2>
             <p>
-              No scattered notes, no end-of-month guesswork. RITORA keeps your records organised and shows exactly how every
-              total is calculated.
+              No retyping, no end-of-month exports passed around by email. RITORA keeps your records organised, shows exactly
+              how every total is calculated, and makes them readable for the systems you already work with.
+            </p>
+            <p>
+              There are no ready-made connectors for specific accounting packages yet. Any system that can read an API can
+              connect with its own key.
             </p>
           </div>
           <div className="landing-features">
@@ -253,7 +282,7 @@ export function Landing() {
         <section id="zo-werkt-het" className="landing-section">
           <div className="landing-section-head">
             <div className="landing-kicker">HOW IT WORKS</div>
-            <h2>Start logging in three simple steps</h2>
+            <h2>From your iPhone to your bookkeeping in three steps</h2>
           </div>
           <ol className="landing-steps">
             {steps.map((step, index) => (
@@ -371,7 +400,7 @@ export function Landing() {
         </section>
 
         <section className="landing-final">
-          <h2>Ready for a clearer trip log?</h2>
+          <h2>Ready to get your mileage into your books?</h2>
           <p>Create your account, then try the iPhone app free for 14 days from your first use on that device.</p>
           <Button size="lg" asChild>
             <Link to="/auth">
