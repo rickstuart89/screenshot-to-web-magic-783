@@ -139,13 +139,13 @@ function detailText(body: unknown): string {
 function messageFor(status: number, body: unknown): string {
   const detail = detailText(body);
 
-  if (status === 0) return 'The RITORA API is unreachable. Check whether the server is online.';
+  if (status === 0) return 'The MilesToBooks API is unreachable. Check whether the server is online.';
   if (status === 401) return detail || 'Your session has expired. Sign in again.';
   if (status === 403) return detail || 'You do not have access to this data.';
   if (status === 404) return detail || 'This item no longer exists.';
   if (status === 409) return detail || 'This record was changed elsewhere in the meantime. The newer data is now in place; nothing was overwritten.';
   if (status === 422) return detail || 'The input is not correct. Check the fields.';
-  if (status >= 500) return 'The RITORA API returned a server error. Try again later.';
+  if (status >= 500) return 'The MilesToBooks API returned a server error. Try again later.';
   return detail || 'The API gave an unexpected answer.';
 }
 
@@ -182,7 +182,7 @@ export async function sessionTokens(): Promise<{ access: string; refresh: string
 }
 
 /**
- * The single place where the browser talks to the RITORA API.
+ * The single place where the browser talks to the MilesToBooks API.
  * The access token is attached server-side; on a 401 the refresh token is used once.
  */
 export async function apiCall<T>(path: string, options: CallOptions = {}): Promise<ApiCall<T>> {

@@ -23,7 +23,7 @@ export function LegalSection({ number, title, children }: LegalSectionProps) {
 export function LegalContact() {
   return (
     <p>
-      RITORA is operated by MAN AND CAM. For questions about these terms or your privacy, email{' '}
+      MilesToBooks is operated by MAN AND CAM. For questions about these terms or your privacy, email{' '}
       <a href="mailto:info@stu-art.nl">info@stu-art.nl</a>.
     </p>
   );
@@ -43,8 +43,8 @@ export function LegalPage({
   return (
     <div className="legal-page">
       <header className="legal-nav">
-        <Link to="/" className="brand-word" aria-label="RITORA home">
-          RITORA<span>.</span>
+        <Link to="/" className="brand-word" aria-label="MilesToBooks home">
+          MilesToBooks<span>.</span>
         </Link>
         <Link to="/" className="legal-back-link">
           <ArrowLeft aria-hidden="true" /> Back to home
@@ -63,7 +63,7 @@ export function LegalPage({
       </main>
 
       <footer className="legal-footer">
-        <span>© {new Date().getFullYear()} RITORA</span>
+        <span>© {new Date().getFullYear()} MilesToBooks</span>
         <nav aria-label="Legal pages">
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms of use</Link>

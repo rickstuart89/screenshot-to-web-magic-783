@@ -52,7 +52,7 @@ export function SubscriptionSettings() {
             </div>
             {status.data.environment === 'Sandbox' && <p className="subtitle mt-3">This is a test purchase from the App Store test environment; nothing has been charged.</p>}
             <p className="subtitle mt-4">
-              You take out and manage a subscription through the App Store in the RITORA app on your iPhone, with the same account. That part of the iPhone app is not available yet. The website has no payment page of its own, and the plans do not limit any features here yet.
+              You take out and manage a subscription through the App Store in the MilesToBooks app on your iPhone, with the same account. That part of the iPhone app is not available yet. The website has no payment page of its own, and the plans do not limit any features here yet.
             </p>
             {!status.data.active && status.data.access_status !== 'trial' && (
               <p className="subtitle mt-2">The website stays available without a subscription for now. The iPhone app keeps your trips on the phone and holds uploads back until a subscription is active.</p>

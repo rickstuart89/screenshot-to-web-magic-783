@@ -45,7 +45,7 @@ export function IntegrationsSettings() {
       <div className="panel-header">
         <h2 id="integrations-heading" className="panel-heading">
           <Plug />
-          Integrations · RITORA API
+          Integrations · MilesToBooks API
         </h2>
         {connection.data && (
           <span className={`tag shrink-0 ${connection.data.reachable ? 'tag-green' : ''}`} role="status">

@@ -65,11 +65,13 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
   return (
     <div className="app-shell">
       <aside className={`sidebar ${open ? 'mobile-open' : ''}`}>
-        <Link to="/" className="brand" aria-label="RITORA">
+        <Link to="/" className="brand" aria-label="MilesToBooks">
           <div className="brand-word">
-            RITORA<span className="text-primary">.</span>
+            <b className="brand-full">MilesToBooks</b>
+            <b className="brand-short" aria-hidden="true">MTB</b>
+            <span className="text-primary">.</span>
           </div>
-          <div className="brand-sub">TRIP LOG</div>
+          <div className="brand-sub brand-tagline">DRIVE. TRACK. CONNECT.</div>
         </Link>
         <div className="nav-label">WORKSPACE</div>
         <nav>
@@ -84,7 +86,7 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
           <div className="connection-note">
             <strong>
               <ShieldCheck className="inline mr-2 size-3 text-primary" />
-              One source: the RITORA API
+              One source: the MilesToBooks API
             </strong>
             The website and the iPhone app share your account and vehicles. Trips from the iPhone app do not all arrive here yet.
           </div>
@@ -93,7 +95,7 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
             <span>Settings</span>
           </Link>
           <div className="px-3 pt-5 text-[9px] text-muted-foreground">
-            RITORA <span className="float-right">v0.2</span>
+            MilesToBooks <span className="float-right">v0.2</span>
           </div>
         </div>
       </aside>
@@ -142,10 +144,10 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
           <ConnectionBanner />
           {children}
           <footer className="footer-line">
-            <span>© {new Date().getFullYear()} RITORA</span>
+            <span>© {new Date().getFullYear()} MilesToBooks</span>
             <span>
               <ShieldCheck className="inline size-3 mr-1" />
-              Data via the RITORA API
+              Data via the MilesToBooks API
             </span>
           </footer>
         </main>

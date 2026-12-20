@@ -66,3 +66,9 @@
 ## Later
 - [ ] Dashboard under mijn.manandcam.nl — publishing and DNS only on a separate instruction.
 - [ ] Export emails — manandcam.nl cannot create an NS record at Mijndomein.
+
+## Rename to MilesToBooks (user decision 2026-12-20)
+- [x] Visible name on the website, page titles, legal pages, auth emails and assistant title changed to MilesToBooks with "Drive. Track. Connect."; API paths, ritora.online, tables, keys and contract untouched.
+- [ ] Own domain for MilesToBooks — waits for the user to pick and buy one; ritora.online stays the address of website and API until then.
+- [ ] Rename the iPhone app in Xcode / App Store Connect — the user's work outside this project.
+- [ ] API error texts and the contract title still say RITORA — change only when the user asks, together with the iPhone app.

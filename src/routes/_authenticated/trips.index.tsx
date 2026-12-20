@@ -33,9 +33,9 @@ export const Route = createFileRoute('/_authenticated/trips/')({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: 'Trips · RITORA' },
+      { title: 'Trips · MilesToBooks' },
       { name: 'description', content: 'Your trips with filters on date, vehicle and classification.' },
-      { property: 'og:title', content: 'Trips · RITORA' },
+      { property: 'og:title', content: 'Trips · MilesToBooks' },
       { property: 'og:description', content: 'Your trips with filters on date, vehicle and classification.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

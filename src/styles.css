@@ -165,3 +165,7 @@ a.brand-word{font-size:19px}a.brand-word span{display:inline}
 @media(max-width:420px){.legal-back-link{font-size:0;gap:0}.legal-back-link svg{width:19px;height:19px}.legal-hero h1{font-size:36px}}
 
 .data-table tr.correction-row td{background:color-mix(in oklch,var(--muted) 45%,transparent)}
+
+.brand-word b{font-weight:inherit}.brand-short{display:none}.brand-tagline{letter-spacing:1.2px;white-space:nowrap}
+@media(max-width:850px){.brand-full{display:none}.brand-short{display:inline}}
+@media(max-width:600px){.sidebar.mobile-open .brand-full{display:inline}.sidebar.mobile-open .brand-short{display:none}}

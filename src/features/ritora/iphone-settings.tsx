@@ -54,11 +54,11 @@ export function IphoneSettings() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <strong className="block text-sm">{linked ? status.data.device_name : 'No iPhone paired'}</strong>
-                <p className="subtitle">{linked && status.data.paired_at ? `Paired on ${formatDateTime(status.data.paired_at)}` : 'Pair your iPhone with a temporary code and the same RITORA account.'}</p>
+                <p className="subtitle">{linked && status.data.paired_at ? `Paired on ${formatDateTime(status.data.paired_at)}` : 'Pair your iPhone with a temporary code and the same MilesToBooks account.'}</p>
               </div>
               <span className={`tag self-start shrink-0 ${linked ? 'tag-green' : ''}`} role="status">{linked ? 'iPhone paired' : 'Not paired'}</span>
             </div>
-            <p className="subtitle mt-4">Open the RITORA app on your iPhone, sign in with the same account and enter the code there. The pairing only appears after confirmation from the app. This is not a live connection status. The website and the iPhone now share your account and your vehicles; trips from the iPhone app do not all arrive here yet.</p>
+            <p className="subtitle mt-4">Open the MilesToBooks app on your iPhone, sign in with the same account and enter the code there. The pairing only appears after confirmation from the app. This is not a live connection status. The website and the iPhone now share your account and your vehicles; trips from the iPhone app do not all arrive here yet.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button size="sm" disabled={busy} onClick={() => createMutation.mutate(undefined)}>
                 <Smartphone className="mr-2 size-4" />{createMutation.isPending ? 'Creating code…' : linked ? 'Pair another iPhone' : 'Create pairing code'}

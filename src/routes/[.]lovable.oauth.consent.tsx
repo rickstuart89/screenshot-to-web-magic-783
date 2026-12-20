@@ -14,7 +14,7 @@ const IDENTITY_SCOPES: Record<string, string> = {
 };
 
 /**
- * Where an assistant sends the user to approve a connection to their RITORA account.
+ * Where an assistant sends the user to approve a connection to their MilesToBooks account.
  * The session is in httpOnly cookies, so the request is read and decided by server functions.
  */
 export const Route = createFileRoute('/.lovable/oauth/consent')({
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/.lovable/oauth/consent')({
   validateSearch: (search: Record<string, unknown>): { authorization_id?: string } =>
     typeof search['authorization_id'] === 'string' && search['authorization_id'] !== '' ? { authorization_id: search['authorization_id'] } : {},
   loaderDeps: ({ search }) => ({ authorizationId: search.authorization_id ?? '' }),
-  head: () => ({ meta: [{ title: 'Connect an assistant · RITORA' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'Connect an assistant · MilesToBooks' }, { name: 'robots', content: 'noindex' }] }),
   loader: async ({ context, deps, location }) => {
     if (!deps.authorizationId) throw new Error('This link is incomplete. Start again from the assistant you want to connect.');
     const next = location.pathname + location.searchStr;
@@ -43,8 +43,8 @@ function Frame({ children }: { children: React.ReactNode }) {
   return (
     <main className="workspace">
       <div className="text-center mt-8">
-        <Link to="/" className="brand-word" aria-label="Back to the RITORA home page">
-          RITORA<span>.</span>
+        <Link to="/" className="brand-word" aria-label="Back to the MilesToBooks home page">
+          MilesToBooks<span>.</span>
         </Link>
       </div>
       <section className="panel auth-box">{children}</section>
@@ -109,14 +109,14 @@ function Consent() {
       <div className="text-primary mb-6">
         <ShieldCheck className="size-8" />
       </div>
-      <h1>Connect {client} to RITORA</h1>
-      <p className="subtitle mb-6">This lets {client} use RITORA as you.</p>
+      <h1>Connect {client} to MilesToBooks</h1>
+      <p className="subtitle mb-6">This lets {client} use MilesToBooks as you.</p>
 
       <dl className="flex flex-col gap-4 text-sm mb-6">
         <div>
           <dt className="text-xs text-muted-foreground">Signed in as</dt>
           <dd className="break-all">
-            {request.email || 'Your RITORA account'}{' '}
+            {request.email || 'Your MilesToBooks account'}{' '}
             <Button variant="link" size="sm" disabled={busy !== null} onClick={switchAccount}>
               Use another account
             </Button>
@@ -132,7 +132,7 @@ function Consent() {
           <dt className="text-xs text-muted-foreground">What {client} can do</dt>
           <dd>
             <ul className="list-disc pl-5 flex flex-col gap-1 mt-1">
-              <li>Read your trips, vehicles and mileage reports through RITORA&apos;s assistant tools</li>
+              <li>Read your trips, vehicles and mileage reports through MilesToBooks&apos;s assistant tools</li>
               {request.scopes.map((scope) => (
                 <li key={scope}>{IDENTITY_SCOPES[scope] ?? `Additional permission requested: ${scope}`}</li>
               ))}
@@ -141,7 +141,7 @@ function Consent() {
         </div>
       </dl>
       <p className="text-xs text-muted-foreground mb-6">
-        The connection acts with your account and stays within RITORA&apos;s own access rules: it never reaches another user&apos;s data.
+        The connection acts with your account and stays within MilesToBooks&apos;s own access rules: it never reaches another user&apos;s data.
       </p>
 
       {error && (

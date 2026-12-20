@@ -93,7 +93,7 @@ export function SettingsPage({ email }: { email: string }) {
             <div className="settings-row">
               <div>
                 Email address
-                <small>The account you sign in to the RITORA API with.</small>
+                <small>The account you sign in to the MilesToBooks API with.</small>
               </div>
               <strong>{email || '—'}</strong>
             </div>

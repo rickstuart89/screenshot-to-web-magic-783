@@ -95,7 +95,7 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
 
   useWebMCP({
     name: 'list_shown_trips',
-    description: 'List the trips currently shown on the RITORA Trips page, with the active filters and page number. Distances are in the unit the user chose.',
+    description: 'List the trips currently shown on the MilesToBooks Trips page, with the active filters and page number. Distances are in the unit the user chose.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, untrustedContentHint: true },
     execute: () =>
@@ -114,7 +114,7 @@ export function TripsPage({ data, vehicles, filters }: { data: TripList; vehicle
 
   useWebMCP({
     name: 'filter_trips',
-    description: 'Change which trips the RITORA Trips page shows: by period, vehicle and classification. Every filter left out is cleared. Changes the view only, never the trips.',
+    description: 'Change which trips the MilesToBooks Trips page shows: by period, vehicle and classification. Every filter left out is cleared. Changes the view only, never the trips.',
     inputSchema: {
       type: 'object',
       properties: {

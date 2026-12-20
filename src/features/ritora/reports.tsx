@@ -36,7 +36,7 @@ export function ReportsPage({
 
   return (
     <>
-      <PageHeading title="Reports" subtitle="Monthly and yearly totals, straight from the RITORA API." />
+      <PageHeading title="Reports" subtitle="Monthly and yearly totals, straight from the MilesToBooks API." />
 
       <form onSubmit={apply} className="filter-bar panel" style={{ padding: '18px 20px' }}>
         <label className="form-field">

@@ -55,7 +55,7 @@ export function AuthForm({ next = '' }: { next?: string }) {
       <div className="text-primary mb-6">
         <ShieldCheck className="size-8" />
       </div>
-      <h1>{mode === 'signup' ? 'Create your RITORA account.' : 'Welcome back.'}</h1>
+      <h1>{mode === 'signup' ? 'Create your MilesToBooks account.' : 'Welcome back.'}</h1>
       <p className="subtitle mb-7">
         {next.startsWith('/.lovable/oauth/consent')
           ? 'Sign in to continue connecting your assistant.'

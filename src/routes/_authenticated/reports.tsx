@@ -16,9 +16,9 @@ export const Route = createFileRoute('/_authenticated/reports')({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: 'Reports · RITORA' },
+      { title: 'Reports · MilesToBooks' },
       { name: 'description', content: 'Monthly and yearly totals of your trips, business and private apart.' },
-      { property: 'og:title', content: 'Reports · RITORA' },
+      { property: 'og:title', content: 'Reports · MilesToBooks' },
       { property: 'og:description', content: 'Monthly and yearly totals of your trips.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

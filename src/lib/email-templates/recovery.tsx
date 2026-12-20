@@ -35,7 +35,7 @@ export const RecoveryEmail = ({ siteName, confirmationUrl }: RecoveryEmailProps)
             paddingBottom: "16px",
           }}
         >
-          RITORA.
+          MilesToBooks.
         </Text>
         <Heading style={h1}>Reset your password</Heading>
         <Text style={text}>

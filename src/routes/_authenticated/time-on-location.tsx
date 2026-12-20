@@ -9,12 +9,12 @@ export const Route = createFileRoute("/_authenticated/time-on-location")({
   validateSearch: locationTimeSearchSchema,
   head: () => ({
     meta: [
-      { title: "Time on location · RITORA" },
+      { title: "Time on location · MilesToBooks" },
       {
         name: "description",
         content: "Time at work locations for business trips only, separate from driving time.",
       },
-      { property: "og:title", content: "Time on location · RITORA" },
+      { property: "og:title", content: "Time on location · MilesToBooks" },
       {
         property: "og:description",
         content: "Time at work locations for business trips only, separate from driving time.",

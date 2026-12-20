@@ -7,9 +7,9 @@ import { vehiclesQuery } from '@/features/ritora/queries';
 export const Route = createFileRoute('/_authenticated/vehicles')({
   head: () => ({
     meta: [
-      { title: 'Vehicles · RITORA' },
+      { title: 'Vehicles · MilesToBooks' },
       { name: 'description', content: 'The vehicles your trips are linked to.' },
-      { property: 'og:title', content: 'Vehicles · RITORA' },
+      { property: 'og:title', content: 'Vehicles · MilesToBooks' },
       { property: 'og:description', content: 'The vehicles your trips are linked to.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

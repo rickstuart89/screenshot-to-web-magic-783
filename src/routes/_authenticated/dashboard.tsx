@@ -7,9 +7,9 @@ import { overviewQuery } from '@/features/ritora/queries';
 export const Route = createFileRoute('/_authenticated/dashboard')({
   head: () => ({
     meta: [
-      { title: 'Dashboard · RITORA' },
+      { title: 'Dashboard · MilesToBooks' },
       { name: 'description', content: 'An overview of your trips, kilometres and what still needs a classification.' },
-      { property: 'og:title', content: 'Dashboard · RITORA' },
+      { property: 'og:title', content: 'Dashboard · MilesToBooks' },
       { property: 'og:description', content: 'An overview of your trips and kilometres.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

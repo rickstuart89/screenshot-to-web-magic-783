@@ -37,7 +37,7 @@ export const InviteEmail = ({ siteName, siteUrl, confirmationUrl }: InviteEmailP
             paddingBottom: "16px",
           }}
         >
-          RITORA.
+          MilesToBooks.
         </Text>
         <Heading style={h1}>You've been invited</Heading>
         <Text style={text}>

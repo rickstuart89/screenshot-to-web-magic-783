@@ -48,7 +48,7 @@ export const EmailChangeEmail = ({
             paddingBottom: "16px",
           }}
         >
-          RITORA.
+          MilesToBooks.
         </Text>
         <Heading style={h1}>Confirm your email change</Heading>
         <Text style={text}>

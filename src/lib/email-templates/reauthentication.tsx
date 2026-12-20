@@ -23,7 +23,7 @@ export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => 
             paddingBottom: "16px",
           }}
         >
-          RITORA.
+          MilesToBooks.
         </Text>
         <Heading style={h1}>Confirm your identity</Heading>
         <Text style={text}>Use the code below to confirm your identity:</Text>

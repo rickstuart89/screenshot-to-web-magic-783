@@ -5,11 +5,11 @@ export function PrivacyPolicyPage() {
     <LegalPage
       eyebrow="YOUR DATA, CLEARLY EXPLAINED"
       title="Privacy policy"
-      description="This policy explains which information RITORA processes, why we use it and the choices you have. It applies to the RITORA website, iPhone app and connected services."
+      description="This policy explains which information MilesToBooks processes, why we use it and the choices you have. It applies to the MilesToBooks website, iPhone app and connected services."
     >
       <LegalSection number={1} title="Who is responsible for your data">
         <p>
-          RITORA is operated by MAN AND CAM. In this policy, “RITORA”, “we” and “us” refer to the provider of the RITORA
+          MilesToBooks is operated by MAN AND CAM. In this policy, “MilesToBooks”, “we” and “us” refer to the provider of the MilesToBooks
           service. This policy covers your account, trip records, use of the website and iPhone app, and connections you
           choose to make with other services.
         </p>
@@ -36,14 +36,14 @@ export function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Subscriptions:</strong> App Store product, transaction, renewal, expiry and subscription-status
-            information needed to connect a purchase to your RITORA account.
+            information needed to connect a purchase to your MilesToBooks account.
           </li>
         </ul>
       </LegalSection>
 
       <LegalSection number={3} title="Location information and private trips">
         <p>
-          RITORA’s separate Time on location feature is for work only. The server accepts and returns location visits only
+          MilesToBooks’s separate Time on location feature is for work only. The server accepts and returns location visits only
           for trips explicitly classified as business. It refuses them for private, mixed and unclassified trips.
         </p>
         <p>
@@ -60,7 +60,7 @@ export function PrivacyPolicyPage() {
           <li>Calculate mileage totals and record work time on location.</li>
           <li>Connect your iPhone and any integrations or AI assistants you approve.</li>
           <li>Verify App Store subscriptions and show their status.</li>
-          <li>Maintain, troubleshoot and improve the reliability and security of RITORA.</li>
+          <li>Maintain, troubleshoot and improve the reliability and security of MilesToBooks.</li>
           <li>Respond to questions and handle requests about your data.</li>
         </ul>
       </LegalSection>
@@ -73,7 +73,7 @@ export function PrivacyPolicyPage() {
             delivery and visitor analytics. Lovable’s processing for visitor analytics is described below.
           </li>
           <li>
-            <strong>Apple:</strong> handles App Store purchases and subscriptions. RITORA receives signed purchase and
+            <strong>Apple:</strong> handles App Store purchases and subscriptions. MilesToBooks receives signed purchase and
             subscription information, not your full payment-card details. Apple explains its own processing in its{' '}
             <a href="https://www.apple.com/legal/privacy/data/en/app-store/" target="_blank" rel="noreferrer">
               App Store &amp; Privacy notice
@@ -125,7 +125,7 @@ export function PrivacyPolicyPage() {
           version of the site. It holds no information about you and expires within 7 days.
         </p>
         <p>
-          RITORA also uses strictly necessary sign-in cookies to keep your website session available and identify the
+          MilesToBooks also uses strictly necessary sign-in cookies to keep your website session available and identify the
           account shown in the workspace. Access and refresh tokens are kept in HTTP-only cookies. These sign-in cookies
           are not advertising cookies.
         </p>
@@ -140,13 +140,13 @@ export function PrivacyPolicyPage() {
             When you delete a trip, its contents and route are removed. Its ID and deletion time remain while the account
             exists so a late synchronisation cannot bring the trip back; those deletion markers go with account deletion.
           </li>
-          <li>Deleting your RITORA account removes its app records. It does not cancel an App Store subscription.</li>
+          <li>Deleting your MilesToBooks account removes its app records. It does not cancel an App Store subscription.</li>
         </ul>
       </LegalSection>
 
       <LegalSection number={9} title="Your choices and rights">
         <p>
-          You can review and correct your records in RITORA, download an account export and delete your account. Depending
+          You can review and correct your records in MilesToBooks, download an account export and delete your account. Depending
           on where you live, you may also have legal rights to request access, correction, deletion, restriction,
           portability or objection, and to complain to a data-protection authority. Contact us to make a request.
         </p>
@@ -155,7 +155,7 @@ export function PrivacyPolicyPage() {
 
       <LegalSection number={10} title="Security">
         <p>
-          RITORA uses account-level access controls to keep app records separate between users and to limit external
+          MilesToBooks uses account-level access controls to keep app records separate between users and to limit external
           connections to those the owner approves. Website session tokens are not exposed to browser scripts. No online service can guarantee
           absolute security, so please use a strong, unique password and keep your devices and connections protected.
         </p>
@@ -163,7 +163,7 @@ export function PrivacyPolicyPage() {
 
       <LegalSection number={11} title="Changes to this policy">
         <p>
-          We may update this policy when RITORA or the services it uses change. The latest version will always be available
+          We may update this policy when MilesToBooks or the services it uses change. The latest version will always be available
           on this page with a revised date. Material changes may also be communicated in the app or by email.
         </p>
       </LegalSection>

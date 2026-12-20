@@ -7,9 +7,9 @@ import { sessionQuery } from '@/features/ritora/queries';
 export const Route = createFileRoute('/_authenticated/settings')({
   head: () => ({
     meta: [
-      { title: 'Settings · RITORA' },
+      { title: 'Settings · MilesToBooks' },
       { name: 'description', content: 'Pair your iPhone, API details for connections, export your data and manage your account.' },
-      { property: 'og:title', content: 'Settings · RITORA' },
+      { property: 'og:title', content: 'Settings · MilesToBooks' },
       { property: 'og:description', content: 'Your iPhone pairing, your account and your data.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

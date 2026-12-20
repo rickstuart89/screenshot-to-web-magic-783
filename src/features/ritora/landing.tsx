@@ -22,7 +22,7 @@ const features = [
   {
     icon: Plug,
     title: 'Connect your accounting and other systems',
-    text: 'Your mileage is available through the RITORA API, so your bookkeeping, invoicing or own tools can read it directly instead of waiting for you to retype it.',
+    text: 'Your mileage is available through the MilesToBooks API, so your bookkeeping, invoicing or own tools can read it directly instead of waiting for you to retype it.',
   },
   {
     icon: KeyRound,
@@ -72,7 +72,7 @@ const steps = [
   },
   {
     title: 'Connect your bookkeeping',
-    text: 'Create a read-only key in Settings and let your accounting software or another system read your mileage through the RITORA API.',
+    text: 'Create a read-only key in Settings and let your accounting software or another system read your mileage through the MilesToBooks API.',
   },
 ] as const;
 
@@ -125,8 +125,8 @@ export function Landing() {
   return (
     <div className="landing">
       <header className="landing-nav">
-        <Link to="/" className="brand-word" aria-label="RITORA">
-          RITORA<span>.</span>
+        <Link to="/" className="brand-word" aria-label="MilesToBooks">
+          MilesToBooks<span>.</span>
         </Link>
         <nav className="landing-links" aria-label="Sections of this page">
           <a href="#functies">Features</a>
@@ -149,12 +149,12 @@ export function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <div className="landing-kicker">14 DAYS FREE IN THE IPHONE APP</div>
+            <div className="landing-kicker">DRIVE. TRACK. CONNECT. · 14 DAYS FREE IN THE IPHONE APP</div>
             <h1>
               From the driver’s seat <span>straight to your books.</span>
             </h1>
             <p>
-              Most mileage trackers keep your trips inside a phone app. RITORA records your driving on your iPhone, brings
+              Most mileage trackers keep your trips inside a phone app. MilesToBooks records your driving on your iPhone, brings
               every kilometre and mile together in your web workspace, and lets your accounting software and other systems
               read it from there.
             </p>
@@ -170,7 +170,7 @@ export function Landing() {
             </div>
             <ul className="landing-checks">
               <li>
-                <Check /> Connect accounting and other systems through the RITORA API
+                <Check /> Connect accounting and other systems through the MilesToBooks API
               </li>
               <li>
                 <Check /> One account for the iPhone app and your web workspace
@@ -179,12 +179,12 @@ export function Landing() {
                 <Check /> Business and private mileage, clearly separated
               </li>
               <li>
-                <Check /> 14 days free, starting when you first use RITORA on your iPhone
+                <Check /> 14 days free, starting when you first use MilesToBooks on your iPhone
               </li>
             </ul>
           </div>
 
-          <div className="landing-preview" aria-label="Example of how your mileage moves through RITORA">
+          <div className="landing-preview" aria-label="Example of how your mileage moves through MilesToBooks">
             <div className="landing-preview-head">
               <span>
                 <RouteIcon /> From road to records
@@ -198,7 +198,7 @@ export function Landing() {
                 </span>
                 <div>
                   <small>1 · ON THE ROAD</small>
-                  <strong>RITORA on your iPhone</strong>
+                  <strong>MilesToBooks on your iPhone</strong>
                   <p>Your journeys are recorded where they happen.</p>
                 </div>
               </li>
@@ -241,7 +241,7 @@ export function Landing() {
                 <div>
                   <small>3 · YOUR OTHER SYSTEMS</small>
                   <strong>Accounting, invoicing and more</strong>
-                  <p>Read-only access through the RITORA API, with a key you can revoke.</p>
+                  <p>Read-only access through the MilesToBooks API, with a key you can revoke.</p>
                   <div className="landing-flow-chips">
                     <span className="tag">Accounting</span>
                     <span className="tag">Invoicing</span>
@@ -258,7 +258,7 @@ export function Landing() {
             <div className="landing-kicker">BUILT TO CONNECT</div>
             <h2>Mileage your administration can actually use</h2>
             <p>
-              No retyping, no end-of-month exports passed around by email. RITORA keeps your records organised, shows exactly
+              No retyping, no end-of-month exports passed around by email. MilesToBooks keeps your records organised, shows exactly
               how every total is calculated, and makes them readable for the systems you already work with.
             </p>
             <p>
@@ -334,7 +334,7 @@ export function Landing() {
 
         <section id="voor-wie" className="landing-section">
           <div className="landing-section-head">
-            <div className="landing-kicker">WHO RITORA IS FOR</div>
+            <div className="landing-kicker">WHO MILESTOBOOKS IS FOR</div>
             <h2>For work, for life, and everything in between</h2>
           </div>
           <div className="landing-audiences">
@@ -351,7 +351,7 @@ export function Landing() {
         <section id="prijzen" className="landing-section">
           <div className="landing-section-head">
             <div className="landing-kicker">PRICING</div>
-            <h2>Try RITORA free for 14 days</h2>
+            <h2>Try MilesToBooks free for 14 days</h2>
             <p>
               Your trial starts when you first use the iPhone app on that device—not when you create your web account.
               Website synchronisation is available during the trial. The trial is currently per iPhone, not per account.
@@ -411,7 +411,7 @@ export function Landing() {
       </main>
 
       <footer className="landing-footer">
-        <span>© {new Date().getFullYear()} RITORA</span>
+        <span>© {new Date().getFullYear()} MilesToBooks · Drive. Track. Connect.</span>
         <nav aria-label="Legal and account links">
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms of use</Link>

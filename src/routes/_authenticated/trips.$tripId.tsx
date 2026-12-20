@@ -7,9 +7,9 @@ import { tripQuery, tripStaysQuery, vehiclesQuery } from '@/features/ritora/quer
 export const Route = createFileRoute('/_authenticated/trips/$tripId')({
   head: () => ({
     meta: [
-      { title: 'Trip details · RITORA' },
+      { title: 'Trip details · MilesToBooks' },
       { name: 'description', content: 'Departure, arrival, distances and odometer readings of one trip.' },
-      { property: 'og:title', content: 'Trip details · RITORA' },
+      { property: 'og:title', content: 'Trip details · MilesToBooks' },
       { property: 'og:description', content: 'All data of one trip.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },

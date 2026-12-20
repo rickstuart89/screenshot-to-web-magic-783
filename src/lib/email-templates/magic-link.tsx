@@ -35,7 +35,7 @@ export const MagicLinkEmail = ({ siteName, confirmationUrl }: MagicLinkEmailProp
             paddingBottom: "16px",
           }}
         >
-          RITORA.
+          MilesToBooks.
         </Text>
         <Heading style={h1}>Your sign-in link</Heading>
         <Text style={text}>

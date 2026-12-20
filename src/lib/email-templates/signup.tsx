@@ -43,7 +43,7 @@ export const SignupEmail = ({
             paddingBottom: "16px",
           }}
         >
-          RITORA.
+          MilesToBooks.
         </Text>
         <Heading style={h1}>Confirm your email</Heading>
         <Text style={text}>

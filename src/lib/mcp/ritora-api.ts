@@ -3,12 +3,12 @@ import { ToolError, type ToolContext } from '@lovable.dev/mcp-js';
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
 /**
- * Assistants read through the same RITORA API handler as the website and the iPhone app,
+ * Assistants read through the same MilesToBooks API handler as the website and the iPhone app,
  * as the signed-in user, so the same rules and per-user access apply. Reads only.
  */
 export async function readRitora(ctx: ToolContext, path: string, query: Record<string, string | number | undefined> = {}): Promise<Json> {
   const token = ctx.getToken();
-  if (!ctx.isAuthenticated() || !token) throw new ToolError('Not signed in to RITORA.');
+  if (!ctx.isAuthenticated() || !token) throw new ToolError('Not signed in to MilesToBooks.');
 
   const url = new URL(`http://ritora.internal/api/v1${path}`);
   for (const [key, value] of Object.entries(query)) {
@@ -27,9 +27,9 @@ export async function readRitora(ctx: ToolContext, path: string, query: Record<s
   if (!response.ok) {
     const detail = body && typeof body === 'object' && !Array.isArray(body) && typeof body['detail'] === 'string' ? body['detail'] : '';
     if (response.status === 404) throw new ToolError(detail || 'Not found.');
-    if (response.status === 401 || response.status === 403) throw new ToolError(detail || 'No access to this RITORA data.');
+    if (response.status === 401 || response.status === 403) throw new ToolError(detail || 'No access to this MilesToBooks data.');
     if (response.status === 422) throw new ToolError(detail || 'The input is not valid.');
-    throw new ToolError('RITORA could not answer this request. Try again later.');
+    throw new ToolError('MilesToBooks could not answer this request. Try again later.');
   }
   return body;
 }

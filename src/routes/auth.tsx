@@ -10,10 +10,10 @@ export const Route = createFileRoute('/auth')({
   },
   head: () => ({
     meta: [
-      { title: 'Sign in · RITORA' },
-      { name: 'description', content: 'Sign in to your RITORA account to see trips, kilometres and reports.' },
-      { property: 'og:title', content: 'Sign in · RITORA' },
-      { property: 'og:description', content: 'Sign in to your RITORA account.' },
+      { title: 'Sign in · MilesToBooks' },
+      { name: 'description', content: 'Sign in to your MilesToBooks account to see trips, kilometres and reports.' },
+      { property: 'og:title', content: 'Sign in · MilesToBooks' },
+      { property: 'og:description', content: 'Sign in to your MilesToBooks account.' },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'robots', content: 'noindex' },
@@ -27,8 +27,8 @@ function AuthPage() {
   return (
     <main className="workspace">
       <div className="text-center mt-8">
-        <Link to="/" className="brand-word" aria-label="Back to the RITORA home page">
-          RITORA<span>.</span>
+        <Link to="/" className="brand-word" aria-label="Back to the MilesToBooks home page">
+          MilesToBooks<span>.</span>
         </Link>
       </div>
       <section className="panel auth-box">
