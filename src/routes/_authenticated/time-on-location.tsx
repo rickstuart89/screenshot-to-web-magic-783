@@ -7,6 +7,9 @@ import { monthStaysQuery } from "@/features/ritora/queries";
 
 export const Route = createFileRoute("/_authenticated/time-on-location")({
   validateSearch: locationTimeSearchSchema,
+  search: {
+    middlewares: [({ search, next }) => locationTimeSearchSchema.parse(next(search))],
+  },
   head: () => ({
     meta: [
       { title: "Time on location · MilesToBooks" },

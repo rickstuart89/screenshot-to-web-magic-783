@@ -7,9 +7,19 @@ export const locationTimeSearchSchema = z.object({
   from: z.string().default("").catch(""),
   until: z.string().default("").catch(""),
   location: z.string().default("").catch(""),
-  status: z.string().default("all").catch("all"),
 });
 export type LocationTimeState = z.infer<typeof locationTimeSearchSchema>;
+
+/** One day selection also switches to its month; an empty day clears the date range. */
+export function selectLocationDay(state: LocationTimeState, day: string): LocationTimeState {
+  return {
+    ...state,
+    ...(day ? { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) } : {}),
+    from: day,
+    until: day,
+  };
+}
+
 
 const localDate = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Europe/Amsterdam",
@@ -87,15 +97,13 @@ export function workDayVisits(
 
 export function filterWorkVisits(
   visits: readonly WorkDayVisit[],
-  state: Pick<LocationTimeState, "from" | "until" | "location" | "status">,
+  state: Pick<LocationTimeState, "from" | "until" | "location">,
 ): WorkDayVisit[] {
   return visits.filter(
     (visit) =>
       (!state.from || visit.day >= state.from) &&
       (!state.until || visit.day <= state.until) &&
-      (!state.location || visit.location === state.location) &&
-      (state.status !== "completed" || visit.seconds !== null) &&
-      (state.status !== "open" || visit.seconds === null),
+      (!state.location || visit.location === state.location),
   );
 }
 

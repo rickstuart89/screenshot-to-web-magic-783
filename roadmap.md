@@ -1,6 +1,7 @@
 # MilesToBooks
 
 ## Now
+- [x] Easy single-day selection in Time on location; Visit status removed (including legacy URL filtering), range/location filters preserved; desktop/mobile and 110 tests checked.
 - [x] Odometer corrections (2026-12-19, contract 1.7.0, briefing from the iPhone side): storage with deletion memory, `GET`/`PUT`/`DELETE /vehicles/{vehicle_id}/odometer-corrections[/{correction_id}]`, `GET /odometer-corrections` and `/odometer-corrections/deletions`, shown between the trips with delete after confirmation, included in the account export. Reply for Xcode: `docs/ritora-ios-odometer-corrections.md`.
 - [ ] Sync odometer corrections from the iPhone app — outside this project (Xcode); only after publishing again.
 - [ ] Account-wide 14-day trial (briefing 2026-12-19): store trial start/end per account and report access status through the API and Settings. User decision 2026-12-19: do NOT block the website yet; blocking follows once a real purchase has been tested. User decision 2026-12-19: the 14 days count from registration, also for existing accounts (older accounts are expired at once).

@@ -4,6 +4,7 @@ import {
   dailyLocationTotals,
   filterWorkVisits,
   locationName,
+  selectLocationDay,
   shiftWorkDate,
   workDate,
   workDayVisits,
@@ -118,7 +119,7 @@ export function LocationTimePage({
   const openIds = new Set(
     visits.filter((visit) => visit.seconds === null).map((visit) => visit.stay.id),
   );
-  const hasFilters = Boolean(state.from || state.until || state.location || state.status !== "all");
+  const hasFilters = Boolean(state.from || state.until || state.location);
   const invalidRange = Boolean(state.from && state.until && state.from > state.until);
 
   function apply(event: FormEvent<HTMLFormElement>) {
@@ -130,7 +131,6 @@ export function LocationTimePage({
         from: String(form.get("from") ?? ""),
         until: String(form.get("until") ?? ""),
         location: String(form.get("location") ?? ""),
-        status: String(form.get("status") ?? "all"),
       },
     });
   }
@@ -139,11 +139,7 @@ export function LocationTimePage({
     const day = shiftWorkDate(workDate(new Date()), offset);
     void navigate({
       search: {
-        ...state,
-        year: Number(day.slice(0, 4)),
-        month: Number(day.slice(5, 7)),
-        from: day,
-        until: day,
+        ...selectLocationDay(state, day),
       },
     });
   }
@@ -182,7 +178,17 @@ export function LocationTimePage({
       </div>
 
       <section className="panel p-5 my-5" aria-label="Filter location visits">
-        <div className="flex flex-wrap gap-2 mb-4">
+        <div className="flex flex-wrap items-end gap-3 mb-4">
+          <label className="form-field w-full sm:w-52">
+            Choose day
+            <input
+              type="date"
+              value={state.from === state.until ? state.from : ""}
+              onChange={(event) =>
+                void navigate({ search: selectLocationDay(state, event.currentTarget.value) })
+              }
+            />
+          </label>
           <Button variant="outline" size="sm" onClick={() => quickDay(0)}>
             Today
           </Button>
@@ -237,14 +243,6 @@ export function LocationTimePage({
               ))}
             </select>
           </label>
-          <label className="form-field flex-1">
-            Visit status
-            <select name="status" defaultValue={state.status}>
-              <option value="all">All visits</option>
-              <option value="completed">Completed visits</option>
-              <option value="open">Open visits</option>
-            </select>
-          </label>
           <Button type="submit">Apply filters</Button>
           <Button
             type="button"
@@ -257,7 +255,6 @@ export function LocationTimePage({
                   from: "",
                   until: "",
                   location: "",
-                  status: "all",
                 },
               })
             }
@@ -266,8 +263,8 @@ export function LocationTimePage({
           </Button>
         </form>
         <p className="subtitle">
-          Choose a single day by using the same From and To date. Date ranges stay within the
-          selected month. Times use Europe/Amsterdam.
+          Choose day applies immediately. Use From and To for a date range within the selected
+          month. Times use Europe/Amsterdam.
         </p>
       </section>
       {invalidRange && (
@@ -373,7 +370,7 @@ export function LocationTimePage({
             </strong>
             <p>
               {hasFilters
-                ? "Try another date, work location or visit status."
+                ? "Try another date or work location."
                 : "The iPhone app only sends location visits after an update of the app."}
             </p>
             <p>No known time is shown as —, not zero work hours.</p>

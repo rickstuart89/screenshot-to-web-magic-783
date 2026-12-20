@@ -3,6 +3,7 @@ import {
   dailyLocationTotals,
   filterWorkVisits,
   locationTimeSearchSchema,
+  selectLocationDay,
   workDayVisits,
   workMidnight,
 } from "@/lib/ritora/location-time";
@@ -30,7 +31,7 @@ const stays = [
   stay("c", "Office B", "2026-12-19T08:00:00Z", "2026-12-19T09:00:00Z"),
   stay("d", "Office A", "2026-12-18T15:00:00Z", null),
 ];
-const filters = { from: "", until: "", location: "", status: "all" };
+const filters = { from: "", until: "", location: "" };
 
 describe("location time for invoice preparation", () => {
   it("shows hours at one location on one specific day, adding repeat visits", () => {
@@ -60,12 +61,21 @@ describe("location time for invoice preparation", () => {
       }),
     ).toEqual([]);
   });
-  it("filters completed and open visits separately without assigning time to open visits", () => {
-    const visits = workDayVisits(stays, 2026, 12);
-    expect(filterWorkVisits(visits, { ...filters, status: "completed" })).toHaveLength(3);
-    expect(dailyLocationTotals(filterWorkVisits(visits, { ...filters, status: "open" }))).toEqual([
-      { day: "2026-12-18", location: "Office A", seconds: 0, completed: 0, open: 1 },
-    ]);
+  it("ignores retired status bookmarks and keeps completed and open visits visible", () => {
+    for (const status of ["completed", "open"]) {
+      const state = locationTimeSearchSchema.parse({ ...filters, status });
+      const selected = filterWorkVisits(workDayVisits(stays, 2026, 12), state);
+      expect(selected).toHaveLength(4);
+      expect(selected.filter((visit) => visit.seconds === null)).toHaveLength(1);
+    }
+  });
+  it("chooses one day directly, switches its month and retains the work location", () => {
+    const state = selectLocationDay({ ...filters, year: 2026, month: 11, location: "Office A" }, "2026-12-18");
+    expect(state).toEqual({ year: 2026, month: 12, from: "2026-12-18", until: "2026-12-18", location: "Office A" });
+    expect(filterWorkVisits(workDayVisits(stays, state.year ?? 2026, state.month ?? 12), state)).toHaveLength(3);
+  });
+  it("clears the day without clearing the selected month or location", () => {
+    expect(selectLocationDay({ ...filters, year: 2026, month: 12, location: "Office A", from: "2026-12-18", until: "2026-12-18" }, "")).toEqual({ ...filters, year: 2026, month: 12, location: "Office A" });
   });
   it("allocates an overnight visit to the actual workdays instead of the arrival day", () => {
     const visits = workDayVisits(
