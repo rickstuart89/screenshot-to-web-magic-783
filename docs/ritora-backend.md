@@ -1,6 +1,6 @@
-# RITORA web
+# MilesToBooks web
 
-The RITORA REST API runs in this project itself (decision 2026-12-16). The website and the iPhone app use the same API and the same accounts.
+The MilesToBooks REST API runs in this project itself (decision 2026-12-16). The website and the iPhone app use the same API and the same accounts.
 
 ## Leading contract
 `docs/ritora-openapi.json` is the shared contract (OpenAPI 3.1.0, contract version 1.7.0). On 2026-12-17 four iPhone actions were added at the user's request. Field names, classifications and error shapes follow it; the website translates those into the words on screen.
@@ -52,7 +52,7 @@ The RITORA REST API runs in this project itself (decision 2026-12-16). The websi
 - `docs/ritora-xcode-briefing.md` contains the assignment for the iPhone app. The iOS source code is not present here; a real iPhone test waits for execution in Xcode and republishing of this API version.
 
 ## Integrations and keys (2026-12-17)
-- Settings → Integrations · RITORA API shows the API address, the authentication, the status and the routes; the routes come straight from the contract (`src/lib/ritora/openapi.ts`). The iPhone app no longer shows this information.
+- Settings → Integrations · MilesToBooks API shows the API address, the authentication, the status and the routes; the routes come straight from the contract (`src/lib/ritora/openapi.ts`). The iPhone app no longer shows this information.
 - The contract can be fetched without signing in at `/api/public/ritora-openapi.json`; it contains no account data.
 - `GET/POST /integrations/keys` and `DELETE /integrations/keys/{key_id}` (only with a session) manage read-only keys for external systems. A key starts with `rit_`, is shown once and stored only as a hash; at most 10 active keys per account.
 - A key works as `Authorization: Bearer rit_…` and only on `GET` for trips, vehicles, customers, projects and reports. Everything else gives 403; a revoked or unknown key 401. Revoking works immediately; deleting the account cleans up the keys.
@@ -131,7 +131,7 @@ Asked by the user through the briefing from the iPhone side. Reply for Xcode: `d
 
 ## Status
 - 2026-12-16: the API is built in this project and walked through with a test account: registering, signing in, refreshing, vehicles, customers, projects, trips, version conflict (409, nothing overwritten), classifying, reports, export, shielding between two accounts, signing out and deleting the account. Then the same flow in the website.
-- Address for the iPhone app after publishing: `https://ritora.online/api/public/v1` (own domain since 2026-12-18; `www.ritora.online` and the old address `https://screenshot-to-web-magic-783.lovable.app` redirect and are no longer an API address; fixed alternative without redirect: `https://project--43192cba-9ebf-42fa-b185-8d8256625ee1.lovable.app/api/public/v1`). See `docs/ritora-ios-domein.md`.
+- Primary address for the iPhone app: `https://milestobooks.com/api/public/v1`. Use this host directly; do not rely on redirects from older addresses. See `docs/ritora-ios-domein.md`. Publication is required for this contract metadata update to appear publicly.
 - These changes were checked in the preview. The public address only delivers this new API version after publishing again; the current public version was not tested this round.
 
 ## Missing in the contract

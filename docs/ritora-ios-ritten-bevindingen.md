@@ -1,6 +1,8 @@
-# RITORA — findings on trips iPhone → website (18 December 2026)
+# MilesToBooks — findings on trips iPhone → website (18 December 2026)
 
-Measured in the storage behind `https://ritora.online/api/public/v1`. The website shows exactly what the server has; the points below must be solved in the iPhone app.
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
+
+Measured in the storage behind `https://milestobooks.com/api/public/v1`. The website shows exactly what the server has; the points below must be solved in the iPhone app.
 
 ## What the server has at the moment
 

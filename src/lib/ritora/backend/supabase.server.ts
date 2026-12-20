@@ -75,7 +75,7 @@ export async function requireCaller(request: Request): Promise<Caller> {
   // assistant tools' own reads, never for the API at large.
   const assistant = [claims['client_id'], claims['azp']].some((value) => typeof value === 'string' && value !== '');
   if (assistant && !(assistantRequests.has(request) && assistantAllows(request.method.toUpperCase(), apiPathParts(new URL(request.url).pathname)))) {
-    throw fail(403, 'An assistant connection may only read trips, vehicles and reports through the RITORA assistant tools.');
+    throw fail(403, 'An assistant connection may only read trips, vehicles and reports through the MilesToBooks assistant tools.');
   }
 
   const metadata = (claims['user_metadata'] ?? {}) as Record<string, unknown>;

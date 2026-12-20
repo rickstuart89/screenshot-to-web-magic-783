@@ -26,7 +26,7 @@ const csrfMiddleware = createCsrfMiddleware({
 
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
-// The app authenticates against the external RITORA API through httpOnly cookies, so no
+// The app authenticates against the external MilesToBooks API through httpOnly cookies, so no
 // bearer token is attached to server functions. Add functionMiddleware here only if a
 // server function later needs one.
 export const startInstance = createStart(() => ({

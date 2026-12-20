@@ -1,6 +1,8 @@
-# RITORA — App Store subscriptions
+# MilesToBooks — App Store subscriptions
 
-State 18 December 2026. Part A is for the owner (App Store Connect), part B is the assignment for the Xcode-AI. The RITORA server is ready for this, with two reservations:
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
+
+State 18 December 2026. Part A is for the owner (App Store Connect), part B is the assignment for the Xcode-AI. The MilesToBooks server is ready for this, with two reservations:
 
 1. **The Bundle Identifier `nl.manandcam.ritora` is set on the server (18 December 2026).** Purchases from another app are refused with HTTP 400. At the public address this only applies after publishing again; until then that address answers 503.
 2. This version is not yet at the published address. After publishing again the addresses below are reachable.
@@ -21,8 +23,8 @@ App → **Subscriptions** → new group.
 
 | Field | Value |
 | --- | --- |
-| Group reference name | `RITORA` |
-| Group display name (English) | `RITORA` |
+| Group reference name | `MilesToBooks` |
+| Group display name (English) | `MilesToBooks` |
 
 One group, so someone never has two plans at the same time and can switch between plans.
 
@@ -69,31 +71,31 @@ App → **App Information** → *App Store Server Notifications*.
 
 | Field | Value |
 | --- | --- |
-| Production URL | `https://ritora.online/api/public/v1/app-store/notifications` |
+| Production URL | `https://milestobooks.com/api/public/v1/app-store/notifications` |
 | Sandbox URL | the same URL |
 | Version | **Version 2** |
 
-Through these notifications RITORA hears about renewals, cancellations, failed payments and refunds. If RITORA later moves to its own domain, adjust these two URLs then; the current address keeps working.
+Through these notifications MilesToBooks hears about renewals, cancellations, failed payments and refunds. If MilesToBooks later moves to its own domain, adjust these two URLs then; the current address keeps working.
 
 **No** key for the App Store Server API and **no** shared secret are needed: the server checks Apple's signature itself.
 
 ### 6. Testing
 - **Users and Access → Sandbox → Test Accounts**: create a test account for purchases without a real payment.
-- Test purchases (Sandbox and TestFlight) give access on RITORA as normal; under Settings → Subscription it then says that it is a test purchase.
+- Test purchases (Sandbox and TestFlight) give access on MilesToBooks as normal; under Settings → Subscription it then says that it is a test purchase.
 
 ### 7. What Apple requires on the purchase screen
-Name and duration of the subscription, the price per period, and working links to the **terms of use** and the **privacy policy**; the same links belong in App Store Connect (privacy policy URL and licence agreement). The pages now exist in the preview at `https://ritora.online/terms` and `https://ritora.online/privacy`. They list `info@stu-art.nl` as the contact address. The user selected this existing contact address. Publish the website before using the pages for submission.
+Name and duration of the subscription, the price per period, and working links to the **terms of use** and the **privacy policy**; the same links belong in App Store Connect (privacy policy URL and licence agreement). The pages now exist in the preview at `https://milestobooks.com/terms` and `https://milestobooks.com/privacy`. They list `info@stu-art.nl` as the contact address. The user selected this existing contact address. Publish the website before using the pages for submission.
 
 ---
 
 ## Part B — Briefing for the Xcode-AI
 
 ### Assignment
-Build the purchase of subscriptions with **StoreKit 2** into the existing RITORA iPhone app. Work in the existing architecture; leave login, vehicles and the iPhone pairing alone. The RITORA server is the truth about what an account may do: the app buys at Apple, submits the signed proof to RITORA and then reads the status from RITORA. Use no payment route of your own, no external purchase link and no licence keys.
+Build the purchase of subscriptions with **StoreKit 2** into the existing MilesToBooks iPhone app. Work in the existing architecture; leave login, vehicles and the iPhone pairing alone. The MilesToBooks server is the truth about what an account may do: the app buys at Apple, submits the signed proof to MilesToBooks and then reads the status from MilesToBooks. Use no payment route of your own, no external purchase link and no licence keys.
 
 ### Server
-- Base URL: `https://ritora.online/api/public/v1` (the same as now).
-- Contract: `https://ritora.online/api/public/ritora-openapi.json`, version 1.3.0, tag `subscription`.
+- Base URL: `https://milestobooks.com/api/public/v1` (the same as now).
+- Contract: `https://milestobooks.com/api/public/ritora-openapi.json`, version 1.3.0, tag `subscription`.
 - Both app routes ask for `Authorization: Bearer <access_token>` of the signed-in account, with the existing token refresh on 401.
 - A 404 on these routes means the new API version is not published yet; a 503 means the Bundle Identifier is not on the server yet. In both cases show "Subscriptions are not available yet", not "no subscription".
 
@@ -104,7 +106,7 @@ ritora.persoonlijk.jaar    Personal, per year
 ritora.zakelijk.maand      Business, per month
 ritora.zakelijk.jaar       Business, per year
 ```
-One subscription group `RITORA`; Business sits above Personal. Fetch names and prices with `Product.products(for:)` and show `displayPrice`; do not fix any amounts in the app.
+One subscription group `MilesToBooks`; Business sits above Personal. Fetch names and prices with `Product.products(for:)` and show `displayPrice`; do not fix any amounts in the app.
 
 ### 1. GET `/subscription`
 ```json
@@ -132,7 +134,7 @@ One subscription group `RITORA`; Business sits above Personal. Fetch names and p
 let token = UUID(uuidString: subscription.appAccountToken)!
 let result = try await product.purchase(options: [.appAccountToken(token)])
 ```
-- Always pass `appAccountToken`. That way the purchase belongs to the signed-in RITORA account, also when the app crashes afterwards and Apple reaches the server before the app does.
+- Always pass `appAccountToken`. That way the purchase belongs to the signed-in MilesToBooks account, also when the app crashes afterwards and Apple reaches the server before the app does.
 - Only process `.success(.verified(transaction))`. With `.unverified` submit nothing; with `.pending` (for example Ask to Buy) report that the purchase is still waiting; with `.userCancelled` show nothing.
 - Only buy when the user is signed in.
 
@@ -156,7 +158,7 @@ Call `transaction.finish()` **after** a 200. Also finish after a 400 or 409 (sen
 | 200 | Processed | Show the status from the answer |
 | 400 | Not signed by the App Store, another app, unknown product, local Xcode purchase or shared through Family Sharing | Show `detail`, no access |
 | 401 | Session expired | Refresh, try once more, otherwise sign in |
-| 409 | The purchase belongs to another RITORA account | Explain: sign in with the account that bought it |
+| 409 | The purchase belongs to another MilesToBooks account | Explain: sign in with the account that bought it |
 | 422 | Invalid input (`detail` is a list) | Programming error; log without the JWS |
 | 503 | Server not set up yet | "Subscriptions are not available yet"; do not finish |
 
@@ -169,13 +171,13 @@ Errors have the shape `{"detail":"…"}`; with 422 `detail` is a list with `loc`
 - Offline: show the last known server status with the time; do not unlock anything on the basis of local StoreKit data only when the server earlier said "not active".
 
 ### 5. Restoring purchases
-**Restore Purchases** button on the purchase screen and in the settings: `try await AppStore.sync()`, then submit all `Transaction.currentEntitlements` and read GET `/subscription`. If a 409 comes back, the subscription is already linked to another RITORA account; say that clearly.
+**Restore Purchases** button on the purchase screen and in the settings: `try await AppStore.sync()`, then submit all `Transaction.currentEntitlements` and read GET `/subscription`. If a 409 comes back, the subscription is already linked to another MilesToBooks account; say that clearly.
 
 ### 6. Managing and cancelling
 **Manage Subscription** button: `AppStore.showManageSubscriptions(in:)`. The app itself cancels nothing and offers no refund. With `will_renew:false` show "Cancelled, access until <date>" and with `grace_period` a prompt to check the payment details.
 
 ### 7. Account and Apple ID
-- A subscription belongs to one RITORA account. If someone signs in with the same Apple ID on another RITORA account, submitting gives 409; then do not offer a second purchase without an explanation.
+- A subscription belongs to one MilesToBooks account. If someone signs in with the same Apple ID on another MilesToBooks account, submitting gives 409; then do not offer a second purchase without an explanation.
 - Signing out does not change the subscription.
 - **Deleting the account does not stop the subscription at Apple.** Show a warning before deleting with a button to Manage Subscription when `active` is true.
 
@@ -199,7 +201,7 @@ The server does not enforce these limits yet. So do not hide or block any existi
 - Upgrade to Business: GET shows `plan:"business"`.
 - Cancelling in Sandbox: `will_renew:false`, `active` stays true until `expires_at`, then `expired`.
 - Restoring purchases after reinstalling: access back without a new purchase.
-- Same Apple ID, another RITORA account: 409 and an understandable message, no access.
+- Same Apple ID, another MilesToBooks account: 409 and an understandable message, no access.
 - Local Xcode purchase: 400, no access.
 - Network off while submitting: the transaction stays open and is processed later.
 - No JWS, tokens or passwords in logs or analytics.

@@ -1,12 +1,14 @@
-# RITORA — report from web/API for the iPhone side (18 December 2026)
+# MilesToBooks — report from web/API for the iPhone side (18 December 2026)
+
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
 
 Answer to the briefing "Synchronise the iPhone and web API again". Tested on the published website with a temporary test account that was deleted afterwards; existing accounts, vehicles and trips were not touched.
 
 ## 1. Production base URL
 
-`https://ritora.online/api/public/v1`
+`https://milestobooks.com/api/public/v1`
 
-Paths come directly behind this. The same answer also comes from `/api/v1`. The contract (OpenAPI 3.1, version 1.2.0) stands without signing in at `https://ritora.online/api/public/ritora-openapi.json`. `api.manandcam.nl` is not in use.
+Paths come directly behind this. The same answer also comes from `/api/v1`. The contract (OpenAPI 3.1, version 1.2.0) stands without signing in at `https://milestobooks.com/api/public/ritora-openapi.json`. `api.manandcam.nl` is not in use.
 
 ## 2. Live routes and measured statuses
 

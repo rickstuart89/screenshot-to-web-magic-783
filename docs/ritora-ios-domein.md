@@ -1,52 +1,83 @@
-# Briefing for the Xcode-AI — RITORA moves to ritora.online
+# Xcode-briefing — MilesToBooks: nieuwe naam en nieuw domein
 
-Date: 2026-12-18. Contract: `docs/ritora-openapi.json` version **1.5.0** (unchanged; only the address of the server is different).
+Datum: 20 december 2026. Dit document vervangt de eerdere domeinbriefing.
 
-## What has changed
-RITORA has its own domain. Website and API sit at the same address.
+## Opdracht
 
-| | Old | New |
-|---|---|---|
-| Website | `https://screenshot-to-web-magic-783.lovable.app` | `https://ritora.online` |
-| API base address | `https://screenshot-to-web-magic-783.lovable.app/api/public/v1` | `https://ritora.online/api/public/v1` |
-| Contract | `…lovable.app/api/public/ritora-openapi.json` | `https://ritora.online/api/public/ritora-openapi.json` |
-| App Store notifications | `…lovable.app/api/public/v1/app-store/notifications` | `https://ritora.online/api/public/v1/app-store/notifications` |
+Pas de **bestaande** iPhone-app aan naar **MilesToBooks**, met de pay-off **Drive. Track. Connect.** Gebruik overal dezelfde Engelse schermteksten als op de website. Bouw geen nieuwe app, API of accountsysteem.
 
-Not changed: all paths, fields, status codes, accounts, passwords, tokens, product IDs and the Bundle Identifier (`nl.manandcam.ritora`). It is the same server and the same storage; only the host name is different.
+Lovable beheert de bestaande API en de centrale gegevens in Lovable Cloud. De iPhone-app gebruikt die API. Het gedeelde OpenAPI-contract is leidend, niet een afzonderlijke implementatie in Xcode.
 
-## Why the app must be adjusted
-`ritora.online` is the main address. As soon as the domain is active, the old address and `www.ritora.online` redirect to `https://ritora.online`. Do **not** count on the app following that redirect correctly:
+## Adressen
 
-- `URLSession` turns a `POST`, `PUT` or `DELETE` into a `GET` without body on a 301/302: the trip is then not stored while the answer can look fine.
-- `URLSession` does not send the `Authorization` header to another host: the request ends in 401.
+| Onderdeel | Nieuw adres |
+|---|---|
+| Website | `https://milestobooks.com` |
+| Productie-API base URL | `https://milestobooks.com/api/public/v1` |
+| OpenAPI-contract | `https://milestobooks.com/api/public/ritora-openapi.json` |
+| Privacy policy | `https://milestobooks.com/privacy` |
+| Terms of use | `https://milestobooks.com/terms` |
+| App Store Server Notifications V2 | `https://milestobooks.com/api/public/v1/app-store/notifications` |
 
-So use `https://ritora.online` directly, without `www`.
+Het oude domein was `ritora.online`. Gebruik het nieuwe domein rechtstreeks, zonder `www`. Vertrouw niet op doorsturen vanaf het oude domein. De contractbestandsnaam blijft bewust `ritora-openapi.json`.
 
-## Assignment
-1. Set the production base address to `https://ritora.online/api/public/v1`. Keep it in one place (configuration or build setting), not spread through the code.
-2. Search the whole project for `screenshot-to-web-magic-783.lovable.app` and `lovable.app` and replace every occurrence: network code, tests, previews, `Info.plist`, `.xcconfig`, StoreKit configuration, links to the website inside the app.
-3. Do not follow redirects for API requests. Implement `urlSession(_:task:willPerformHTTPRedirection:newRequest:completionHandler:)` and return `nil`; treat a 3xx as an error with a clear log line (host and status code, never tokens). That way a wrong address can no longer silently turn a `POST` into a `GET`.
-4. Keep the user signed in. Access and refresh tokens in the Keychain stay valid, because they belong to the account and not to the host name. Do not force a sign-out and do not clear local trips or the queue.
-5. Keep the queue with trips, location visits and deletions that have not been sent yet intact, and send those to the new address. Store only paths in the queue, not full URLs; if a full URL is in there, rewrite the host when sending.
-6. Keep cursors (such as `deleted_after` for `GET /trips/deletions`) unchanged; they stay correct.
-7. Check whether the app relies on the host name anywhere: App Transport Security exceptions, certificate pinning, a list of allowed hosts, Associated Domains. Replace the old host with `ritora.online`. No ATS exception is needed: the new address is simply HTTPS.
-8. Links in the app to the website (signing in on the website, terms, privacy, help) point to `https://ritora.online`.
+## Wat Lovable heeft aangepast
 
-## Outside Xcode (by the owner in App Store Connect)
-- **App Store Server Notifications V2**, production and sandbox: set the URL to `https://ritora.online/api/public/v1/app-store/notifications`. Do not count on Apple following a redirect (not tested); with the old address renewals and cancellations can be missed.
-- Marketing URL, support URL and privacy policy URL: use `https://ritora.online/…` as soon as those pages exist.
+- OpenAPI `servers[0].url`: `https://milestobooks.com`.
+- Contracttitel en menselijke foutteksten: MilesToBooks.
+- Domeinverwijzingen en zichtbare merknaam in de projectdocumentatie.
+- De website en accountmails waren al voorzien van MilesToBooks; afzender is voorbereid als `MilesToBooks <noreply@milestobooks.com>`. Echte ontvangst/verificatie is niet door deze wijziging bevestigd.
 
-## Order
-The domain is still being set up at the moment. Only ship the adjusted app when the first check below succeeds. Until then the old address still works as before.
+**Geen nieuwe contractversie:** `info.version` blijft **1.7.0**, OpenAPI blijft **3.1.0**. Alle routes, velden, validatie, statuscodes en beveiligingsregels blijven gelijk. De gewijzigde menselijke fouttekst is geen stabiele foutcode: laat de app op statuscodes en bestaande gestructureerde codes reageren, niet op het woord RITORA.
 
-## Acceptance checks
-| # | Check | Expected |
-|---|---|---|
-| 1 | `GET https://ritora.online/api/public/v1/vehicles` without token | 401 with JSON, no 3xx |
-| 2 | `GET https://ritora.online/api/public/ritora-openapi.json` | 200, `info.version` = 1.5.0, `servers[0].url` = `https://ritora.online` |
-| 3 | Update the app while the user is signed in | stays signed in, no new password needed |
-| 4 | Trip that was in the queue before the update | appears on the website after the update |
-| 5 | New trip, change, classification and deletion | 201 / 200 / 200 / 204 from host `ritora.online` |
-| 6 | Searching the project for `lovable.app` | no hits |
-| 7 | Temporarily set the base address to `https://www.ritora.online/...` | the app reports an error and silently sends nothing on |
-| 8 | Sandbox purchase or test notification from App Store Connect | notification arrives at the new address (200) |
+## Wat Xcode moet aanpassen
+
+1. Wijzig de zichtbare appnaam en eigen schermteksten van RITORA naar **MilesToBooks**. Gebruik de pay-off waar passend, zonder bestaande schermen of functies te vervangen.
+2. Stel de productie-base-URL op één centrale plaats in op `https://milestobooks.com/api/public/v1`. Voeg bijvoorbeeld `/vehicles` daar rechtstreeks achter; voeg niet opnieuw `/api/v1` toe.
+3. Zoek naar `ritora.online` en eerdere Lovable-hostnamen in netwerkconfiguratie, tests, website-links en opgeslagen volledige URLs in de synchronisatiewachtrij. Werk alleen relevante domeinverwijzingen bij.
+4. Controleer domeinafhankelijke instellingen zoals toegestane hosts, certificate pinning en Associated Domains, als de bestaande app die gebruikt. Versoepel de beveiliging niet om de overgang te laten werken.
+5. Behoud accounts, lokale ritten, voertuig-IDs, installatie-ID, synchronisatiecursor en alle nog niet verzonden opdrachten. Wis geen gegevens en dwing niet alleen vanwege de naamswijziging een nieuwe login af.
+6. Behoud bestaande tokens en Keychain-toegang. Als een Keychain-sleutel of lokale opslagnaam RITORA bevat, hernoem die niet blind: behoud hem of voer een geteste migratie uit.
+7. Stuur bestaande offline opdrachten naar de nieuwe host met dezelfde methode, body, ID en verwachte versie. Verander de rittenregistratie en synchronisatieregels niet voor deze merkovergang.
+8. Behandel redirects op API-verzoeken als een adresprobleem; voorkom dat een doorgestuurd schrijfverzoek stilzwijgend als succesvol wordt gezien. Log geen tokens, wachtwoorden of persoonsgegevens.
+
+## Technische namen die NIET veranderen
+
+- Bundle Identifier: **`nl.manandcam.ritora`**. Deze wordt door de server gebruikt bij verificatie van Apple-aankopen; wijzig hem niet voor een zichtbare naamswijziging.
+- Bestaande product-IDs:
+  - `ritora.persoonlijk.maand`
+  - `ritora.persoonlijk.jaar`
+  - `ritora.zakelijk.maand`
+  - `ritora.zakelijk.jaar`
+- Routes `/api/public/v1` en alias `/api/v1`.
+- Contractvelden, record-IDs, foutcodes, tokens en `appAccountToken`.
+- `ritora_*` tabellen, `rit_` integratiesleutels en technische bestandsnamen.
+
+Maak geen vervangende Apple-producten of nieuwe app-identiteit voor deze overgang. Toegang blijft door de server bepaald; de naamswijziging mag geen proefperiode opnieuw starten.
+
+## Door de eigenaar in App Store Connect
+
+- Pas de zichtbare App Store-naam en beschrijving aan naar MilesToBooks; behoud bestaande app- en aankoopidentificaties.
+- Werk bestaande marketing- en privacy-links bij naar het nieuwe domein. Gebruik alleen een support-URL die werkelijk bestaat; maak geen `/support`-adres op basis van een aanname.
+- Zet zowel productie- als sandbox-notificaties op het nieuwe notificatieadres uit de tabel. Controleer vervolgens met een Apple-testmelding; de daadwerkelijke ontvangst is hier niet getest.
+- Contactadres blijft **info@stu-art.nl**. `noreply@milestobooks.com` is de afzender voor appmails, niet een nieuwe ontvangende helpdesk.
+
+## Volgorde en controles
+
+Publiceer eerst de bijgewerkte website/API-metadata. Deze Lovable-wijziging publiceert niets en wijzigt geen DNS of App Store Connect-instellingen.
+
+| Controle | Verwacht |
+|---|---|
+| OpenAPI downloaden op het nieuwe domein | 200, `servers[0].url` = `https://milestobooks.com`, `info.version` = `1.7.0` |
+| `GET /vehicles` zonder token | 401, JSON, geen redirect |
+| Update over bestaande ingelogde installatie | lokale gegevens blijven, sessie behoudt bestaande refresh-mogelijkheid |
+| Rit die al offline in de wachtrij stond | eenmaal verwerkt en zichtbaar op de website |
+| Voertuigen en iPhone-koppeling ophalen | dezelfde IDs en bestaande koppeling |
+| Rit maken, wijzigen, classificeren en verwijderen | bestaande antwoorden en conflict-/verwijderregels blijven gelden |
+| Kilometer- en mijlinstelling | bestaande instelling behouden; API-waarden blijven kilometers |
+| Sandbox-aankoop/herstel en Apple-testmelding | bestaande producten en accountkoppeling blijven functioneren |
+| Zoekactie naar oude merknaam | geen oude zichtbare merknaam; technische IDs mogen blijven |
+
+Rapporteer terug: ingestelde base URL, zichtbare naam, behouden Bundle Identifier/product-IDs, simulator- en echte-iPhone-tests, en eventuele foutstatussen zonder geheimen. Meld ontbrekende contractvelden eerst; wijzig het contract niet zelfstandig.
+
+**Nog niet door Lovable gecontroleerd:** de Xcode-broncode, een bestaande iPhone-installatie na de update en Apple-notificaties/aankopen op het nieuwe domein. Historische featurebriefings blijven hun oorspronkelijke testdatum en versie houden; voor het huidige domein en de huidige contractversie is dit document leidend.

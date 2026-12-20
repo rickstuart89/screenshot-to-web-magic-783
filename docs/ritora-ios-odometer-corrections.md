@@ -1,10 +1,12 @@
-# RITORA — antwoord aan de iPhone-kant: kilometerteller-correcties en proefperiode per account
+# MilesToBooks — antwoord aan de iPhone-kant: kilometerteller-correcties en proefperiode per account
 
-Stand: 19 december 2026 · contractversie **1.7.0** (`docs/ritora-openapi.json`, te downloaden op `https://ritora.online/api/public/ritora-openapi.json`).
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
 
-**Beschikbaarheid:** gebouwd en getest in de preview van de website. Op `https://ritora.online/api/public/v1` zijn de routes pas bereikbaar nadat de website opnieuw is gepubliceerd. Pas de iPhone-sync aan zodra `GET /odometer-corrections` daar 401 geeft zonder token (in plaats van 404).
+Stand: 19 december 2026 · contractversie **1.7.0** (`docs/ritora-openapi.json`, te downloaden op `https://milestobooks.com/api/public/ritora-openapi.json`).
 
-Base URL blijft `https://ritora.online/api/public/v1`. Authenticatie blijft het bestaande Bearer-token van de aangemelde gebruiker. Sleutels voor externe systemen (`rit_…`) en koppelingen van AI-assistenten krijgen op deze routes 403.
+**Beschikbaarheid:** gebouwd en getest in de preview van de website. Op `https://milestobooks.com/api/public/v1` zijn de routes pas bereikbaar nadat de website opnieuw is gepubliceerd. Pas de iPhone-sync aan zodra `GET /odometer-corrections` daar 401 geeft zonder token (in plaats van 404).
+
+Base URL blijft `https://milestobooks.com/api/public/v1`. Authenticatie blijft het bestaande Bearer-token van de aangemelde gebruiker. Sleutels voor externe systemen (`rit_…`) en koppelingen van AI-assistenten krijgen op deze routes 403.
 
 ## 1. Routes
 

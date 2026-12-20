@@ -14,7 +14,7 @@ import {
 
 const base = { id: 'A1', vehicle_id: 'V1', started_at: '2026-12-16T08:00:00Z' };
 
-describe('RITORA API rules', () => {
+describe('MilesToBooks API rules', () => {
   it('registration needs a name and a password of at least 12 characters', () => {
     expect(registerSchema.safeParse({ email: 'a@b.nl', full_name: 'Rick', password: 'elfkarakter' }).success).toBe(false);
     expect(registerSchema.safeParse({ email: 'a@b.nl', full_name: '', password: 'twaalftekens!' }).success).toBe(false);

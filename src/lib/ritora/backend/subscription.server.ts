@@ -46,7 +46,7 @@ async function verified(jws: string, trust: Trust): Promise<Record<string, unkno
 /** Reads a verified transaction and refuses everything that is not one of this app's subscriptions. */
 function transaction(payload: Record<string, unknown>, expectedBundle: string): AppStoreTransaction {
   const parsed = appStoreTransaction(payload);
-  if (!parsed) throw fail(400, 'This purchase is not a RITORA subscription from the App Store.');
+  if (!parsed) throw fail(400, 'This purchase is not a MilesToBooks subscription from the App Store.');
   if (parsed.bundleId !== expectedBundle) throw fail(400, 'This purchase belongs to another app.');
   return parsed;
 }
@@ -60,7 +60,7 @@ async function apply(
   trust: Trust,
 ): Promise<string | null> {
   const product = APP_STORE_PRODUCTS[tx.productId];
-  if (!product) throw fail(400, 'This App Store product is not a RITORA subscription.');
+  if (!product) throw fail(400, 'This App Store product is not a MilesToBooks subscription.');
   // Renewal details are optional extras: when they do not belong to this purchase they are left out.
   const renewal = renewalJws ? appStoreRenewal(await verified(renewalJws, trust), tx.originalTransactionId) : null;
   const iso = (ms: number | null): string | null => (ms === null ? null : new Date(ms).toISOString());
@@ -86,7 +86,7 @@ async function apply(
     p_notification: notification as string,
   });
   if (error) {
-    if (error.message.includes('owned by another account')) throw fail(409, 'This App Store subscription is already linked to another RITORA account.');
+    if (error.message.includes('owned by another account')) throw fail(409, 'This App Store subscription is already linked to another MilesToBooks account.');
     if (error.message.includes('account is deleted')) throw fail(401, 'This account no longer exists.');
     throw new Error(`apply app store transaction: ${error.message}`);
   }
@@ -98,7 +98,7 @@ export async function submitTransaction(caller: Caller, input: { signed_transact
   const expectedBundle = bundleId(trust);
   const tx = transaction(await verified(input.signed_transaction, trust), expectedBundle);
   if (tx.appAccountToken && tx.appAccountToken.toLowerCase() !== caller.userId.toLowerCase()) {
-    throw fail(409, 'This purchase was made for another RITORA account.');
+    throw fail(409, 'This purchase was made for another MilesToBooks account.');
   }
   await apply(caller.userId, true, tx, input.signed_renewal_info, null, trust);
   return getSubscription(caller);

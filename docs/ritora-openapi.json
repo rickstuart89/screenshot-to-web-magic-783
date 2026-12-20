@@ -1,14 +1,14 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "RITORA API",
+    "title": "MilesToBooks API",
     "version": "1.7.0",
-    "description": "RITORA API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location), permanent trip removal, account-specific distance display units and the history of odometer corrections per vehicle and an account-wide free trial. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
+    "description": "MilesToBooks API in this Lovable project, extended with iPhone pairing, read-only keys for external systems, App Store subscriptions, location visits (time on location), permanent trip removal, account-specific distance display units and the history of odometer corrections per vehicle and an account-wide free trial. Paths under /api/v1 behave the same under /api/public/v1; use /api/public/v1 for the iPhone app. The newest version is only available externally after publishing again."
   },
   "servers": [
     {
-      "url": "https://ritora.online",
-      "description": "Public host (custom domain since 2026-12-18)."
+      "url": "https://milestobooks.com",
+      "description": "Primary public host: MilesToBooks."
     }
   ],
   "tags": [

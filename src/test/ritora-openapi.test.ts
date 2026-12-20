@@ -44,7 +44,7 @@ describe('API guide for integrations', () => {
     );
   });
   it('takes the public address from the contract, never from the page it is shown on', () => {
-    expect(guide.publicHost).toBe('https://ritora.online');
+    expect(guide.publicHost).toBe('https://milestobooks.com');
     expect(describeContract({}).routes).toEqual([]);
   });
 });

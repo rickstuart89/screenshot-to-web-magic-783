@@ -1,12 +1,14 @@
-# RITORA – location visits (time on location): briefing for the iPhone app
+# MilesToBooks – location visits (time on location): briefing for the iPhone app
+
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
 
 State: 18 December 2026 · contract version **1.4.0** (`docs/ritora-openapi.json`, downloadable at `/api/public/ritora-openapi.json`).
 
-The RITORA API can now store location visits (`TripLocationStay`) per trip and the website shows them. The iPhone app does not send them yet; this document describes what must happen in Xcode.
+The MilesToBooks API can now store location visits (`TripLocationStay`) per trip and the website shows them. The iPhone app does not send them yet; this document describes what must happen in Xcode.
 
 **Important:** the routes below work at the public address only after the website has been published again. Check before building that `GET {base}/location-stays` with a valid session gives `200` (and not `404`).
 
-Base address: `https://ritora.online/api/public/v1`
+Base address: `https://milestobooks.com/api/public/v1`
 Authentication: `Authorization: Bearer <access_token>` of the signed-in user, as with trips.
 
 ## Privacy requirement — work only (18 December 2026)

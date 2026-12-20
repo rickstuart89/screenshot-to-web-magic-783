@@ -1,6 +1,8 @@
-# RITORA – deleting trips permanently: briefing for the iPhone app
+# MilesToBooks – deleting trips permanently: briefing for the iPhone app
 
-Contract: `docs/ritora-openapi.json` version **1.5.0**. Base address: `https://ritora.online/api/public/v1`.
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
+
+Contract: `docs/ritora-openapi.json` version **1.5.0**. Base address: `https://milestobooks.com/api/public/v1`.
 The routes work at that address only after the website has been published again.
 
 ## What changed in the contract
@@ -51,9 +53,9 @@ The server does not clean up this list while the account exists. A device that w
 
 ## Acceptance checks
 
-Walked through on the RITORA side on 2026-12-18 with two test accounts (then deleted), against the API in the preview. Checks 1–3 also have an iPhone part that can only be reviewed in Xcode.
+Walked through on the MilesToBooks side on 2026-12-18 with two test accounts (then deleted), against the API in the preview. Checks 1–3 also have an iPhone part that can only be reviewed in Xcode.
 
-| # | Check | Outcome on the RITORA side | HTTP |
+| # | Check | Outcome on the MilesToBooks side | HTTP |
 |---|---|---|---|
 | 1 | Deleting via the API (as the iPhone would) | trip gone from list, report and export | 204 |
 | 2 | Deleting via the website | trip gone; ID is in `GET /trips/deletions` | 204 / 200 |

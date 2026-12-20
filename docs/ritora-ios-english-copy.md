@@ -1,6 +1,8 @@
-# Xcode-briefing — Engelse teksten voor de RITORA iPhone-app
+# Xcode-briefing — Engelse teksten voor de MilesToBooks iPhone-app
 
-Datum: 18 december 2026. Referentie: de huidige Engelse webomgeving van RITORA.
+> 20 December 2026: brand and domain references updated to MilesToBooks / milestobooks.com only. Original feature test dates and versions remain historical; those tests were not repeated on the new host. For the current domain migration and contract version 1.7.0, see `ritora-ios-domein.md`.
+
+Datum: 18 december 2026. Referentie: de huidige Engelse webomgeving van MilesToBooks.
 
 ## Opdracht voor de Xcode-AI
 
@@ -46,7 +48,7 @@ Gebruik alleen de schermnamen die een bestaande tegenhanger in de iPhone-app heb
 | Onderdeel | Engelse tekst |
 |---|---|
 | Welkomstkop | Welcome back. |
-| Registratiekop | Create your RITORA account. |
+| Registratiekop | Create your MilesToBooks account. |
 | Registratie-uitleg | One account for the website and the iPhone app. |
 | Naam | Name |
 | Naamplaceholder | First and last name |
@@ -244,7 +246,7 @@ Deze fallbackteksten staan in de webomgeving. De API kan een specifiekere Engels
 | Geen toegang | You do not have access to this data. |
 | Ontbrekend item | This item no longer exists. |
 | Ongeldige invoer | The input is not correct. Check the fields. |
-| Serverfout | The RITORA API returned a server error. Try again later. |
+| Serverfout | The MilesToBooks API returned a server error. Try again later. |
 
 De webfallback bij versieconflict is: **This record was changed elsewhere in the meantime. The newer data is now in place; nothing was overwritten.** Gebruik die uitsluitend nadat de nieuwere gegevens werkelijk zijn opgehaald. Anders is de voorgestelde mobiele tekst: **This record was changed elsewhere. Reload it before trying again.**
 
