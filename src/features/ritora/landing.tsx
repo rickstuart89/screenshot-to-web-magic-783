@@ -158,6 +158,7 @@ export function Landing() {
               every kilometre and mile together in your web workspace, and lets your accounting software and other systems
               read it from there.
             </p>
+            <p className="landing-note">Yes, kilometres are welcome too. KilometresToBooks just didn’t have the same ring to it.</p>
             <div className="landing-cta">
               <Button size="lg" asChild>
                 <Link to="/auth">
