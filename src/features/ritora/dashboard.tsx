@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { CarFront, Gauge, Route as RouteIcon, ShieldAlert } from 'lucide-react';
 import { classificationLabel, defaultTripSearch, formatDateTime, formatDistance, formatWholeDistance, tripDistance, tripSplit, vehicleLabel, vehicleMetadataLabel, vehicleOdometer } from '@/lib/ritora/contract';
 import { PageHeading } from './shell';
+import { dashboardGreeting } from './dashboard-greeting';
 import { useDistanceUnit } from './distance-unit';
 import type { Trip, TripList, Vehicle } from '@/lib/ritora/types';
 
@@ -22,10 +24,15 @@ export function Dashboard({ data }: { data: Overview }) {
   const unclassified = trips.filter((trip) => trip.classification === 'pending').length;
   const loaded = trips.length;
   const unit = useDistanceUnit();
+  const [greeting, setGreeting] = useState('Hello');
+
+  useEffect(() => {
+    setGreeting(dashboardGreeting(new Date()));
+  }, []);
 
   return (
     <>
-      <PageHeading title="Good morning" subtitle="An overview of your trips, distance and what still needs a classification." />
+      <PageHeading title={greeting} subtitle="An overview of your trips, distance and what still needs a classification." />
 
       <div className="metrics">
         <div className="metric">
