@@ -2257,7 +2257,7 @@
     "/api/v1/subscription": {
       "get": {
         "summary": "Subscription of the signed-in account",
-        "description": "Returns the plan that now applies. Subscriptions are bought in the iPhone app through the App Store; the website has no payment route of its own. app_account_token is the value the iPhone app passes as appAccountToken with a purchase. Since contract 1.7.0 the answer also carries the account-wide 14-day trial (trial_started_at, trial_ends_at) and the access the server derives from it (access_status, can_use_website, can_sync, can_export); a client never declares a trial or a plan itself.",
+        "description": "Returns the plan that now applies. Subscriptions are bought in the iPhone app through the App Store; the website has no payment route of its own. app_account_token is the value the iPhone app passes as appAccountToken with a purchase. Since contract 1.7.0 the answer also carries trial_started_at and trial_ends_at and the access the server derives (access_status, can_use_website, can_sync, can_export); a client never declares a trial or a plan itself. Since 2026-12-21 the server grants no free time itself: a new trial is only Apple's introductory offer on a verified App Store subscription, which arrives as an active subscription. trial_started_at and trial_ends_at are filled only for accounts that were granted a trial before that date, until its original end, and are null for everyone else.",
         "tags": [
           "subscription"
         ],
@@ -4757,7 +4757,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "Start of the account's one free trial: the moment the account was registered. The same on every device; reinstalling, a second iPhone or a new session never restarts it."
+            "description": "Legacy: start of a trial granted from registration before 2026-12-21. Null for every account without one; registering, pairing, first use or a new device never set it."
           },
           "trial_ends_at": {
             "type": [
@@ -4765,7 +4765,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "trial_started_at plus 14 days, in UTC."
+            "description": "Legacy: trial_started_at plus 14 days, in UTC. Never extended or restarted. Null when trial_started_at is null."
           },
           "access_status": {
             "type": "string",
@@ -4777,7 +4777,7 @@
               "revoked",
               "none"
             ],
-            "description": "What applies now, decided by the server. active and grace_period come from the verified App Store subscription and win over the trial; trial while the 14 days run; otherwise expired or revoked, or none when no trial is known."
+            "description": "What applies now, decided by the server. active and grace_period come from the verified App Store subscription bound to this account (Apple's introductory period counts as active) and win over a legacy trial; trial only while a legacy trial runs; otherwise expired or revoked, or none when the account has neither."
           },
           "can_use_website": {
             "type": "boolean",
@@ -4785,11 +4785,11 @@
           },
           "can_sync": {
             "type": "boolean",
-            "description": "True for trial, active and grace_period. When false the iPhone app keeps new trips locally and holds its upload queue back; the server itself does not refuse uploads yet."
+            "description": "True for active, grace_period and a running legacy trial. When false the iPhone app keeps new trips locally and holds its upload queue back; the server itself does not refuse uploads yet."
           },
           "can_export": {
             "type": "boolean",
-            "description": "True for trial, active and grace_period."
+            "description": "True for active, grace_period and a running legacy trial."
           }
         }
       },

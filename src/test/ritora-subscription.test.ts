@@ -139,7 +139,48 @@ describe('what an account is entitled to', () => {
   });
 });
 
-describe('account-wide free trial', () => {
+describe('trials only through the App Store', () => {
+  const at = new Date('2026-12-21T12:00:00Z');
+  const legacyRunning = { trial_started_at: '2026-12-10T12:00:00.000Z', trial_ends_at: '2026-12-24T12:00:00.000Z' };
+  const legacyEnded = { trial_started_at: '2026-12-01T12:00:00.000Z', trial_ends_at: '2026-12-15T12:00:00.000Z' };
+  const row = (over: Partial<SubscriptionRow>): SubscriptionRow => ({
+    product_id: 'ritora.persoonlijk.maand', plan: 'personal', period: 'monthly', environment: 'Production',
+    expires_at: '2027-01-04T12:00:00Z', revoked_at: null, is_upgraded: false, will_renew: true, grace_expires_at: null, ...over,
+  });
+
+  it('a new account gets no free time: no trial dates, no sync, no export, and still its purchase token', () => {
+    const view = subscriptionView([], 'user-1', at, null);
+    expect(view).toMatchObject({ active: false, status: 'none', access_status: 'none', trial_started_at: null, trial_ends_at: null, can_sync: false, can_export: false, app_account_token: 'user-1' });
+  });
+
+  it('Apple’s introductory period is a verified active subscription and gives access without trial dates', () => {
+    const view = subscriptionView([row({})], 'user-1', at, null);
+    expect(view).toMatchObject({ active: true, status: 'active', access_status: 'active', can_sync: true, can_export: true, trial_started_at: null, trial_ends_at: null, expires_at: '2027-01-04T12:00:00Z' });
+  });
+
+  it('access ends when the introductory period lapses without renewal, and at once when Apple revokes it', () => {
+    const afterTrial = new Date('2027-01-04T12:00:00Z');
+    expect(subscriptionView([row({ will_renew: false })], 'u', afterTrial, null)).toMatchObject({ active: false, access_status: 'expired', can_sync: false, can_export: false });
+    expect(subscriptionView([row({ revoked_at: '2026-12-21T11:00:00Z' })], 'u', at, null)).toMatchObject({ active: false, access_status: 'revoked', can_sync: false, can_export: false });
+  });
+
+  it('Apple’s grace period keeps access until it ends, then nothing', () => {
+    const lapsed = row({ expires_at: '2026-12-20T00:00:00Z', grace_expires_at: '2026-12-30T00:00:00Z' });
+    expect(subscriptionView([lapsed], 'u', at, null)).toMatchObject({ active: true, access_status: 'grace_period', can_sync: true });
+    expect(subscriptionView([lapsed], 'u', new Date('2026-12-30T00:00:00Z'), null)).toMatchObject({ active: false, access_status: 'expired', can_sync: false });
+  });
+
+  it('a trial that was already granted runs to its original end date and is not stacked on a subscription', () => {
+    expect(subscriptionView([], 'u', at, legacyRunning)).toMatchObject({ access_status: 'trial', can_sync: true, trial_ends_at: legacyRunning.trial_ends_at });
+    const withSubscription = subscriptionView([row({})], 'u', at, legacyRunning);
+    expect(withSubscription).toMatchObject({ access_status: 'active', trial_ends_at: legacyRunning.trial_ends_at, expires_at: '2027-01-04T12:00:00Z' });
+    // After both have ended nothing is left: the legacy days were never added to the subscription.
+    expect(subscriptionView([row({ will_renew: false })], 'u', new Date('2027-01-04T12:00:00Z'), legacyRunning)).toMatchObject({ access_status: 'expired', can_sync: false });
+    expect(subscriptionView([], 'u', at, legacyEnded)).toMatchObject({ access_status: 'expired', can_sync: false, can_export: false });
+  });
+});
+
+describe('legacy account trial', () => {
   const at = new Date('2026-12-19T12:00:00Z');
   const running = { trial_started_at: '2026-12-10T12:00:00.000Z', trial_ends_at: '2026-12-24T12:00:00.000Z' };
   const ended = { trial_started_at: '2026-12-01T12:00:00.000Z', trial_ends_at: '2026-12-15T12:00:00.000Z' };

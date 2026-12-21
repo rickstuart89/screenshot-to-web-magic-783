@@ -41,7 +41,7 @@ The product IDs must be entered **literally** like this; the server only knows t
 - **Tiers**: Business sits above Personal. From Personal to Business is then an upgrade (takes effect directly), the other way around a downgrade (takes effect at the next renewal). Month and year of the same plan sit at the same tier.
 - **Price**: choose the Netherlands as the base country and let Apple convert the other countries. If one of these amounts is not in Apple's price list, choose the closest amount and report that to Lovable, so the prices on the website stay the same.
 - **Availability**: at least the Netherlands; other countries by choice.
-- **Introductory offer / free trial**: none (no trial period has been agreed).
+- **Introductory offer / free trial**: 14 days free as an introductory offer for new subscribers on each of the four products (user decision 2026-12-21). Apple decides eligibility; the server grants no free time of its own.
 - **Family Sharing**: off. The server does not count shared purchases.
 
 Localisation per subscription (English):

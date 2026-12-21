@@ -26,7 +26,7 @@ function bundleId(trust: Trust): string {
 export async function getSubscription(caller: Caller): Promise<Subscription> {
   const { data, error } = await caller.db.from('ritora_app_store_subscriptions').select(COLUMNS).eq('user_id', caller.userId).limit(50);
   if (error) throw new Error(`subscription: ${error.message}`);
-  // Recorded once per account from its registration; no device or browser can restart it.
+  // Read only: a trial granted before 2026-12-21 counts until its original end. Nothing is granted here any more.
   const trial = await caller.db.rpc('ritora_account_trial');
   if (trial.error) throw new Error(`account trial: ${trial.error.message}`);
   const found = ((trial.data ?? []) as AccountTrial[])[0];

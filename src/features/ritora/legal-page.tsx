@@ -33,11 +33,13 @@ export function LegalPage({
   eyebrow,
   title,
   description,
+  updated = '19 December 2026',
   children,
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  updated?: string;
   children: ReactNode;
 }) {
   return (
@@ -56,7 +58,7 @@ export function LegalPage({
           <div className="landing-kicker">{eyebrow}</div>
           <h1>{title}</h1>
           <p>{description}</p>
-          <div className="legal-updated">Last updated: 19 December 2026</div>
+          <div className="legal-updated">Last updated: {updated}</div>
         </header>
 
         <div className="legal-content">{children}</div>
@@ -67,6 +69,7 @@ export function LegalPage({
         <nav aria-label="Legal pages">
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms of use</Link>
+          <Link to="/support">Support</Link>
           <Link to="/auth">Sign in</Link>
         </nav>
       </footer>

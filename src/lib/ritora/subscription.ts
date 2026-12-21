@@ -16,14 +16,18 @@ export interface Subscription {
   environment: 'Production' | 'Sandbox' | null;
   /** The value the iPhone app passes as appAccountToken when buying, so the purchase belongs to this account. */
   app_account_token: string;
-  /** The account's one free trial: 14 days from registration, the same on every device. Null when unknown. */
+  /**
+   * Legacy only: the free period an account was granted from its registration before 2026-12-21.
+   * Null for every account without one. New trials are Apple's introductory offer and arrive as an
+   * active subscription, never through these fields.
+   */
   trial_started_at: string | null;
   trial_ends_at: string | null;
-  /** What applies now: a paid plan wins over the trial; without either, `expired`, `revoked` or `none`. */
+  /** What applies now: a verified subscription wins over a legacy trial; without either, `expired`, `revoked` or `none`. */
   access_status: AccessStatus;
   /** Always true for now: the owner decided the website is not blocked after the trial yet. */
   can_use_website: boolean;
-  /** True during the trial, a paid plan or its grace period; the iPhone app holds uploads back otherwise. */
+  /** True for a verified subscription (introductory period included), its grace period or a running legacy trial; the iPhone app holds uploads back otherwise. */
   can_sync: boolean;
   can_export: boolean;
 }
@@ -34,7 +38,11 @@ export interface AccountTrial {
   trial_ends_at: string;
 }
 
-/** The server decides access from the verified subscription and the account's trial, never from what a client says. */
+/**
+ * The server decides access from the verified App Store subscription and, for older accounts, the
+ * legacy trial that was already granted; never from what a client says. Nothing here grants free time:
+ * registering, pairing, first use or a new device give `none` until Apple confirms a subscription.
+ */
 export function accessStatus(status: SubscriptionStatus, trial: AccountTrial | null, now: Date): AccessStatus {
   if (status === 'active' || status === 'grace_period') return status;
   if (trial && Date.parse(trial.trial_ends_at) > now.getTime()) return 'trial';

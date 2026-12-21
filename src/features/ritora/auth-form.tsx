@@ -60,7 +60,7 @@ export function AuthForm({ next = '' }: { next?: string }) {
         {next.startsWith('/.lovable/oauth/consent')
           ? 'Sign in to continue connecting your assistant.'
           : mode === 'signup'
-            ? 'One account for the website and the iPhone app.'
+            ? 'One account for the website and the iPhone app. Creating an account starts no free period and no subscription.'
             : 'Your trips and kilometres, in one place.'}
       </p>
       <form onSubmit={submit} className="flex flex-col gap-4">

@@ -149,7 +149,7 @@ export function Landing() {
       <main>
         <section className="landing-hero">
           <div className="landing-hero-copy">
-            <div className="landing-kicker">DRIVE. TRACK. CONNECT. · 14 DAYS FREE IN THE IPHONE APP</div>
+            <div className="landing-kicker">DRIVE. TRACK. CONNECT.</div>
             <h1>
               From the driver’s seat <span>straight to your books.</span>
             </h1>
@@ -180,7 +180,7 @@ export function Landing() {
                 <Check /> Business and private mileage, clearly separated
               </li>
               <li>
-                <Check /> 14 days free, starting when you first use MilesToBooks on your iPhone
+                <Check /> 14 days free for eligible new subscribers, through the App Store on iPhone
               </li>
             </ul>
           </div>
@@ -352,18 +352,18 @@ export function Landing() {
         <section id="prijzen" className="landing-section">
           <div className="landing-section-head">
             <div className="landing-kicker">PRICING</div>
-            <h2>Try MilesToBooks free for 14 days</h2>
+            <h2>14 days free for eligible new subscribers</h2>
             <p>
-              Your trial starts when you first use the iPhone app on that device—not when you create your web account.
-              Website synchronisation is available during the trial. The trial is currently per iPhone, not per account.
+              The free period starts only after you confirm a subscription through the App Store on your iPhone. Creating
+              an account, pairing your iPhone or opening the app does not start one. Apple decides whether you are eligible.
             </p>
             <p>
-              After 14 days, the app asks you to choose a subscription. Your trips stay saved on your iPhone, but
-              synchronisation with the website pauses. It resumes once the app detects an active subscription.
+              After the 14 days, your subscription renews automatically at the price of the plan you selected, unless you
+              cancel before then. You manage and cancel it under Subscriptions in your Apple account.
             </p>
             <p>
-              Choose the plan that fits the way you drive below. Subscriptions will be available in the iPhone app,
-              with the same account giving you access to the web workspace.
+              The iPhone app has not been released yet, so subscriptions cannot be purchased today. You can already create
+              your account; the same account gives you access to the web workspace.
             </p>
           </div>
           <div className="landing-plans">
@@ -395,14 +395,14 @@ export function Landing() {
             ))}
           </div>
           <p className="landing-plans-note">
-            All prices include VAT. Subscriptions will be purchased and managed through the App Store. Payments are not live
-            yet, but you can already create your account.
+            All prices include VAT. Subscriptions are purchased and managed through the App Store on iPhone. The iPhone app
+            has not been released yet, so payments are not live; you can already create your account.
           </p>
         </section>
 
         <section className="landing-final">
           <h2>Ready to get your mileage into your books?</h2>
-          <p>Create your account, then try the iPhone app free for 14 days from your first use on that device.</p>
+          <p>Create your account today. Once the iPhone app is released, eligible new subscribers get 14 days free after confirming a subscription through the App Store.</p>
           <Button size="lg" asChild>
             <Link to="/auth">
               Get started <ArrowRight />
@@ -416,6 +416,7 @@ export function Landing() {
         <nav aria-label="Legal and account links">
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms of use</Link>
+          <Link to="/support">Support</Link>
           <Link to="/auth">Sign in</Link>
         </nav>
       </footer>

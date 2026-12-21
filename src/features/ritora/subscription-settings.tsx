@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import { CreditCard, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { subscriptionQuery } from './queries';
@@ -16,12 +17,12 @@ function summary(data: Subscription): { title: string; detail: string; tag: stri
   }
   const trialEnd = data.trial_ends_at ? formatDateTime(data.trial_ends_at) : '';
   if (data.access_status === 'trial') {
-    return { title: 'Free trial', detail: `Your 14-day free trial runs until ${trialEnd}. It started when you created your account and is the same on every device.`, tag: 'Free trial', good: true };
+    return { title: 'Free trial', detail: `Your earlier 14-day free trial runs until ${trialEnd}. It cannot be extended or restarted.`, tag: 'Free trial', good: true };
   }
   if (data.status === 'expired') return { title: plan, detail: `This subscription expired on ${until}.`, tag: 'Expired', good: false };
   if (data.status === 'revoked') return { title: plan, detail: 'This purchase was refunded or revoked by the App Store.', tag: 'Revoked', good: false };
   if (trialEnd) {
-    return { title: 'No subscription', detail: `Your 14-day free trial ended on ${trialEnd}. No App Store subscription is known for this account.`, tag: 'Trial ended', good: false };
+    return { title: 'No subscription', detail: `Your earlier free trial ended on ${trialEnd}. No App Store subscription is known for this account.`, tag: 'Trial ended', good: false };
   }
   return { title: 'No subscription', detail: 'No App Store subscription is known for this account.', tag: 'No subscription', good: false };
 }
@@ -52,12 +53,18 @@ export function SubscriptionSettings() {
             </div>
             {status.data.environment === 'Sandbox' && <p className="subtitle mt-3">This is a test purchase from the App Store test environment; nothing has been charged.</p>}
             <p className="subtitle mt-4">
-              You take out and manage a subscription through the App Store in the MilesToBooks app on your iPhone, with the same account. That part of the iPhone app is not available yet. The website has no payment page of its own, and the plans do not limit any features here yet.
+              You take out and manage a subscription through the App Store in the MilesToBooks app on your iPhone, with the same account. The iPhone app has not been released yet. The website has no payment page of its own, and the plans do not limit any features here yet.
+            </p>
+            <p className="subtitle mt-2">
+              Eligible new subscribers get 14 days free, starting only after they confirm a subscription through the App Store on iPhone. It then renews automatically at the price of the selected plan unless cancelled, and is managed under Subscriptions in your Apple account. Creating an account or pairing an iPhone starts no free period.
             </p>
             {!status.data.active && status.data.access_status !== 'trial' && (
               <p className="subtitle mt-2">The website stays available without a subscription for now. The iPhone app keeps your trips on the phone and holds uploads back until a subscription is active.</p>
             )}
-            {status.data.active && <p className="subtitle mt-2">You cancel under Subscriptions in the App Store. Deleting your account does not stop the subscription.</p>}
+            {status.data.active && <p className="subtitle mt-2">You cancel under Subscriptions in your Apple account. Deleting your account does not stop the subscription.</p>}
+            <p className="subtitle mt-2">
+              Help with purchases, restoring and cancelling: <Link to="/support" className="underline underline-offset-2">Support</Link>.
+            </p>
           </>
         )}
       </div>

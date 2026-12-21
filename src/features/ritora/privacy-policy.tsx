@@ -6,6 +6,7 @@ export function PrivacyPolicyPage() {
       eyebrow="YOUR DATA, CLEARLY EXPLAINED"
       title="Privacy policy"
       description="This policy explains which information MilesToBooks processes, why we use it and the choices you have. It applies to the MilesToBooks website, iPhone app and connected services."
+      updated="21 December 2026"
     >
       <LegalSection number={1} title="Who is responsible for your data">
         <p>
@@ -35,7 +36,7 @@ export function PrivacyPolicyPage() {
             names and technical credentials needed for connections you approve.
           </li>
           <li>
-            <strong>Subscriptions:</strong> App Store product, transaction, renewal, expiry and subscription-status
+            <strong>Subscriptions:</strong> App Store product, transaction, free-period, renewal, expiry and subscription-status
             information needed to connect a purchase to your MilesToBooks account.
           </li>
         </ul>

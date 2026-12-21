@@ -7,6 +7,7 @@ export function TermsOfUsePage() {
       eyebrow="THE RULES FOR USING MILESTOBOOKS"
       title="Terms of use"
       description="These terms govern your use of the MilesToBooks website, iPhone app and related services. Please read them before creating an account or using MilesToBooks."
+      updated="21 December 2026"
     >
       <LegalSection number={1} title="Agreement to these terms">
         <p>
@@ -70,6 +71,13 @@ export function TermsOfUsePage() {
           Paid MilesToBooks subscriptions are purchased through Apple’s in-app purchase system in the iPhone app. The plan,
           billing period and price are shown before you confirm a purchase. Apple’s payment and media-services terms apply
           to the transaction.
+        </p>
+        <p>
+          Eligible new subscribers get 14 days free. The free period starts only after you confirm a subscription through
+          the App Store on your iPhone; creating an account, pairing an iPhone or using the app does not start one. Apple
+          decides whether you are eligible. After the 14 days the subscription renews automatically at the price of the
+          plan you selected, unless you cancel before the free period ends. A free period that was granted to an account
+          before 21 December 2026 runs until its original end date and cannot be extended, restarted or combined.
         </p>
         <ul>
           <li>Subscriptions renew automatically until cancelled.</li>

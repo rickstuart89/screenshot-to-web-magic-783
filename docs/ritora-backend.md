@@ -107,7 +107,16 @@ Asked by the user through the briefing from the iPhone side. Reply for Xcode: `d
 - Gap: the website has no CSV or PDF export, so corrections are only in the JSON account export.
 - Tested with two test accounts in API and website (30 checks, then cleaned up); not with a real iPhone.
 
-## Account-wide free trial (2026-12-19, contract 1.7.0)
+## Trials only through the App Store (2026-12-21, contract 1.7.0 unchanged)
+- User decision: new trial periods exist only as Apple's StoreKit introductory offer (14 days free for eligible new subscribers). Apple decides eligibility. No free time at registration, pairing, first use or on a new device.
+- `ritora_account_trial()` only reads; the database refuses every new or changed row in `ritora_account_trials` (trigger `ritora_account_trials_closed`). Rows that existed on 2026-12-21 count until their original `trial_ends_at`: no extension, restart or stacking.
+- An introductory period is an ordinary verified transaction: `active: true`, `status`/`access_status` `active`, `can_sync`/`can_export` true, `expires_at` the end of the free period. The server does not store the offer type, so the website cannot label it as a free period.
+- Accounts without a legacy row get `trial_started_at`/`trial_ends_at` null and `access_status` `none` until Apple confirms a subscription for their `app_account_token`.
+- Unchanged: sign-in, account management, pairing, `POST /subscription/app-store` (purchase and restore) and the Apple notification route stay reachable without access; the server still refuses no uploads and applies no plan limits; the four product ids.
+- Gap: `can_use_website` is still always true. Not tested with a real App Store or sandbox purchase.
+- Because preview and published site share one database, this took effect for the published site at once.
+
+## Account-wide free trial (2026-12-19, contract 1.7.0) — superseded on 2026-12-21, kept as history
 - User decisions: 14 days from the account's registration, also for existing accounts; the website does not block anything yet.
 - `ritora_account_trials` holds start and end once per account; only the server writes it (backfill for existing accounts, `ritora_account_trial()` for new ones). A client cannot restart it.
 - `GET /subscription` adds `trial_started_at`, `trial_ends_at`, `access_status`, `can_use_website` (always true for now), `can_sync` and `can_export`. A paid plan or its grace period wins over the trial.
