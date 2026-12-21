@@ -7,7 +7,7 @@ import * as subscription from './subscription.server';
 import * as stays from './stays.server';
 import * as preferences from './preferences.server';
 import * as corrections from './corrections.server';
-import { apiPathParts, appStoreNotificationSchema, appStoreSubmitSchema, displaySettingsSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
+import { accessNeed, apiPathParts, appStoreNotificationSchema, appStoreSubmitSchema, displaySettingsSchema, iphoneConfirmSchema, integrationKeyAllows, integrationKeySchema } from './schemas';
 import {
   customerSchema,
   deleteAccountSchema,
@@ -32,7 +32,7 @@ import {
   vehicleSchema,
   yearlyQuerySchema,
 } from './schemas';
-import { ApiError, fail, requireCaller } from './supabase.server';
+import { ApiError, fail, requireCaller, type Caller } from './supabase.server';
 
 const json = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -68,6 +68,11 @@ async function route(request: Request, method: string, parts: string[], url: URL
 
   /** Read-only routes also accept an integration key; everything else needs a signed-in session. */
   const signedIn = () => (integrationKeyAllows(method, area) ? keys.requireReader(request) : requireCaller(request));
+  /** After the caller is known: writes of trip data and the reports need access (402 otherwise). */
+  const withAccess = async (caller: Caller): Promise<Caller> => {
+    await subscription.requireAccess(caller.userId, accessNeed(method, parts));
+    return caller;
+  };
 
   if (area === 'integrations') {
     const caller = await requireCaller(request);
@@ -146,7 +151,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
   }
 
   if (area === 'vehicles' && third === 'odometer-corrections' && second) {
-    const caller = await requireCaller(request);
+    const caller = await withAccess(await requireCaller(request));
     const correctionId = parts[3];
     if (parts.length === 3 && method === 'GET') return json(await corrections.listVehicleCorrections(caller, second, query(url, odometerCorrectionListQuerySchema)));
     if (parts.length === 4 && correctionId) {
@@ -190,7 +195,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
   }
 
   if (area === 'trips' && third === 'location-stays' && second) {
-    const caller = await requireCaller(request);
+    const caller = await withAccess(await requireCaller(request));
     const stayId = parts[3];
     if (parts.length === 3 && method === 'GET') return json(await stays.listTripStays(caller, second));
     if (parts.length === 4 && stayId) {
@@ -207,7 +212,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
   }
 
   if (area === 'trips') {
-    const caller = await signedIn();
+    const caller = await withAccess(await signedIn());
     if (parts.length === 1) {
       if (method === 'GET') return json(await records.listTrips(caller, query(url, tripListQuerySchema)));
       if (method === 'POST') {
@@ -232,7 +237,7 @@ async function route(request: Request, method: string, parts: string[], url: URL
   }
 
   if (area === 'reports' && method === 'GET') {
-    const caller = await signedIn();
+    const caller = await withAccess(await signedIn());
     if (at('reports', 'monthly')) {
       const { year, month } = query(url, monthlyQuerySchema);
       return json(await records.mileageReport(caller, year, month));

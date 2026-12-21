@@ -53,13 +53,13 @@ export function SubscriptionSettings() {
             </div>
             {status.data.environment === 'Sandbox' && <p className="subtitle mt-3">This is a test purchase from the App Store test environment; nothing has been charged.</p>}
             <p className="subtitle mt-4">
-              You take out and manage a subscription through the App Store in the MilesToBooks app on your iPhone, with the same account. The iPhone app has not been released yet. The website has no payment page of its own, and the plans do not limit any features here yet.
+              You take out and manage a subscription through the App Store in the MilesToBooks app on your iPhone, with the same account. The iPhone app has not been released yet. The website has no payment page of its own.
             </p>
             <p className="subtitle mt-2">
               Eligible new subscribers get 14 days free, starting only after they confirm a subscription through the App Store on iPhone. It then renews automatically at the price of the selected plan unless cancelled, and is managed under Subscriptions in your Apple account. Creating an account or pairing an iPhone starts no free period.
             </p>
             {!status.data.active && status.data.access_status !== 'trial' && (
-              <p className="subtitle mt-2">The website stays available without a subscription for now. The iPhone app keeps your trips on the phone and holds uploads back until a subscription is active.</p>
+              <p className="subtitle mt-2">Without an active subscription you can still sign in, view and delete your existing data, manage vehicles and download your account data. Adding or changing trips and opening reports need an active subscription; the iPhone app keeps new trips on the phone until then.</p>
             )}
             {status.data.active && <p className="subtitle mt-2">You cancel under Subscriptions in your Apple account. Deleting your account does not stop the subscription.</p>}
             <p className="subtitle mt-2">

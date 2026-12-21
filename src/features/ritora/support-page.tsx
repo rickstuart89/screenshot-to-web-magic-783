@@ -59,8 +59,9 @@ export function SupportPage() {
           app is still incomplete, so some trips may not appear on the website yet.
         </p>
         <p>
-          The iPhone app synchronises while your account has an active App Store subscription. Without one, the app keeps
-          your trips on your iPhone and holds them back until a subscription is active. Your recorded trips are not deleted.
+          Adding or changing trips and opening reports need an active App Store subscription. Without one, the app keeps
+          new trips on your iPhone until a subscription is active. Your recorded trips are not deleted: you can still view
+          them and download your account data on the website.
         </p>
       </LegalSection>
 
@@ -91,7 +92,11 @@ export function SupportPage() {
         <p>
           You cancel in your Apple account: open the Settings app on your iPhone, tap your name, then Subscriptions, choose
           MilesToBooks and cancel. To avoid being charged, cancel at least a day before the free period or the current
-          period ends. You keep access until the end of the period you already have.
+          period ends.
+        </p>
+        <p>
+          If you cancel during a free period, your access can end straight away. In every case, the end date Apple shows
+          under Subscriptions is the date that counts.
         </p>
         <p>
           Deleting the app or your MilesToBooks account does not cancel an App Store subscription. Refunds are handled by

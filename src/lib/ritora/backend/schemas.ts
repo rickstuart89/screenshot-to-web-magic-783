@@ -54,6 +54,39 @@ export function assistantAllows(method: string, parts: readonly string[]): boole
   return false;
 }
 
+export type AccessNeed = 'sync' | 'export';
+
+/**
+ * What a call needs beyond a session. Adding or changing trips, their location visits and odometer
+ * corrections needs `can_sync`; the two reports need `can_export`. Everything else stays open without
+ * access: sign-in, status, purchase and restore, pairing, vehicles and settings, reading and deleting
+ * existing records, the account export and account deletion.
+ */
+export function accessNeed(method: string, parts: readonly string[]): AccessNeed | null {
+  const [area, second, third] = parts;
+  if (area === 'reports') return method === 'GET' && parts.length === 2 && (second === 'monthly' || second === 'yearly') ? 'export' : null;
+  if (area === 'trips') {
+    if (parts.length === 1) return method === 'POST' ? 'sync' : null;
+    if (parts.length === 2) return method === 'PUT' && second !== 'deletions' ? 'sync' : null;
+    if (parts.length === 3) return method === 'POST' && third === 'classify' ? 'sync' : null;
+    if (parts.length === 4) return method === 'PUT' && third === 'location-stays' ? 'sync' : null;
+    return null;
+  }
+  if (area === 'vehicles') return parts.length === 4 && third === 'odometer-corrections' && method === 'PUT' ? 'sync' : null;
+  return null;
+}
+
+/** The refusal for a call the account has no access for, or null when it may go ahead. Answered with 402. */
+export function accessRefusal(need: AccessNeed | null, access: { can_sync: boolean; can_export: boolean }): string | null {
+  if (need === 'sync' && !access.can_sync) {
+    return 'An active MilesToBooks subscription is needed to add or change trips, location visits and odometer corrections. Your existing data stays available.';
+  }
+  if (need === 'export' && !access.can_export) {
+    return 'An active MilesToBooks subscription is needed for reports. Your trips stay available to view, and you can still download your account data.';
+  }
+  return null;
+}
+
 /** The path below /v1 as decoded parts; shared by the router and the caller check. */
 export function apiPathParts(pathname: string): string[] {
   const match = /\/v1(?:\/(.*))?$/.exec(pathname);

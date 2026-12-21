@@ -25,10 +25,11 @@ export interface Subscription {
   trial_ends_at: string | null;
   /** What applies now: a verified subscription wins over a legacy trial; without either, `expired`, `revoked` or `none`. */
   access_status: AccessStatus;
-  /** Always true for now: the owner decided the website is not blocked after the trial yet. */
+  /** Always true: signing in, viewing existing data and account management stay open without access. */
   can_use_website: boolean;
-  /** True for a verified subscription (introductory period included), its grace period or a running legacy trial; the iPhone app holds uploads back otherwise. */
+  /** True for a verified subscription (introductory period included), its grace period or a running legacy trial. When false the server refuses new or changed trip data (402). */
   can_sync: boolean;
+  /** Same condition as `can_sync`. When false the server refuses the reports (402); the account export stays open. */
   can_export: boolean;
 }
 

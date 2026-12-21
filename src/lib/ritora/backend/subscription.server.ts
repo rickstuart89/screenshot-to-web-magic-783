@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { APP_STORE_BUNDLE_ID, APP_STORE_PRODUCTS, subscriptionView, type AccountTrial, type Subscription, type SubscriptionRow } from '../subscription';
 import { AppleSignatureError, verifyAppleJws } from './apple-jws';
-import { appStoreRenewal, appStoreTransaction, type AppStoreTransaction } from './schemas';
+import { accessRefusal, appStoreRenewal, appStoreTransaction, type AccessNeed, type AppStoreTransaction } from './schemas';
 import { fail, type Caller } from './supabase.server';
 
 const COLUMNS = 'product_id,plan,period,environment,expires_at,revoked_at,is_upgraded,will_renew,grace_expires_at';
@@ -32,6 +32,26 @@ export async function getSubscription(caller: Caller): Promise<Subscription> {
   const found = ((trial.data ?? []) as AccountTrial[])[0];
   const period = found ? { trial_started_at: new Date(found.trial_started_at).toISOString(), trial_ends_at: new Date(found.trial_ends_at).toISOString() } : null;
   return subscriptionView((data ?? []) as SubscriptionRow[], caller.userId, new Date(), period);
+}
+
+/**
+ * The access of an already verified caller, read with the server's own database access so it is the
+ * same for a session, an integration key and an assistant. Every read filters on that account.
+ */
+export async function accountSubscription(userId: string): Promise<Subscription> {
+  const rows = await supabaseAdmin.from('ritora_app_store_subscriptions').select(COLUMNS).eq('user_id', userId).limit(50);
+  if (rows.error) throw new Error(`subscription: ${rows.error.message}`);
+  const trial = await supabaseAdmin.from('ritora_account_trials').select('trial_started_at,trial_ends_at').eq('user_id', userId).maybeSingle();
+  if (trial.error) throw new Error(`account trial: ${trial.error.message}`);
+  const period = trial.data ? { trial_started_at: new Date(trial.data.trial_started_at).toISOString(), trial_ends_at: new Date(trial.data.trial_ends_at).toISOString() } : null;
+  return subscriptionView((rows.data ?? []) as SubscriptionRow[], userId, new Date(), period);
+}
+
+/** Refuses with 402 when the account has no access for this kind of call; calls that need none pass. */
+export async function requireAccess(userId: string, need: AccessNeed | null): Promise<void> {
+  if (!need) return;
+  const refusal = accessRefusal(need, await accountSubscription(userId));
+  if (refusal) throw fail(402, refusal);
 }
 
 async function verified(jws: string, trust: Trust): Promise<Record<string, unknown>> {

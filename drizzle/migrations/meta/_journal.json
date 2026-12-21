@@ -176,6 +176,13 @@
       "when": 1797879890682,
       "tag": "0024_ritora_close_account_trials",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797880488533,
+      "tag": "0025_ritora_require_access_for_trip_writes",
+      "breakpoints": true
     }
   ]
 }

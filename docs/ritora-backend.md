@@ -112,8 +112,15 @@ Asked by the user through the briefing from the iPhone side. Reply for Xcode: `d
 - `ritora_account_trial()` only reads; the database refuses every new or changed row in `ritora_account_trials` (trigger `ritora_account_trials_closed`). Rows that existed on 2026-12-21 count until their original `trial_ends_at`: no extension, restart or stacking.
 - An introductory period is an ordinary verified transaction: `active: true`, `status`/`access_status` `active`, `can_sync`/`can_export` true, `expires_at` the end of the free period. The server does not store the offer type, so the website cannot label it as a free period.
 - Accounts without a legacy row get `trial_started_at`/`trial_ends_at` null and `access_status` `none` until Apple confirms a subscription for their `app_account_token`.
-- Unchanged: sign-in, account management, pairing, `POST /subscription/app-store` (purchase and restore) and the Apple notification route stay reachable without access; the server still refuses no uploads and applies no plan limits; the four product ids.
-- Gap: `can_use_website` is still always true. Not tested with a real App Store or sandbox purchase.
+- Unchanged: sign-in, account management, pairing, `POST /subscription/app-store` (purchase and restore) and the Apple notification route stay reachable without access; the four product ids.
+- Not tested with a real App Store or sandbox purchase.
+
+## Access enforced on the server (2026-12-21, contract 1.8.0)
+- `accessNeed` in `schemas.ts` names the calls: `POST /trips`, `PUT /trips/{id}`, `POST /trips/{id}/classify`, `PUT` of a location stay and `PUT` of an odometer correction need `can_sync`; `GET /reports/monthly|yearly` need `can_export`. Without it the answer is 402 with `detail`, for sessions, integration keys and assistants alike.
+- Open without access (user decisions): sign-in, status, purchase/restore, pairing, vehicles, settings, integration keys, all reads of existing data, deletes, `GET /auth/export`, account deletion.
+- The database refuses the same trip-data writes for a signed-in user itself (`ritora_require_access` on trips, stays and odometer corrections, error `P0402`), so a direct database call cannot get around the API. This SQL condition repeats `rowStatus` and the legacy trial test; change both together.
+- Plan limits (Personal versus Business) are still not applied. `can_use_website` stays true.
+- Tested with fixtures and a rolled-back database check, not with a real purchase or a signed-in browser session without access.
 - Because preview and published site share one database, this took effect for the published site at once.
 
 ## Account-wide free trial (2026-12-19, contract 1.7.0) — superseded on 2026-12-21, kept as history
