@@ -13,14 +13,13 @@ import {
   Route,
   Settings2,
   ShieldCheck,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { logoutFn } from './api.functions';
-import { connectionQuery, sessionQuery } from './queries';
+import { connectionQuery, iphoneQuery, sessionQuery } from './queries';
 import { BrandIcon } from './brand-icon';
+import { ConnectionStatus } from './connection-status';
 
 const nav = [
   { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
@@ -32,21 +31,9 @@ const nav = [
 
 export function ConnectionBanner() {
   const { data } = useQuery(connectionQuery);
+  const pairing = useQuery({ ...iphoneQuery, enabled: data?.reachable === true });
   if (!data) return null;
-  if (data.reachable) {
-    return (
-      <div className="connection-bar ok" role="status">
-        <Wifi />
-        The website and the iPhone app can exchange data
-      </div>
-    );
-  }
-  return (
-    <div className="connection-bar down" role="alert">
-      <WifiOff />
-      The website and the iPhone app cannot exchange data right now. Signing in and loading data is not possible.
-    </div>
-  );
+  return <ConnectionStatus reachable={data.reachable} {...(pairing.data ? { linked: pairing.data.linked } : {})} pairingError={pairing.isError} />;
 }
 
 export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; title?: string }) {
