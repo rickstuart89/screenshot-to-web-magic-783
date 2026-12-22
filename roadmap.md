@@ -1,6 +1,7 @@
 # MilesToBooks
 
 ## Now
+- [x] Explain external connections for beginners in Settings and public Support, distinguish iPhone pairing, and check public instructions on mobile/desktop; 136 tests pass. Signed-in Settings not browser-checked; external software setup depends on its provider.
 - [x] Apply the supplied iPhone app icon to website navigation, workspace sidebar, sign-in, iPhone pairing, landing flow and favicon; public pages checked on desktop/mobile, 136 tests pass. Signed-in sidebar and pairing not browser-checked; no production test accounts created.
 - [x] Easy single-day selection in Time on location; Visit status removed (including legacy URL filtering), range/location filters preserved; desktop/mobile and 110 tests checked.
 - [x] Odometer corrections (2026-12-19, contract 1.7.0, briefing from the iPhone side): storage with deletion memory, `GET`/`PUT`/`DELETE /vehicles/{vehicle_id}/odometer-corrections[/{correction_id}]`, `GET /odometer-corrections` and `/odometer-corrections/deletions`, shown between the trips with delete after confirmation, included in the account export. Reply for Xcode: `docs/ritora-ios-odometer-corrections.md`.

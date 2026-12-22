@@ -5,6 +5,7 @@ import { API_BASE_URL, USES_BUILT_IN_API } from '@/lib/ritora/config';
 import { CONTRACT_URL, type ApiRoute } from '@/lib/ritora/openapi';
 import { IntegrationKeys } from './integration-keys';
 import { apiGuideQuery, connectionQuery } from './queries';
+import { ConnectionGuide } from './connection-guide';
 
 const GROUPS: { tag: string; title: string }[] = [
   { tag: 'authentication', title: 'Account and signing in' },
@@ -55,8 +56,12 @@ export function IntegrationsSettings() {
       </div>
       <div className="trip-body">
         <p className="subtitle">
-          For connections with your accounting or other systems. The iPhone app and this website use the same API.
+          Let your accounting software or another system read your mileage, without sharing your sign-in password.
         </p>
+        <div className="settings-section">
+          <h3 className="mb-4 text-sm font-semibold">Set up your first connection</h3>
+          <ConnectionGuide />
+        </div>
 
         {guide.isPending ? (
           <p className="subtitle mt-4">Loading API details…</p>
@@ -67,7 +72,7 @@ export function IntegrationsSettings() {
         ) : (
           <>
             <div className="settings-section">
-              <h3 className="text-sm font-semibold">Address and documentation</h3>
+              <h3 className="text-sm font-semibold">Details for your receiving software</h3>
               <div className="mt-3 text-xs text-muted-foreground">API address</div>
               <code data-testid="api-base" className="mt-1 block break-all font-mono text-sm">
                 {base}
@@ -85,11 +90,12 @@ export function IntegrationsSettings() {
                 </Button>
               </div>
               <p className="subtitle mt-2">
-                The contract describes every route, field and error message, and can be imported into tools such as Postman or Swagger.
+                This is the technical instruction file for your software provider or developer. You do not need to understand it yourself.
               </p>
             </div>
 
-            <div className="settings-section">
+            <details className="settings-section">
+              <summary className="cursor-pointer text-sm font-semibold">Technical authentication details for your provider</summary>
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <KeyRound className="size-4 shrink-0" />
                 Authentication
@@ -104,7 +110,7 @@ export function IntegrationsSettings() {
                 . Do not use the session of your iPhone or your personal sign-in in a connection: that gives full access to your account and
                 cannot be revoked per connection.
               </p>
-            </div>
+            </details>
 
             <IntegrationKeys />
 
@@ -116,8 +122,7 @@ export function IntegrationsSettings() {
                     ? 'The API is reachable at the moment.'
                     : 'The API is not reachable at the moment.'
                   : 'The status is being checked…'}{' '}
-                The contract has no separate status route. A 401 answer on a protected route means the API works and asks for sign-in;
-                only the absence of an answer means the API is not reachable.
+                This checks MilesToBooks, not your accounting connection. Check imports in the receiving software to confirm the connection works.
               </p>
             </div>
 

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { LegalPage, LegalSection } from './legal-page';
+import { ConnectionGuide } from './connection-guide';
 
 export const SUPPORT_EMAIL = 'info@stu-art.nl';
 
@@ -9,7 +10,7 @@ export function SupportPage() {
       eyebrow="HELP WITH MILESTOBOOKS"
       title="Support"
       description="Answers to common questions about your account, pairing your iPhone, location, synchronisation and your App Store subscription. The iPhone app has not been released yet; the parts about the app describe how it will work."
-      updated="21 December 2026"
+      updated="22 December 2026"
     >
       <LegalSection number={1} title="Contact">
         <p>
@@ -40,6 +41,7 @@ export function SupportPage() {
           Your iPhone only shows as paired on the website after the app has confirmed the code. Pairing is not a live
           connection status, and it starts no free period.
         </p>
+        <p>Choose Refresh status after entering the code in the app. A code lasts 10 minutes and works once; if it expires, create a new one. You do not need an API address or integration key for iPhone pairing.</p>
       </LegalSection>
 
       <LegalSection number={4} title="Location">
@@ -109,6 +111,10 @@ export function SupportPage() {
           Read how we handle your data in the <Link to="/privacy">Privacy policy</Link> and the rules for using the service
           in the <Link to="/terms">Terms of use</Link>.
         </p>
+      </LegalSection>
+      <LegalSection number={10} title="Connect your accounting software or another system">
+        <ConnectionGuide />
+        <p>Need help? Email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with the name of your software and the error message, but never your key or password.</p>
       </LegalSection>
     </LegalPage>
   );

@@ -73,9 +73,9 @@ export function IntegrationKeys() {
         Keys for external systems
       </h3>
       <p className="subtitle mt-2">
-        Give every system, such as your accounting, its own read-only key. It can read the account records and reports
-        allowed by the full OpenAPI contract, including records retained from removed screens. It cannot change anything,
-        export your account or access location visits or your iPhone pairing. Revoking works immediately.
+        Create one key for each system, so you can stop one connection without affecting the others. Creating a key does
+        not connect the software yet: copy it into the receiving software using the steps above. Keys can read permitted
+        records, including older records retained from removed screens, but cannot change them. Reports need valid access.
       </p>
 
       <form onSubmit={submit} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
