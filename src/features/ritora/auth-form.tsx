@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { loginFn, registerFn } from './api.functions';
+import { BrandIcon } from './brand-icon';
 
 /** `next` is an already validated path on this site to return to after signing in. */
 export function AuthForm({ next = '' }: { next?: string }) {
@@ -53,7 +54,7 @@ export function AuthForm({ next = '' }: { next?: string }) {
   return (
     <>
       <div className="text-primary mb-6">
-        <ShieldCheck className="size-8" />
+        <BrandIcon className="size-14" />
       </div>
       <h1>{mode === 'signup' ? 'Create your MilesToBooks account.' : 'Welcome back.'}</h1>
       <p className="subtitle mb-7">

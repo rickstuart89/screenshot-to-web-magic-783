@@ -7,6 +7,7 @@ import { createIphoneCodeFn, unlinkIphoneFn } from './api.functions';
 import { iphoneQuery } from './queries';
 import { formatDateTime } from '@/lib/ritora/contract';
 import type { IphonePairingCode } from '@/lib/ritora/iphone';
+import { BrandIcon } from './brand-icon';
 
 export function IphoneSettings() {
   const client = useQueryClient();
@@ -41,7 +42,7 @@ export function IphoneSettings() {
   return (
     <section className="panel mb-6" aria-labelledby="iphone-heading">
       <div className="panel-header">
-        <h2 id="iphone-heading" className="panel-heading"><Smartphone />iPhone pairing</h2>
+        <h2 id="iphone-heading" className="panel-heading"><BrandIcon className="size-8" />iPhone pairing</h2>
         <Button variant="ghost" size="sm" disabled={status.isFetching || busy} onClick={() => { setCode(null); void status.refetch(); }}>
           <RefreshCw className="mr-2 size-4" />Refresh status
         </Button>

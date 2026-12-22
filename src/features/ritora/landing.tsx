@@ -17,6 +17,7 @@ import {
   Split,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BrandIcon } from './brand-icon';
 
 const features = [
   {
@@ -125,8 +126,9 @@ export function Landing() {
   return (
     <div className="landing">
       <header className="landing-nav">
-        <Link to="/" className="brand-word" aria-label="MilesToBooks">
-          MilesToBooks<span>.</span>
+        <Link to="/" className="brand-word brand-lockup" aria-label="MilesToBooks">
+          <BrandIcon className="size-8" />
+          <span className="brand-name">MilesToBooks<span>.</span></span>
         </Link>
         <nav className="landing-links" aria-label="Sections of this page">
           <a href="#functies">Features</a>
@@ -195,7 +197,7 @@ export function Landing() {
             <ol className="landing-flow">
               <li>
                 <span className="landing-flow-icon">
-                  <Smartphone />
+                  <BrandIcon className="size-10" lazy />
                 </span>
                 <div>
                   <small>1 · ON THE ROAD</small>

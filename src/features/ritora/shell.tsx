@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { logoutFn } from './api.functions';
 import { connectionQuery, sessionQuery } from './queries';
+import { BrandIcon } from './brand-icon';
 
 const nav = [
   { title: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
@@ -66,10 +67,13 @@ export function Shell({ children, title = 'Dashboard' }: { children: ReactNode; 
     <div className="app-shell">
       <aside className={`sidebar ${open ? 'mobile-open' : ''}`}>
         <Link to="/" className="brand" aria-label="MilesToBooks">
-          <div className="brand-word">
-            <b className="brand-full">MilesToBooks</b>
-            <b className="brand-short" aria-hidden="true">MTB</b>
-            <span className="text-primary">.</span>
+          <div className="brand-lockup">
+            <BrandIcon className="size-8" />
+            <div className="brand-word">
+              <b className="brand-full">MilesToBooks</b>
+              <b className="brand-short" aria-hidden="true">MTB</b>
+              <span className="text-primary">.</span>
+            </div>
           </div>
           <div className="brand-sub brand-tagline">DRIVE. TRACK. CONNECT.</div>
         </Link>
